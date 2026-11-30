@@ -21,7 +21,7 @@ public class Main {
   private static void createAndShowWindow() {
     setSystemLookAndFeel();
 
-    final AppBuilder appBuilder = new AppBuilder();git add src/main
+    final AppBuilder appBuilder = new AppBuilder();
     final JFrame application = appBuilder
         .addCreateStudySetView()
         .addStudySetView()
