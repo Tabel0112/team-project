@@ -5,6 +5,7 @@ import entity.StudySet;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 
+/** Undoes and redoes flashcard changes in a study set's cards list, then reports the new card count. */
 public final class CardHistoryInteractor implements CardHistory {
   private final Function<String, StudySet> lookup;
   private final BiConsumer<String, Integer> presentCount;
