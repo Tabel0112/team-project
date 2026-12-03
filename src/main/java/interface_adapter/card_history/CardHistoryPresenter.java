@@ -6,6 +6,7 @@ import interface_adapter.study_set.StudySetViewModel;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Updates the open study set and the study set list after a flashcard change is undone or redone. */
 public final class CardHistoryPresenter {
   private final StudySetViewModel openSet;
   private final CreateStudySetViewModel overview;
