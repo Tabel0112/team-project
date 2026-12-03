@@ -8,7 +8,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The Interactor for the Reorder Flashcards use case (Use Case 3, extension 3b).
+ * The Interactor for the Rearrange Flashcards use case (Use Case 10). Moves a
+ * flashcard that was dragged to a new position.
  */
 public class ReorderFlashcardsInteractor implements ReorderFlashcardsInputBoundary {
   private final ReorderFlashcardsDataAccessInterface dataAccess;

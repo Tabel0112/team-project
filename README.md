@@ -37,6 +37,8 @@ The Flashcards application turns course materials into practice quizzes and flas
 
 ### User Story 9: As a student, I want to undo and redo local changes, both text edits and flashcard changes, so that I can return to an earlier version of my work or restore a change I undid.
 
+### User Story 10: As a student, I want to rearrange the flashcards in a study set by dragging them, so that I can study them in the order that makes the most sense to me.
+
 ---
 ## Use Cases
 
@@ -121,9 +123,8 @@ The Flashcards application turns course materials into practice quizzes and flas
 - 5a. A field is empty: the system shows an error message and asks the user to fix it (return to step 3).
 - 4a. The user cancels: the system discards the changes and the flashcard stays as it was.
 - 3a. The user chooses to delete the flashcard instead ("Delete" on the edit form): the system asks for confirmation, then removes it from the study set and returns to the study set with a confirmation message. If the user does not confirm, the flashcard is kept and the edit form stays open.
-- 3b. The user chooses to change the order of the flashcards instead ("Move Up" / "Move Down" in "View Flashcards"): the system moves the selected flashcard one place, shows the new order with the moved flashcard still selected, and keeps that order for later review. The user can repeat this until the flashcards are in the order they want.
 
-**Success outcome:** The flashcard in the study set reflects the user's edits, including any change to its position in the study set.
+**Success outcome:** The flashcard in the study set reflects the user's edits.
 
 ---
 
@@ -303,6 +304,33 @@ On the study-set home page, one Undo/Redo pair follows the order of name-field t
 **Success outcome:** The user can continue working from the restored version of their text or flashcards.
 
 ---
+### Use Case 10: Rearrange Flashcards
+
+**Name:** Rearrange Flashcards
+
+**Primary actor:** Student (User)
+
+**Preconditions:**
+- The user has a study set containing at least two flashcards.
+
+**Trigger:** The user starts dragging a flashcard in "View Flashcards".
+
+**Main success scenario:**
+1. The user opens a study set and selects "View Flashcards".
+2. The system lists the study set's questions in their current order. Each question shows a drag handle (☰).
+3. The user presses on a question and drags it up or down the list.
+4. While the user drags, the system moves the flashcard through the list and highlights it, so the user can see the new order before letting go.
+5. The user releases the flashcard at the position they want.
+6. The system saves the new position in the study set and shows the new order with the moved flashcard still selected. The new order is used when the user reviews the study set.
+
+**Extensions:**
+- 5a. The user releases the flashcard at its original position: the order is unchanged.
+- 6a. The study set can no longer be found: the system shows an error message and the list returns to its previous order.
+- 6b. The user wants to undo the move: the user selects "Undo", which puts the flashcard back in its previous position (see Use Case 9).
+
+**Success outcome:** The flashcards in the study set are in the order the user chose, and the other flashcards are unchanged.
+
+---
 ## Minimal Viable Product (MVP)
 
 | Team Member | MVP Use Case |
@@ -316,6 +344,7 @@ On the study-set home page, one Undo/Redo pair follows the order of name-field t
 | Wes | Practice Study Set |
 | Olivia | Edit Study Set |
 | Ryan | Undo and Redo Text and Flashcard Changes |
+| Elia | Rearrange Flashcards |
 ---
 ## Entities
 

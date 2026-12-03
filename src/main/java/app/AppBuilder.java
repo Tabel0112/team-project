@@ -285,7 +285,7 @@ public class AppBuilder {
   /**
    * Creates the view flashcards pop-up and its view model. The pop-up is shown
    * over the study set view, its Edit button opens the edit flashcard form, and its
-   * Move Up / Move Down buttons reorder the open study set's flashcards.
+   * questions can be dragged to reorder the open study set's flashcards.
    * Requires {@link #addStudySetView()} to have been called.
    *
    * @return this builder, for chaining
@@ -365,7 +365,7 @@ public class AppBuilder {
 
   /**
    * Creates the Reorder Flashcards interactor, presenter and controller, and gives the
-   * controller to the view flashcards pop-up, where its Move Up / Move Down buttons live.
+   * controller to the view flashcards pop-up, where its questions can be dragged to reorder them.
    * Requires {@link #addViewFlashcardsView()} to have been called.
    *
    * @return this builder, for chaining
