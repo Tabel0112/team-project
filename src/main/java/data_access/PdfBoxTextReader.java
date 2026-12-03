@@ -8,6 +8,7 @@ import org.apache.pdfbox.pdmodel.encryption.InvalidPasswordException;
 import org.apache.pdfbox.text.PDFTextStripper;
 import use_case.upload_notes.PdfTextReader;
 
+/** Reads the text of a PDF using the Apache PDFBox library. */
 public final class PdfBoxTextReader implements PdfTextReader {
     @Override
     public String read(Path file) throws IOException {

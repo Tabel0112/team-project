@@ -68,7 +68,7 @@ public class ViewFlashcardsView extends JPanel implements PropertyChangeListener
     questionList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
     questionList.addListSelectionListener(e -> showSelectedCard());
     questionList.setToolTipText("Drag a question to change its position");
-    drag = DragToReorder.install(questionList, listModel,      // Use Case 10: rearrange
+    drag = DragToReorder.install(questionList, listModel,      // extension 3b: change the order
         (from, to) -> reorderController.execute(currentStudySetId.get(), from, to));
     questionList.setCellRenderer(new DefaultListCellRenderer() {
       @Override

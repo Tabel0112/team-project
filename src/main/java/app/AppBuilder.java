@@ -27,6 +27,7 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import data_access.GeminiQuestions;
 import data_access.PdfBoxTextReader;
 import entity.StudySetFactory;
 import interface_adapter.ViewManagerModel;
@@ -62,6 +63,8 @@ import use_case.delete_flashcard.DeleteFlashcardInteractor;
 import use_case.edit_flashcard.EditFlashcardInteractor;
 import use_case.practice_study_set.PracticeStudySetInteractor;
 import use_case.reorder_flashcards.ReorderFlashcardsInteractor;
+import interface_adapter.upload_notes.UploadNotesController;
+import use_case.upload_notes.UploadNotesInputBoundary;
 import use_case.upload_notes.UploadNotesInteractor;
 import use_case.upload_notes.GenerateQuestions;
 import use_case.upload_notes.GenerateQuestionsInteractor;
@@ -112,7 +115,11 @@ public class AppBuilder {
   private CardHistoryButtons setHistoryButtons;
   private ViewFlashcardsView viewFlashcardsView;
   private UploadNotesPanel uploadNotesPanel;
+<<<<<<< HEAD
   private GenerateQuestions generateQuestions;
+=======
+  private UploadNotesInputBoundary uploadNotes;
+>>>>>>> main
   private JTabbedPane pages;
   private boolean focusHomeAfterLogin;
   private JFrame applicationFrame;
@@ -468,7 +475,7 @@ public class AppBuilder {
           focusHomeAfterLogin = true;
           focusHomeWhenReady();
         });
-    JTabbedPane pages = buildPages(new UploadNotesInteractor(new PdfBoxTextReader()));
+    JTabbedPane pages = buildPages(new UploadNotesInteractor(new PdfBoxTextReader(), new GeminiQuestions()));
     JPanel cloudActions = new CloudPanel(loginModel, cloudController,
         () -> JOptionPane.showConfirmDialog(frame,
             "Discard all unsaved changes and reload from your account?", "Refresh study sets",
@@ -580,8 +587,13 @@ public class AppBuilder {
     }
   }
 
+<<<<<<< HEAD
   public JTabbedPane buildPages(UploadNotesInteractor uploadNotes) {
     this.generateQuestions = new GenerateQuestionsInteractor(uploadNotes, new GeminiQuestions());
+=======
+  public JTabbedPane buildPages(UploadNotesInputBoundary uploadNotes) {
+    this.uploadNotes = uploadNotes;
+>>>>>>> main
     pages = new JTabbedPane(JTabbedPane.TOP, JTabbedPane.SCROLL_TAB_LAYOUT);
     pages.addTab("Study sets", cardPanel);
     pages.addTab("Upload PDF", new JPanel());
@@ -591,7 +603,28 @@ public class AppBuilder {
     return pages;
   }
 
+<<<<<<< HEAD
   private void createImportedSet(String title, List<Flashcard> cards) {
+=======
+  private void replaceUploadPanel() {
+    final long generation = sessionGeneration;
+    uploadNotesPanel = new UploadNotesPanel(new UploadNotesController(uploadNotes),
+        (title, cards) -> acceptGenerated(generation, title, cards));
+    pages.setComponentAt(1, uploadNotesPanel);
+    setTreeEnabled(uploadNotesPanel, loginModel.getUser() != null && !loginModel.isBusy());
+  }
+
+  private void acceptGenerated(long generation, String title, List<Flashcard> cards) {
+    if (generation != sessionGeneration || currentUserId() == null) { return; }
+    // Cloud requests capture immutable snapshots on the serial worker. Delay a PDF
+    // result until that worker's operation finishes, so it cannot mutate the repo
+    // while a snapshot/list/load is being captured or installed.
+    if (loginModel.isBusy()) {
+      final List<Flashcard> captured = List.copyOf(cards);
+      deferredGenerated.add(() -> acceptGenerated(generation, title, captured));
+      return;
+    }
+>>>>>>> main
     createStudySet.createFromNotes(currentUserId(), title, cards);
     viewManagerModel.setActiveView(CreateStudySetView.VIEW_NAME);
     pages.setSelectedComponent(cardPanel);
