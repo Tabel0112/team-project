@@ -27,7 +27,7 @@ The Flashcards application turns course materials into practice quizzes and flas
 
 ### User Story 4: As a student, I want to be able to create multiple sets of study materials, so that I can study different subjects at the same time.
 
-### User Story 5: As a student, I want to log in to my account, so that I can access my own study sets.
+### User Story 5: As a student, I want to be able to log in to an account, so that I can access my own personal study sets.
 
 ### User Story 6: As a student, I want to save and reopen my study sets, so that I can return to them in later sessions.
 
