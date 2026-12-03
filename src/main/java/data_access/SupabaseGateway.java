@@ -26,7 +26,7 @@ import java.util.UUID;
 public final class SupabaseGateway implements LoginDataAccessInterface,
     LoadStudySetsDataAccessInterface, SaveAllStudySetsDataAccessInterface {
   private static final String SESSION_EXPIRED_MESSAGE =
-      "Your session expired. Log out and log in again to save or load. Logging out discards unsaved local changes.";
+      "Your session expired. Select Renew session and log in with the same account, then retry. Your local changes were kept.";
 
   private final SupabaseConfig config;
   private final HttpClient http;
