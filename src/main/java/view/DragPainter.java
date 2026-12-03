@@ -40,16 +40,36 @@ final class DragPainter {
 
   /** Draws a picture of the dragged row, lifted slightly off the list with a shadow. */
   static void paintLifted(Graphics2D g, BufferedImage picture, int x, int y) {
+    paintLifted(g, picture, x, y, picture.getWidth(), picture.getHeight());
+  }
+
+  /**
+   * Draws a picture of the dragged row, lifted slightly off the list with a shadow,
+   * scaled to a size on screen. Used for pictures taken at a high-resolution screen's scale.
+   */
+  static void paintLifted(Graphics2D g, BufferedImage picture, int x, int y, int width,
+                          int height) {
     g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+    g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
+        RenderingHints.VALUE_INTERPOLATION_BILINEAR);
     final int top = y - 2;
     g.setColor(SHADOW);
-    g.fillRoundRect(x + 3, top + 5, picture.getWidth(), picture.getHeight(), ARC, ARC);
+    g.fillRoundRect(x + 3, top + 5, width, height, ARC, ARC);
     g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.95f));
-    g.drawImage(picture, x, top, null);
+    g.drawImage(picture, x, top, width, height, null);
     g.setComposite(AlphaComposite.SrcOver);
     g.setStroke(new BasicStroke(1.5f));
     g.setColor(OUTLINE);
-    g.drawRoundRect(x, top, picture.getWidth() - 1, picture.getHeight() - 1, ARC, ARC);
+    g.drawRoundRect(x, top, width - 1, height - 1, ARC, ARC);
+  }
+
+  /**
+   * Returns how many image pixels make up one point on the screen showing a component,
+   * such as 2 on a Retina display, so pictures of it stay sharp.
+   */
+  static double screenScale(java.awt.Component component) {
+    final java.awt.GraphicsConfiguration screen = component.getGraphicsConfiguration();
+    return screen == null ? 1.0 : Math.max(1.0, screen.getDefaultTransform().getScaleX());
   }
 
   /** Returns a blank picture with rounded corners clipped, ready to draw a row into. */

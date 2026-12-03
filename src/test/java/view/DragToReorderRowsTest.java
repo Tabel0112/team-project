@@ -150,7 +150,50 @@ public class DragToReorderRowsTest {
     }
   }
 
-    private List<String> order() {
+    @Test public void draggingDrawsPicturesOfTheRowsNotTheLiveRows() throws Exception {
+    SwingUtilities.invokeAndWait(() -> {
+      // On a real screen Swing draws a live row at its real position, so a row drawn at a
+      // sliding position showed another row's name. The drag must only draw pictures.
+      final int[] livePaints = {0};
+      rows = new JPanel();
+      rows.setLayout(new BoxLayout(rows, BoxLayout.Y_AXIS));
+      drag = new DragToReorderRows(rows, (from, to) -> drops.add(new int[] {from, to}));
+      for (String name : List.of("Biology", "Chemistry", "History")) {
+        final JLabel handle = new JLabel("\u2630");
+        final JPanel row = new JPanel(new BorderLayout()) {
+          @Override public void paint(java.awt.Graphics g) {
+            livePaints[0]++;
+            super.paint(g);
+          }
+        };
+        row.setName(name);
+        row.add(handle, BorderLayout.WEST);
+        row.add(new JLabel(name), BorderLayout.CENTER);
+        row.setPreferredSize(new Dimension(200, 20));
+        row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 20));
+        rows.add(row);
+        drag.attach(handle);
+        handles.add(handle);
+      }
+      drag.getComponent().setSize(200, 60);
+      layOut(drag.getComponent());
+      final JLabel biology = handles.get(0);
+      press(biology);
+      dragTo(biology, 1);                   // pictures of the rows are taken here
+      final int afterLift = livePaints[0];
+      dragTo(biology, 2);
+      final BufferedImage image = new BufferedImage(200, 60, BufferedImage.TYPE_INT_ARGB);
+      final Graphics2D g = image.createGraphics();
+      drag.getComponent().paint(g);
+      g.dispose();
+      assertEquals(afterLift, livePaints[0]);
+      release(biology);
+      drag.finishAnimations();
+      assertEquals(List.of("Chemistry", "History", "Biology"), order());
+    });
+  }
+
+  private List<String> order() {
     final List<String> names = new ArrayList<>();
     for (Component row : rows.getComponents()) {
       names.add(row.getName());
