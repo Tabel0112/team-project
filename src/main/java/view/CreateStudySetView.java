@@ -1,5 +1,7 @@
 package view;
 
+import interface_adapter.create_study_set.NameDraftHistory;
+import use_case.home_history.HomeHistory;
 import interface_adapter.create_study_set.CreateStudySetController;
 import interface_adapter.create_study_set.CreateStudySetState;
 import interface_adapter.create_study_set.CreateStudySetViewModel;
@@ -49,24 +51,21 @@ public class CreateStudySetView extends JPanel implements PropertyChangeListener
   private HistoryControls homeControls;
   private final HomeNameHistory nameHistory = new HomeNameHistory(nameField, this::refreshHistory);
 
+  public NameDraftHistory nameDraftHistory() { return nameHistory.draft; }
+
   private void refreshHistory() {
     if (homeControls != null) { homeControls.refresh(); }
   }
 
-  public void bindHomeHistory(Supplier<List<entity.EditTimeline>> savedHistories, Runnable afterChange) {
-    entity.EditTimeline timeline = entity.EditTimeline.combine(() -> {
-      List<entity.EditTimeline> sources = new java.util.ArrayList<>(savedHistories.get());
-      sources.add(nameHistory);
-      return sources;
-    });
+  public void bindHomeHistory(HomeHistory timeline, Runnable afterChange) {
     homeControls = new HistoryControls() {
       public void refresh() {
-        undo.setEnabled(isEnabled() && timeline.undoOrder() > 0);
-        redo.setEnabled(isEnabled() && timeline.redoOrder() > 0);
+        undo.setEnabled(isEnabled() && timeline.canUndo());
+        redo.setEnabled(isEnabled() && timeline.canRedo());
       }
     };
-    homeControls.undo.addActionListener(e -> { timeline.undo(); afterChange.run(); });
-    homeControls.redo.addActionListener(e -> { timeline.redo(); afterChange.run(); });
+    homeControls.undo.addActionListener(e -> { timeline.undo(); nameHistory.render(); afterChange.run(); });
+    homeControls.redo.addActionListener(e -> { timeline.redo(); nameHistory.render(); afterChange.run(); });
     homeControls.bindShortcuts(this);
     homeControls.bindFocusedField(nameField);
     add(homeControls, BorderLayout.SOUTH);

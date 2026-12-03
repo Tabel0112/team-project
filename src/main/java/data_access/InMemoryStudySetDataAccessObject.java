@@ -1,6 +1,8 @@
 package data_access;
 
 import entity.EditTimeline;
+import use_case.load_study_sets.LocalWorkspace;
+import use_case.save_study_set.PendingStudySetChanges;
 import entity.StudySet;
 import entity.MementoHistory;
 import use_case.edit_study_set.LocalHistory;
@@ -25,7 +27,7 @@ public class InMemoryStudySetDataAccessObject implements CreateStudySetDataAcces
     AddFlashcardDataAccessInterface, ViewFlashcardsDataAccessInterface,
     EditFlashcardDataAccessInterface, DeleteFlashcardDataAccessInterface,
     PracticeStudySetDataAccessInterface, ReorderFlashcardsDataAccessInterface,
-    EditStudySetDataAccessInterface, LocalHistory, WorkingStudySets {
+    EditStudySetDataAccessInterface, LocalHistory, LocalWorkspace, PendingStudySetChanges {
   private final Map<String, Map<String, StudySet>> sets = new LinkedHashMap<>();
   private final Map<String, Map<String, SetSummary>> indexes = new LinkedHashMap<>();
   private final Map<String, SetSnapshot> baselines = new LinkedHashMap<>();
@@ -221,7 +223,7 @@ public class InMemoryStudySetDataAccessObject implements CreateStudySetDataAcces
     }
     return null;
   }
-  @Override public synchronized boolean contains(String user, String id) {
+  public synchronized boolean contains(String user, String id) {
     return sets.getOrDefault(user, Map.of()).containsKey(id);
   }
   @Override public synchronized SetSnapshot local(String user, String id) {
@@ -264,13 +266,13 @@ public class InMemoryStudySetDataAccessObject implements CreateStudySetDataAcces
         revision, request.snapshot.cards));
     pending.remove(key);
   }
-  @Override public synchronized void install(String user, SetSnapshot snapshot) throws CloudException {
+  public synchronized void install(String user, SetSnapshot snapshot) throws CloudException {
     if (queuedForDeletion(user, snapshot.id)) { throw new CloudException("This study set is queued for deletion. Click Save All to finish."); }
     if (contains(user, snapshot.id)) { throw new CloudException("A local copy is already open; it was kept."); }
     register(user, snapshot.toEntity());
     baselines.put(key(user, snapshot.id), snapshot);
   }
-  @Override public synchronized void mergeSummaries(String user, List<SetSummary> summaries) {
+  public synchronized void mergeSummaries(String user, List<SetSummary> summaries) {
     Map<String, SetSummary> replacement = new LinkedHashMap<>();
     Set<String> listed = new LinkedHashSet<>();
     for (SetSummary summary : summaries) {
@@ -325,7 +327,7 @@ public class InMemoryStudySetDataAccessObject implements CreateStudySetDataAcces
     result.keySet().removeIf(id -> queuedForDeletion(user, id));
     return List.copyOf(result.values());
   }
-  @Override public synchronized void clear() {
+  public synchronized void clear() {
     histories.clear();
     sets.clear(); indexes.clear(); baselines.clear(); pending.clear();
     cloudListedIds.clear(); deletions.clear(); deletionCreates.clear(); loadedWorkspaces.clear();

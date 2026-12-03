@@ -1,6 +1,6 @@
 package view;
 
-import data_access.GeminiQuestions;
+import use_case.upload_notes.GenerateQuestions;
 import entity.Flashcard;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
@@ -11,7 +11,6 @@ import java.nio.file.Path;
 import java.util.concurrent.ExecutionException;
 import javax.swing.*;
 import javax.swing.filechooser.FileNameExtensionFilter;
-import use_case.upload_notes.UploadNotesInteractor;
 
 public final class UploadNotesPanel extends JPanel {
     private final JButton choose = new JButton("Generate questions from PDF");
@@ -20,13 +19,13 @@ public final class UploadNotesPanel extends JPanel {
 
     private final BiConsumer<String, List<Flashcard>> onGenerated;
 
-    public UploadNotesPanel(UploadNotesInteractor uploadNotes, BiConsumer<String, List<Flashcard>> onGenerated) {
+    public UploadNotesPanel(GenerateQuestions questions, BiConsumer<String, List<Flashcard>> onGenerated) {
         super(new BorderLayout(0, 14));
         setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
         this.onGenerated = onGenerated;
         JPanel controls = new JPanel(new BorderLayout(12, 8));
         controls.add(StudyStyle.heading("Import study notes", 22), BorderLayout.NORTH);
-        controls.add(new JLabel("PDF with selectable text, up to " + UploadNotesInteractor.MAX_MIB + " MiB"));
+        controls.add(new JLabel("PDF with selectable text, up to " + GenerateQuestions.MAX_MIB + " MiB"));
         StudyStyle.primary(choose);
         controls.add(choose, BorderLayout.EAST);
         add(controls, BorderLayout.NORTH);
@@ -40,7 +39,7 @@ public final class UploadNotesPanel extends JPanel {
             JFileChooser chooser = new JFileChooser();
             chooser.setFileFilter(new FileNameExtensionFilter("PDF documents", "pdf"));
             if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
-                read(uploadNotes, chooser.getSelectedFile().toPath());
+                read(questions, chooser.getSelectedFile().toPath());
             }
         });
     }
@@ -81,14 +80,14 @@ public final class UploadNotesPanel extends JPanel {
         return selected;
     }
 
-    private void read(UploadNotesInteractor uploadNotes, Path file) {
+    private void read(GenerateQuestions questions, Path file) {
         choose.setEnabled(false);
         preview.setText("");
-        status.setText("Generating questions with Gemini...");
+        status.setText("Generating questions...");
         new SwingWorker<List<Flashcard>, Void>() {
             @Override
             protected List<Flashcard> doInBackground() throws Exception {
-                return new GeminiQuestions().generate(uploadNotes.execute(file));
+                return questions.execute(file);
             }
 
             @Override

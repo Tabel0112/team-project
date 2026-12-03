@@ -39,7 +39,8 @@ public class HomeHistoryTest {
       set.getCardsList().addCard(new Flashcard("Old question", "Old answer"));
       CreateStudySetViewModel model = new CreateStudySetViewModel();
       CreateStudySetView home = new CreateStudySetView(model, () -> "user", ignored -> { });
-      home.bindHomeHistory(() -> repo.homeHistories("user"), model::firePropertyChanged);
+      home.bindHomeHistory(new use_case.home_history.HomeHistoryInteractor(
+          () -> repo.homeHistories("user"), home.nameDraftHistory()), model::firePropertyChanged);
       BorderLayout layout = (BorderLayout) home.getLayout();
       HistoryControls controls = (HistoryControls) layout.getLayoutComponent(BorderLayout.SOUTH);
       Container form = (Container) layout.getLayoutComponent(BorderLayout.NORTH);

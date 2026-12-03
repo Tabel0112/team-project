@@ -63,6 +63,9 @@ import use_case.edit_flashcard.EditFlashcardInteractor;
 import use_case.practice_study_set.PracticeStudySetInteractor;
 import use_case.reorder_flashcards.ReorderFlashcardsInteractor;
 import use_case.upload_notes.UploadNotesInteractor;
+import use_case.upload_notes.GenerateQuestions;
+import use_case.upload_notes.GenerateQuestionsInteractor;
+import data_access.GeminiQuestions;
 import interface_adapter.card_history.CardHistoryPresenter;
 import use_case.card_history.CardHistory;
 import use_case.card_history.CardHistoryInteractor;
@@ -102,17 +105,17 @@ public class AppBuilder {
   private final LoginViewModel loginModel = new LoginViewModel();
   private LoginController loginController;
   private CloudController cloudController;
-  private final List<Runnable> deferredGenerated = new ArrayList<>();
+  private final ImportCoordinator imports = new ImportCoordinator(
+          loginModel::isBusy, () -> currentUserId() != null, this::createImportedSet);
   private ExecutorService loginWorker;
   private CardHistory cardHistory;
   private CardHistoryButtons setHistoryButtons;
   private ViewFlashcardsView viewFlashcardsView;
   private UploadNotesPanel uploadNotesPanel;
-  private UploadNotesInteractor uploadNotes;
+  private GenerateQuestions generateQuestions;
   private JTabbedPane pages;
   private boolean focusHomeAfterLogin;
   private JFrame applicationFrame;
-  private long sessionGeneration;
   private CreateStudySetInteractor createStudySet;
   private CreateStudySetViewModel createStudySetViewModel;
   private EditStudySetViewModel editStudySetViewModel;
@@ -146,7 +149,7 @@ public class AppBuilder {
         setTreeEnabled(pages, loginModel.getUser() != null && !loginModel.isBusy());
       }
       focusHomeWhenReady();
-      drainGeneratedResults();
+      imports.drain();
     });
   }
 
@@ -190,7 +193,8 @@ public class AppBuilder {
             createStudySetViewModel,
             this::currentUserId,
             this::openStudySet);
-    createStudySetView.bindHomeHistory(() -> studySetDao.homeHistories(currentUserId()),
+    createStudySetView.bindHomeHistory(new use_case.home_history.HomeHistoryInteractor(
+            () -> studySetDao.homeHistories(currentUserId()), createStudySetView.nameDraftHistory()),
             this::refreshCollectionAfterHistory);
     cardPanel.add(createStudySetView, CreateStudySetView.VIEW_NAME);
     return this;
@@ -469,7 +473,7 @@ public class AppBuilder {
         () -> JOptionPane.showConfirmDialog(frame,
             "Discard all unsaved changes and reload from your account?", "Refresh study sets",
             JOptionPane.OK_CANCEL_OPTION, JOptionPane.WARNING_MESSAGE) == JOptionPane.OK_OPTION);
-    JPanel root = new SessionPanel(loginModel, loginController, pages, cloudActions, () -> logout(frame));
+    JPanel root = new SessionPanel(loginModel, loginController, pages, cloudActions, () -> logout(frame), gateway::requiresRenewal);
     setTreeEnabled(pages, false);
     frame.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
     frame.addWindowListener(new WindowAdapter() {
@@ -480,7 +484,7 @@ public class AppBuilder {
           // Let already queued preview openings run before disposing their owned dialogs.
           loginModel.setBusy(true);
           SwingUtilities.invokeLater(() -> {
-            deferredGenerated.clear();
+            imports.reset();
             loginModel.setBusy(false);
             loginController.logout(); clearSessionViews(); loginWorker.shutdown(); frame.dispose();
           });
@@ -523,7 +527,7 @@ public class AppBuilder {
       // disposes it before the old account is released and another account can log in.
       loginModel.setBusy(true);
       SwingUtilities.invokeLater(() -> {
-        deferredGenerated.clear();
+        imports.reset();
         loginModel.setBusy(false);
         loginController.logout();
         clearSessionViews();
@@ -538,8 +542,7 @@ public class AppBuilder {
 
   /** Clears visible work and rejects old asynchronous results after logout or successful refresh. */
   private void clearSessionViews() {
-    sessionGeneration++;
-    deferredGenerated.clear();
+    imports.reset();
     if (applicationFrame != null) {
       for (java.awt.Window owned : applicationFrame.getOwnedWindows()) { owned.dispose(); }
     }
@@ -578,7 +581,7 @@ public class AppBuilder {
   }
 
   public JTabbedPane buildPages(UploadNotesInteractor uploadNotes) {
-    this.uploadNotes = uploadNotes;
+    this.generateQuestions = new GenerateQuestionsInteractor(uploadNotes, new GeminiQuestions());
     pages = new JTabbedPane(JTabbedPane.TOP, JTabbedPane.SCROLL_TAB_LAYOUT);
     pages.addTab("Study sets", cardPanel);
     pages.addTab("Upload PDF", new JPanel());
@@ -588,34 +591,17 @@ public class AppBuilder {
     return pages;
   }
 
-  private void replaceUploadPanel() {
-    final long generation = sessionGeneration;
-    uploadNotesPanel = new UploadNotesPanel(uploadNotes,
-        (title, cards) -> acceptGenerated(generation, title, cards));
-    pages.setComponentAt(1, uploadNotesPanel);
-    setTreeEnabled(uploadNotesPanel, loginModel.getUser() != null && !loginModel.isBusy());
-  }
-
-  private void acceptGenerated(long generation, String title, List<Flashcard> cards) {
-    if (generation != sessionGeneration || currentUserId() == null) { return; }
-    // Cloud requests capture immutable snapshots on the serial worker. Delay a PDF
-    // result until that worker's operation finishes, so it cannot mutate the repo
-    // while a snapshot/list/load is being captured or installed.
-    if (loginModel.isBusy()) {
-      final List<Flashcard> captured = List.copyOf(cards);
-      deferredGenerated.add(() -> acceptGenerated(generation, title, captured));
-      return;
-    }
+  private void createImportedSet(String title, List<Flashcard> cards) {
     createStudySet.createFromNotes(currentUserId(), title, cards);
     viewManagerModel.setActiveView(CreateStudySetView.VIEW_NAME);
     pages.setSelectedComponent(cardPanel);
   }
 
-  private void drainGeneratedResults() {
-    if (loginModel.isBusy() || deferredGenerated.isEmpty()) { return; }
-    List<Runnable> results = new ArrayList<>(deferredGenerated);
-    deferredGenerated.clear();
-    for (Runnable result : results) { result.run(); }
+  private void replaceUploadPanel() {
+    uploadNotesPanel = new UploadNotesPanel(generateQuestions,
+        imports.forCurrentSession());
+    pages.setComponentAt(1, uploadNotesPanel);
+    setTreeEnabled(uploadNotesPanel, loginModel.getUser() != null && !loginModel.isBusy());
   }
 
   /**

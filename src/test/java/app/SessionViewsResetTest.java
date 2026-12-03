@@ -207,7 +207,7 @@ public class SessionViewsResetTest {
         assertEquals("Typed edit", edit.getState().getQuestion()); assertEquals("Typed name", name.getText());
         offline[0] = false;
         controller.refresh(() -> { pdf.accept("During prompt", List.of(new Flashcard("Q", "A"))); return true; });
-        assertEquals(1, field(builder, "deferredGenerated", List.class).size());
+        assertEquals(1, dao.getStudySets("uid").size());
         worker.drain(); assertEquals(EditFlashcardView.VIEW_NAME, views.getActiveView());
         ui.drain();
         assertSame(user, login.getUser()); assertEquals(scope, login.scope()); assertFalse(login.isBusy());
@@ -217,7 +217,6 @@ public class SessionViewsResetTest {
         assertEquals("", add.getState().getQuestion()); assertEquals("", name.getText());
         assertNotSame(oldPreview, field(builder, "viewFlashcardsViewModel", ViewFlashcardsViewModel.class));
         assertNotSame(oldPanel, field(builder, "uploadNotesPanel", UploadNotesPanel.class));
-        assertTrue(field(builder, "deferredGenerated", List.class).isEmpty());
         pdf.accept("Late result", List.of(new Flashcard("Old", "A")));
         assertFalse(dao.hasUnsaved("uid")); assertEquals(1, list.getState().getStudySets().size());
         assertEquals("fresh", list.getState().getStudySets().get(0).getId());

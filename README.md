@@ -389,7 +389,7 @@ sequenceDiagram
     participant UI as Swing UI
     participant Controller as CloudController
     participant Save as SaveAllStudySetsInteractor
-    participant Store as WorkingStudySets
+    participant Store as PendingStudySetChanges
     participant Cloud as SupabaseGateway
     participant Presenter as CloudPresenter
     Student->>UI: Click Save All

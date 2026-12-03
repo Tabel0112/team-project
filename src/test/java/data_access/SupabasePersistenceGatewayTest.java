@@ -162,6 +162,9 @@ public class SupabasePersistenceGatewayTest {
     reply(401, "{}"); reply(401, "{\"message\":\"sensitive\"}");
     CloudException expired = assertThrows(CloudException.class, () -> gateway.loadWorkspace(user));
     assertTrue(expired.getMessage().contains("same account"));
+    assertTrue(gateway.requiresRenewal());
+    login();
+    assertFalse(gateway.requiresRenewal());
   }
   @Test public void exactUuidDeleteUsesAuthenticatedRequestAndIsIdempotentWhenAlreadyAbsent() throws Exception {
     login(); reply(204, ""); gateway.delete(user, setId);

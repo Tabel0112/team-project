@@ -52,6 +52,18 @@ public class UploadNotesInteractorTest {
         assertTrue(error.getMessage(), error.getMessage().contains("selectable text"));
     }
 
+    @Test public void generatesFromExtractedTextWithoutContactingAProvider() throws Exception {
+        Path file = sizedPdf(1);
+        entity.Flashcard card = new entity.Flashcard("Question", "Answer");
+        GenerateQuestions generate = new GenerateQuestionsInteractor(
+                new UploadNotesInteractor(path -> "  lecture notes  "), notes -> {
+                    assertEquals("lecture notes", notes);
+                    return java.util.List.of(card);
+                });
+        assertEquals(java.util.List.of(card), generate.execute(file));
+        assertThrows(IOException.class, () -> generate.execute(folder.getRoot().toPath()));
+    }
+
     private Path sizedPdf(long size) throws IOException {
         Path file = folder.newFile("lecture.PdF").toPath();
         try (RandomAccessFile bytes = new RandomAccessFile(file.toFile(), "rw")) {

@@ -4,16 +4,15 @@ import java.util.ArrayList;
 import java.util.List;
 import use_case.cloud.CloudException;
 import use_case.cloud.SaveRequest;
-import use_case.cloud.WorkingStudySets;
 
 /** UC6: process deletions first, then dirty sets, preserving each failed operation for retry. */
 public final class SaveAllStudySetsInteractor implements SaveAllStudySetsInputBoundary {
-  private final WorkingStudySets local;
+  private final PendingStudySetChanges local;
   private final SaveAllStudySetsDataAccessInterface cloud;
   private final SaveAllStudySetsOutputBoundary output;
   private final StudySetPersistence persistence;
 
-  public SaveAllStudySetsInteractor(WorkingStudySets local, SaveAllStudySetsDataAccessInterface cloud,
+  public SaveAllStudySetsInteractor(PendingStudySetChanges local, SaveAllStudySetsDataAccessInterface cloud,
       SaveAllStudySetsOutputBoundary output) {
     this.local = local; this.cloud = cloud; this.output = output;
     this.persistence = new StudySetPersistence(local, cloud);

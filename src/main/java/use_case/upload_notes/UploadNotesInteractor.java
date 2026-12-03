@@ -6,7 +6,7 @@ import java.nio.file.Path;
 import java.util.Locale;
 
 public final class UploadNotesInteractor {
-    public static final int MAX_MIB = 10;
+    public static final int MAX_MIB = GenerateQuestions.MAX_MIB;
     private final PdfTextReader reader;
 
     public UploadNotesInteractor(PdfTextReader reader) {

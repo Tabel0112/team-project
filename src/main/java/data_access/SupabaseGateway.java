@@ -33,6 +33,14 @@ public final class SupabaseGateway implements LoginDataAccessInterface,
   private final Gson gson = new Gson();
   // Tokens remain only in memory, never User, disk, response messages, or logs.
   private Session session;
+  private volatile boolean renewalRequired;
+
+  public boolean requiresRenewal() { return renewalRequired; }
+
+  private CloudException sessionExpired() {
+    renewalRequired = true;
+    return new CloudException(SESSION_EXPIRED_MESSAGE);
+  }
 
   public SupabaseGateway(SupabaseConfig config) {
     this(config, HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build());
@@ -52,6 +60,7 @@ public final class SupabaseGateway implements LoginDataAccessInterface,
       throw new CloudException("Log in to the same account to keep your drafts, or log out and discard them first.");
     }
     session = candidate;
+    renewalRequired = false;
     return candidate.user;
   }
   @Override public synchronized void signup(String email, char[] password) throws CloudException {
@@ -59,7 +68,10 @@ public final class SupabaseGateway implements LoginDataAccessInterface,
     body.addProperty("email", email); body.addProperty("password", new String(password));
     request("POST", "/auth/v1/signup", body, null);
   }
-  @Override public synchronized void forgetSession() { session = null; }
+  @Override public synchronized void forgetSession() {
+    session = null;
+    renewalRequired = false;
+  }
 
   @Override public synchronized List<SetSnapshot> loadWorkspace(String userId) throws CloudException {
     requireUser(userId);
@@ -181,7 +193,7 @@ public final class SupabaseGateway implements LoginDataAccessInterface,
     } catch (Unauthorized exception) {
       refresh();
       try { return request(method, path, body, session.accessToken); }
-      catch (Unauthorized expired) { throw new CloudException(SESSION_EXPIRED_MESSAGE); }
+      catch (Unauthorized expired) { throw sessionExpired(); }
     }
   }
   private void requireUser(String userId) throws CloudException {
@@ -197,8 +209,9 @@ public final class SupabaseGateway implements LoginDataAccessInterface,
           .getAsJsonObject());
       if (!candidate.user.getId().equals(previous.user.getId())) { throw malformed(); }
       session = candidate;
+      renewalRequired = false;
     } catch (Unauthorized exception) {
-      throw new CloudException(SESSION_EXPIRED_MESSAGE);
+      throw sessionExpired();
     } catch (RuntimeException exception) { throw malformed(); }
   }
   private Session decodeSession(JsonObject json) throws CloudException {
