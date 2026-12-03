@@ -14,7 +14,6 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
-import javax.swing.JComponent;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -74,13 +73,13 @@ public class CreateStudySetView extends JPanel implements PropertyChangeListener
   }
   private final JLabel errorLabel = new JLabel(" ");
   private final JPanel itemsPanel = new JPanel();
+  private final DragToReorderRows rowDrag = new DragToReorderRows(itemsPanel, this::dropStudySet);
+  private List<CreateStudySetState.Item> shownStudySets = List.of();
   private final Consumer<CreateStudySetState.Item> onOpen;
   private Consumer<CreateStudySetState.Item> onEdit = item -> { };
   private Consumer<CreateStudySetState.Item> onMoveUp = item -> { };
   private Consumer<CreateStudySetState.Item> onMoveDown = item -> { };
   private BiConsumer<CreateStudySetState.Item, Integer> onMove = (item, delta) -> { };
-  private final Color rowColor = new JPanel().getBackground();
-  private static final Color DROP_COLOR = new Color(200, 220, 255);
   private CreateStudySetController controller;
 
   /**
@@ -128,7 +127,7 @@ public class CreateStudySetView extends JPanel implements PropertyChangeListener
     form.add(errorLabel, BorderLayout.SOUTH);
 
     itemsPanel.setLayout(new BoxLayout(itemsPanel, BoxLayout.Y_AXIS));
-    final JScrollPane scrollPane = new JScrollPane(itemsPanel);
+    final JScrollPane scrollPane = new JScrollPane(rowDrag.getComponent());
     scrollPane.setBorder(BorderFactory.createLineBorder(new Color(202, 213, 214)));
     final JPanel library = new JPanel(new BorderLayout(0, 8));
     library.add(StudyStyle.heading("Your study sets", 18), BorderLayout.NORTH);
@@ -137,6 +136,7 @@ public class CreateStudySetView extends JPanel implements PropertyChangeListener
     form.addMouseListener(focusHome);
     buttons.addMouseListener(focusHome);
     itemsPanel.addMouseListener(focusHome);
+    rowDrag.getComponent().addMouseListener(focusHome);
     scrollPane.addMouseListener(focusHome);
     scrollPane.getViewport().addMouseListener(focusHome);
     library.addMouseListener(focusHome);
@@ -203,24 +203,13 @@ public class CreateStudySetView extends JPanel implements PropertyChangeListener
     this.onMove = onMove;
   }
 
-  /** Returns the row index under the mouse, clamped to the list. */
-  private int rowIndexAt(JComponent source, MouseEvent e) {
-    final int y = SwingUtilities.convertPoint(source, e.getPoint(), itemsPanel).y;
-    final java.awt.Component[] rows = itemsPanel.getComponents();
-    for (int i = 0; i < rows.length; i++) {
-      if (y < rows[i].getY() + rows[i].getHeight()) {
-        return Math.max(i, 0);
-      }
-    }
-    return rows.length - 1;
-  }
-
-  /** Highlights the row a drag would drop onto; pass -1 to clear. */
-  private void highlightRow(int index) {
-    final java.awt.Component[] rows = itemsPanel.getComponents();
-    for (int i = 0; i < rows.length; i++) {
-      ((JPanel) rows[i]).setBackground(i == index ? DROP_COLOR : rowColor);
-    }
+  /**
+   * Moves a study set that was dragged to a new position, then shows the list in the
+   * order the state now holds, which is the old order if the move did not happen.
+   */
+  private void dropStudySet(int from, int to) {
+    onMove.accept(shownStudySets.get(from), to - from);
+    refreshList();
   }
 
   /**
@@ -252,37 +241,16 @@ public class CreateStudySetView extends JPanel implements PropertyChangeListener
     if (studySets.isEmpty()) {
       itemsPanel.add(new JLabel("No study sets yet."));
     }
+    shownStudySets = studySets;
     for (int i = 0; i < studySets.size(); i++) {
-      final int index = i;
       final CreateStudySetState.Item item = studySets.get(i);
 
       final JLabel handle = new JLabel("\u2630");
       handle.setBorder(BorderFactory.createEmptyBorder(0, 8, 0, 8));
       handle.setCursor(Cursor.getPredefinedCursor(Cursor.MOVE_CURSOR));
       handle.setToolTipText("Drag to reorder");
-      final MouseAdapter drag = new MouseAdapter() {
-        @Override
-        public void mouseDragged(MouseEvent e) {
-          if (handle.isEnabled()) {
-            highlightRow(rowIndexAt(handle, e));
-          }
-        }
-
-        @Override
-        public void mouseReleased(MouseEvent e) {
-          if (!handle.isEnabled()) {
-            return;
-          }
-          final int target = rowIndexAt(handle, e);
-          highlightRow(-1);
-          if (target != index) {
-            onMove.accept(item, target - index);
-          }
-        }
-      };
       handle.addMouseListener(focusHome);
-      handle.addMouseListener(drag);
-      handle.addMouseMotionListener(drag);
+      rowDrag.attach(handle);
 
       final JButton button = new JButton(item.getName());
       button.addActionListener(e -> onOpen.accept(item));

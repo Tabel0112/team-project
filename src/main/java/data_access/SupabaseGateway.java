@@ -26,7 +26,7 @@ import java.util.UUID;
 public final class SupabaseGateway implements LoginDataAccessInterface,
     LoadStudySetsDataAccessInterface, SaveAllStudySetsDataAccessInterface {
   private static final String SESSION_EXPIRED_MESSAGE =
-      "Your session expired. Log in again with the same account, then retry. Your local changes were kept.";
+      "Your session expired. Log out and log in again to save or load. Logging out discards unsaved local changes.";
 
   private final SupabaseConfig config;
   private final HttpClient http;
@@ -198,7 +198,7 @@ public final class SupabaseGateway implements LoginDataAccessInterface,
   }
   private void requireUser(String userId) throws CloudException {
     if (session == null || !session.user.getId().equals(userId)) {
-      throw new CloudException("Log in again to save or load. Your local changes were kept.");
+      throw new CloudException("Log out and log in again to save or load. Logging out discards unsaved local changes.");
     }
   }
   private void refresh() throws CloudException {
@@ -277,6 +277,6 @@ public final class SupabaseGateway implements LoginDataAccessInterface,
     }
   }
   private static final class Unauthorized extends CloudException {
-    Unauthorized() { super("Authentication failed or your session expired. Log in again; local changes were kept."); }
+    Unauthorized() { super("Authentication failed or your session expired. Check your email and password, or log out and log in again."); }
   }
 }

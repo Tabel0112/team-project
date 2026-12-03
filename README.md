@@ -37,6 +37,8 @@ The Flashcards application turns course materials into practice quizzes and flas
 
 ### User Story 9: As a student, I want to undo and redo local changes, both text edits and flashcard changes, so that I can return to an earlier version of my work or restore a change I undid.
 
+### User Story 10: As a student, I want to rearrange the flashcards in a study set by dragging them, so that I can study them in the order that makes the most sense to me.
+
 ---
 ## Use Cases
 
@@ -121,9 +123,8 @@ The Flashcards application turns course materials into practice quizzes and flas
 - 5a. A field is empty: the system shows an error message and asks the user to fix it (return to step 3).
 - 4a. The user cancels: the system discards the changes and the flashcard stays as it was.
 - 3a. The user chooses to delete the flashcard instead ("Delete" on the edit form): the system asks for confirmation, then removes it from the study set and returns to the study set with a confirmation message. If the user does not confirm, the flashcard is kept and the edit form stays open.
-- 3b. The user chooses to change the order of the flashcards instead ("Move Up" / "Move Down" in "View Flashcards"): the system moves the selected flashcard one place, shows the new order with the moved flashcard still selected, and keeps that order for later review. The user can repeat this until the flashcards are in the order they want.
 
-**Success outcome:** The flashcard in the study set reflects the user's edits, including any change to its position in the study set.
+**Success outcome:** The flashcard in the study set reflects the user's edits.
 
 ---
 
@@ -177,7 +178,7 @@ The Flashcards application turns course materials into practice quizzes and flas
 - 1a. The user needs an account: the user selects "Sign up", confirms their email, and returns to step 1.
 - 2a. A field is missing or the email is invalid: the system asks the user to correct the input (return to step 1).
 - 3a. The credentials are incorrect or the email is unconfirmed: the system shows an error and lets the user try again (return to step 1).
-- 4a. If the session expires and automatic renewal fails, the user logs in again with the same account to keep their unsaved work.
+- 4a. If the session expires and automatic renewal fails, the user logs out and logs in again. The system asks before discarding unsaved local changes on logout.
 
 **Success outcome:** The user is signed in and can access their account's study features.
 
@@ -210,7 +211,6 @@ The Flashcards application turns course materials into practice quizzes and flas
 - 4a. The user selects "Refresh": the system asks "Discard all unsaved changes and reload from your account?" Cancel keeps the current work and screen without making a request. On confirmation, a successful reload discards all local edits, new drafts, pending saves, and queued deletions, then returns to the saved-set list. All sets and cards are downloaded and checked before local work is replaced together. A failed download or invalid response keeps local work, pending operations, and the current screen intact.
 - 6a. A local working copy already exists: the system opens that copy with any unsaved changes intact.
 - 4b. The initial load fails: the system keeps any local work and offers a retry through "Refresh". The list is populated only after the entire workspace is loaded and checked.
-- 4c. The user logs in again with the same account: existing working copies, unsaved edits, and queued deletions are kept. A successfully loaded workspace is reused.
 - 5a. The user renames a saved set from the list before opening it: Open uses the renamed local copy. "Save All" saves the changed name and keeps all its cards.
 - 6b. The selected set is unavailable locally: the system explains that the user can return to the list or use "Refresh" to reload their saved sets.
 
@@ -272,8 +272,9 @@ The Flashcards application turns course materials into practice quizzes and flas
 **Extensions:**
 - 4a. The user chooses to delete the study set: the system asks the user to confirm the deletion.
 - 4b. The user chooses to edit the name: the system will reject the new name if the name is invalid.
+  
+**Success outcome:** The study set is deleted, renamed or moved, and the updated list is shown.
 
-**Success outcome:** The study set is deleted, renamed or moved, and the updated list is shown
 ---
 ### Use Case 9: Undo and Redo Local Text Edits and Flashcard Changes
 
@@ -303,6 +304,33 @@ On the study-set home page, one Undo/Redo pair follows the order of name-field t
 **Success outcome:** The user can continue working from the restored version of their text or flashcards.
 
 ---
+### Use Case 10: Rearrange Flashcards
+
+**Name:** Rearrange Flashcards
+
+**Primary actor:** Student (User)
+
+**Preconditions:**
+- The user has a study set containing at least two flashcards.
+
+**Trigger:** The user starts dragging a flashcard in "View Flashcards".
+
+**Main success scenario:**
+1. The user opens a study set and selects "View Flashcards".
+2. The system lists the study set's questions in their current order. Each question shows a drag handle (☰).
+3. The user presses on a question and drags it up or down the list.
+4. While the user drags, the system moves the flashcard through the list and highlights it, so the user can see the new order before letting go.
+5. The user releases the flashcard at the position they want.
+6. The system saves the new position in the study set and shows the new order with the moved flashcard still selected. The new order is used when the user reviews the study set.
+
+**Extensions:**
+- 5a. The user releases the flashcard at its original position: the order is unchanged.
+- 6a. The study set can no longer be found: the system shows an error message and the list returns to its previous order.
+- 6b. The user wants to undo the move: the user selects "Undo", which puts the flashcard back in its previous position (see Use Case 9).
+
+**Success outcome:** The flashcards in the study set are in the order the user chose, and the other flashcards are unchanged.
+
+---
 ## Minimal Viable Product (MVP)
 
 | Team Member | MVP Use Case |
@@ -316,6 +344,7 @@ On the study-set home page, one Undo/Redo pair follows the order of name-field t
 | Wes | Practice Study Set |
 | Olivia | Edit Study Set |
 | Ryan | Undo and Redo Text and Flashcard Changes |
+| Elia | Rearrange Flashcards |
 ---
 ## Entities
 
@@ -335,6 +364,26 @@ Ordered flashcards with `addCard`, `removeCard`, `replaceCard`, `getCards`, and 
 
 Authenticated UUID `id` and `email`. The `getId` and `getEmail` methods expose the account identity.
 
+### CardsList
+
+Ordered flashcards with `addCard`, `removeCard`, `replaceCard`, `moveCard`, `getCards`, `size`, and `isEmpty`. Replacing card text preserves its identity. Each change is recorded in a `MementoHistory`, so `undo` and `redo` restore earlier versions of the list.
+
+### StudySetFactory
+
+Creates new study sets. `create(name)` returns an empty `StudySet` with a generated UUID `id`.
+
+### MementoHistory
+
+Undo and redo history for one working copy, keeping up to 100 snapshots. `record` saves the state before an edit, and `undo` and `redo` return the previous or next snapshot.
+
+### EditTimeline
+
+Interface for anything that supports `undo` and `redo`. `EditTimeline.combine` merges several timelines, so one Undo or Redo on the Study sets screen applies the most recent change.
+
+### PracticeSession
+
+One practice session on a study set, with the flashcards in order, the current position, and each card's "Got it" or "Still learning" mark. `next`, `previous`, and `markCurrent` move through and mark flashcards, and `countGotIt`, `countStillLearning`, and `getStillLearningCards` give the summary and missed cards.
+
 ---
 
 ## API Usage
@@ -348,7 +397,85 @@ Authenticated UUID `id` and `email`. The `getId` and `getEmail` methods expose t
 
 ### UML Class Diagram
 
-Login and Save/Load depend on interfaces declared by their use cases. `AppBuilder` connects them to Swing and the Supabase adapter.
+Add Flashcard (Use Case 1) and View Flashcards depend on interfaces declared by their use cases. Both data access interfaces are implemented by the in-memory study set storage.
+
+```mermaid
+classDiagram
+    AddFlashcardView --> AddFlashcardController
+    AddFlashcardController --> AddFlashcardInputBoundary
+    AddFlashcardInputBoundary <|.. AddFlashcardInteractor
+    AddFlashcardInteractor --> AddFlashcardOutputBoundary
+    AddFlashcardOutputBoundary <|.. AddFlashcardPresenter
+    AddFlashcardInteractor --> AddFlashcardDataAccessInterface
+    AddFlashcardDataAccessInterface <|.. InMemoryStudySetDataAccessObject
+    StudySetView --> ViewFlashcardsController
+    ViewFlashcardsController --> ViewFlashcardsInputBoundary
+    ViewFlashcardsInputBoundary <|.. ViewFlashcardsInteractor
+    ViewFlashcardsInteractor --> ViewFlashcardsOutputBoundary
+    ViewFlashcardsOutputBoundary <|.. ViewFlashcardsPresenter
+    ViewFlashcardsInteractor --> ViewFlashcardsDataAccessInterface
+    ViewFlashcardsDataAccessInterface <|.. InMemoryStudySetDataAccessObject
+```
+
+Generate Flashcards from Lecture Notes (Use Case 2) reads the PDF through the `PdfTextReader` interface and sends the text to Gemini. `AppBuilder` passes the accepted flashcards to the Create Study Set interactor.
+
+```mermaid
+classDiagram
+    UploadNotesPanel --> UploadNotesInteractor
+    UploadNotesPanel --> GeminiQuestions
+    UploadNotesInteractor --> PdfTextReader
+    PdfTextReader <|.. PdfBoxTextReader
+    AppBuilder --> UploadNotesPanel
+    AppBuilder --> CreateStudySetInteractor
+    CreateStudySetInteractor --> CreateStudySetOutputBoundary
+    CreateStudySetOutputBoundary <|.. CreateStudySetPresenter
+    CreateStudySetInteractor --> CreateStudySetDataAccessInterface
+    CreateStudySetDataAccessInterface <|.. InMemoryStudySetDataAccessObject
+    CreateStudySetInteractor --> StudySetFactory
+```
+
+Edit Flashcard (Use Case 3), Delete Flashcard (3a), and Reorder Flashcards (3b) each depend on interfaces declared by their use cases. All three data access interfaces are implemented by the in-memory study set storage.
+
+```mermaid
+classDiagram
+    EditFlashcardView --> EditFlashcardController
+    EditFlashcardController --> EditFlashcardInputBoundary
+    EditFlashcardInputBoundary <|.. EditFlashcardInteractor
+    EditFlashcardInteractor --> EditFlashcardOutputBoundary
+    EditFlashcardOutputBoundary <|.. EditFlashcardPresenter
+    EditFlashcardInteractor --> EditFlashcardDataAccessInterface
+    EditFlashcardDataAccessInterface <|.. InMemoryStudySetDataAccessObject
+    EditFlashcardView --> DeleteFlashcardController
+    DeleteFlashcardController --> DeleteFlashcardInputBoundary
+    DeleteFlashcardInputBoundary <|.. DeleteFlashcardInteractor
+    DeleteFlashcardInteractor --> DeleteFlashcardOutputBoundary
+    DeleteFlashcardOutputBoundary <|.. DeleteFlashcardPresenter
+    DeleteFlashcardInteractor --> DeleteFlashcardDataAccessInterface
+    DeleteFlashcardDataAccessInterface <|.. InMemoryStudySetDataAccessObject
+    ViewFlashcardsView --> ReorderFlashcardsController
+    ReorderFlashcardsController --> ReorderFlashcardsInputBoundary
+    ReorderFlashcardsInputBoundary <|.. ReorderFlashcardsInteractor
+    ReorderFlashcardsInteractor --> ReorderFlashcardsOutputBoundary
+    ReorderFlashcardsOutputBoundary <|.. ReorderFlashcardsPresenter
+    ReorderFlashcardsInteractor --> ReorderFlashcardsDataAccessInterface
+    ReorderFlashcardsDataAccessInterface <|.. InMemoryStudySetDataAccessObject
+```
+
+Create Study Set (Use Case 4) depends on interfaces declared by its use case, and uses `StudySetFactory` to build new study sets.
+
+```mermaid
+classDiagram
+    CreateStudySetView --> CreateStudySetController
+    CreateStudySetController --> CreateStudySetInputBoundary
+    CreateStudySetInputBoundary <|.. CreateStudySetInteractor
+    CreateStudySetInteractor --> CreateStudySetOutputBoundary
+    CreateStudySetOutputBoundary <|.. CreateStudySetPresenter
+    CreateStudySetInteractor --> CreateStudySetDataAccessInterface
+    CreateStudySetDataAccessInterface <|.. InMemoryStudySetDataAccessObject
+    CreateStudySetInteractor --> StudySetFactory
+```
+
+Login (Use Case 5) and Save and Load Study Sets (Use Case 6) depend on interfaces declared by their use cases. All of their data access interfaces are implemented by the Supabase gateway, and `AppBuilder` connects them to Swing.
 
 ```mermaid
 classDiagram
@@ -439,7 +566,7 @@ SUPABASE_ANON_KEY=<publishable-key-or-legacy-anon-key>
 
 ### Login and manual Save
 
-Log in with a confirmed account, or sign up and confirm your email first. Login loads all your saved study sets and flashcards in the background before showing the list. Opening or reviewing a set uses the loaded working copy, including any unsaved rename or card edits. Reauthenticating with the same account preserves this work. Changes stay local until you click **Save All**. It submits queued set deletions first, then saves all new and changed sets. **Refresh** asks before discarding all unsaved work and reloading all the signed-in account's saved sets and cards. It keeps you signed in and returns to the list only after the complete download is checked and installed. Cancel or a failed reload preserves your work and pending operations. Use **Refresh** to retry a failed initial load. If some Save All operations fail, successful operations stay saved and failed work remains available for retry. The app also asks before discarding unsaved study changes when you log out or close it.
+Log in with a confirmed account, or sign up and confirm your email first. Login loads all your saved study sets and flashcards in the background before showing the list. Opening or reviewing a set uses the loaded working copy, including any unsaved rename or card edits. Changes stay local until you click **Save All**. It submits queued set deletions first, then saves all new and changed sets. **Refresh** asks before discarding all unsaved work and reloading all the signed-in account's saved sets and cards. It keeps you signed in and returns to the list only after the complete download is checked and installed. Cancel or a failed reload preserves your work and pending operations. Use **Refresh** to retry a failed initial load. If some Save All operations fail, successful operations stay saved and failed work remains available for retry. The app also asks before discarding unsaved study changes when you log out or close it. If your session expires, log out and log in again; click **Save All** first when possible, since logging out discards unsaved changes.
 
 ### Validation
 
