@@ -1,10 +1,7 @@
 package interface_adapter.card_history;
 
-import interface_adapter.create_study_set.CreateStudySetState;
 import interface_adapter.create_study_set.CreateStudySetViewModel;
 import interface_adapter.study_set.StudySetViewModel;
-import java.util.ArrayList;
-import java.util.List;
 
 public final class CardHistoryPresenter {
   private final StudySetViewModel openSet;
@@ -19,10 +16,6 @@ public final class CardHistoryPresenter {
     openSet.getState().setCardCount(count);
     openSet.getState().setMessage("");
     openSet.firePropertyChanged();
-    List<CreateStudySetState.Item> items = new ArrayList<>(overview.getState().getStudySets());
-    items.replaceAll(item -> id.equals(item.getId())
-        ? new CreateStudySetState.Item(id, item.getName(), count) : item);
-    overview.getState().setStudySets(items);
-    overview.firePropertyChanged();
+    overview.updateCardCount(id, count);
   }
 }

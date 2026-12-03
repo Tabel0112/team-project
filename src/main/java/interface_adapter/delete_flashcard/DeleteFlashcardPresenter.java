@@ -1,16 +1,12 @@
 package interface_adapter.delete_flashcard;
 
 import interface_adapter.ViewManagerModel;
-import interface_adapter.create_study_set.CreateStudySetState;
 import interface_adapter.create_study_set.CreateStudySetViewModel;
 import interface_adapter.edit_flashcard.EditFlashcardViewModel;
 import interface_adapter.study_set.StudySetState;
 import interface_adapter.study_set.StudySetViewModel;
 import use_case.delete_flashcard.DeleteFlashcardOutputBoundary;
 import use_case.delete_flashcard.DeleteFlashcardOutputData;
-
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Turns the Delete Flashcard use case's results into updates to the view models.
@@ -57,7 +53,7 @@ public class DeleteFlashcardPresenter implements DeleteFlashcardOutputBoundary {
     studySetState.setMessage("Flashcard deleted: " + outputData.getDeletedQuestion());
     studySetViewModel.firePropertyChanged();
 
-    updateCountInStudySetList(outputData.getStudySetId(), outputData.getCardCount());
+    createStudySetViewModel.updateCardCount(outputData.getStudySetId(), outputData.getCardCount());
     viewManagerModel.setActiveView(StudySetViewModel.VIEW_NAME);
   }
 
@@ -70,24 +66,5 @@ public class DeleteFlashcardPresenter implements DeleteFlashcardOutputBoundary {
   public void prepareFailView(String errorMessage) {
     editFlashcardViewModel.getState().setErrorMessage(errorMessage);
     editFlashcardViewModel.firePropertyChanged();
-  }
-
-  /**
-   * Updates the card count shown for one study set in the list of study sets,
-   * so reopening it from the list shows the right number.
-   */
-  private void updateCountInStudySetList(String studySetId, int cardCount) {
-    final CreateStudySetState listState = createStudySetViewModel.getState();
-    final List<CreateStudySetState.Item> items = new ArrayList<>();
-    for (CreateStudySetState.Item item : listState.getStudySets()) {
-      if (item.getId().equals(studySetId)) {
-        items.add(new CreateStudySetState.Item(item.getId(), item.getName(), cardCount));
-      }
-      else {
-        items.add(item);
-      }
-    }
-    listState.setStudySets(items);
-    createStudySetViewModel.firePropertyChanged();
   }
 }

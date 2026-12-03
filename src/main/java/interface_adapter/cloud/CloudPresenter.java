@@ -60,25 +60,25 @@ public final class CloudPresenter implements LoadStudySetsOutputBoundary,
   private static String studySets(int count) { return count + (count == 1 ? " study set" : " study sets"); }
   @Override public void listed(List<SetSummary> summaries) {
     ui.execute(() -> {
-      List<CreateStudySetState.Item> items = new ArrayList<>();
-      for (SetSummary summary : summaries) {
-        items.add(new CreateStudySetState.Item(summary.id, summary.name, summary.cardCount));
-      }
-      list.getState().setStudySets(items); list.firePropertyChanged();
+      updateStudySetList(summaries);
       cloud.message("Study sets and flashcards are ready. Unsaved local changes were kept.");
     });
   }
   @Override public void refreshed(List<SetSummary> summaries) {
     ui.execute(() -> {
       resetViews.run();
-      List<CreateStudySetState.Item> items = new ArrayList<>();
-      for (SetSummary summary : summaries) {
-        items.add(new CreateStudySetState.Item(summary.id, summary.name, summary.cardCount));
-      }
-      list.getState().setStudySets(items); list.firePropertyChanged();
+      updateStudySetList(summaries);
       cloud.message("Study sets and flashcards reloaded from your account.");
     });
   }
+  private void updateStudySetList(List<SetSummary> summaries) {
+    List<CreateStudySetState.Item> items = new ArrayList<>();
+    for (SetSummary summary : summaries) {
+      items.add(new CreateStudySetState.Item(summary.id, summary.name, summary.cardCount));
+    }
+    list.getState().setStudySets(items); list.firePropertyChanged();
+  }
+
   @Override public void opened(SetSnapshot snapshot) {
     ui.execute(() -> {
       set.getState().open(snapshot.id, snapshot.name, snapshot.cards.size());

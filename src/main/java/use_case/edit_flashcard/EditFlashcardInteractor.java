@@ -3,6 +3,7 @@ package use_case.edit_flashcard;
 import entity.CardsList;
 import entity.Flashcard;
 import entity.StudySet;
+import use_case.flashcard.FlashcardDraft;
 
 /**
  * The Interactor for the Edit Flashcard use case.
@@ -31,14 +32,10 @@ public class EditFlashcardInteractor implements EditFlashcardInputBoundary {
    */
   @Override
   public void execute(EditFlashcardInputData inputData) {
-    final String question = trim(inputData.getQuestion());
-    final String answer = trim(inputData.getAnswer());
-    if (question.isEmpty()) {                               // extension 5a
-      presenter.prepareFailView("Please enter a question for the front of the flashcard.");
-      return;
-    }
-    if (answer.isEmpty()) {                                 // extension 5a
-      presenter.prepareFailView("Please enter an answer for the back of the flashcard.");
+    final FlashcardDraft draft = new FlashcardDraft(inputData.getQuestion(), inputData.getAnswer());
+    final String error = draft.validationError();
+    if (error != null) {
+      presenter.prepareFailView(error);
       return;
     }
 
@@ -54,12 +51,8 @@ public class EditFlashcardInteractor implements EditFlashcardInputBoundary {
       return;
     }
 
-    cardsList.replaceCard(index, new Flashcard(question, answer));     // step 6
+    cardsList.replaceCard(index, new Flashcard(draft.getQuestion(), draft.getAnswer()));     // step 6
     presenter.prepareSuccessView(
-        new EditFlashcardOutputData(studySet.getId(), index, question, answer));
-  }
-
-  private static String trim(String text) {
-    return text == null ? "" : text.trim();
+        new EditFlashcardOutputData(studySet.getId(), index, draft.getQuestion(), draft.getAnswer()));
   }
 }

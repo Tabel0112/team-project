@@ -2,6 +2,7 @@ package use_case.add_flashcard;
 
 import entity.Flashcard;
 import entity.StudySet;
+import use_case.flashcard.FlashcardDraft;
 
 /**
  * The Interactor for the Add Flashcard use case.
@@ -30,14 +31,10 @@ public class AddFlashcardInteractor implements AddFlashcardInputBoundary {
    */
   @Override
   public void execute(AddFlashcardInputData inputData) {
-    final String question = trim(inputData.getQuestion());
-    final String answer = trim(inputData.getAnswer());
-    if (question.isEmpty()) {                               // extension 5a
-      presenter.prepareFailView("Please enter a question for the front of the flashcard.");
-      return;
-    }
-    if (answer.isEmpty()) {                                 // extension 5a
-      presenter.prepareFailView("Please enter an answer for the back of the flashcard.");
+    final FlashcardDraft draft = new FlashcardDraft(inputData.getQuestion(), inputData.getAnswer());
+    final String error = draft.validationError();
+    if (error != null) {
+      presenter.prepareFailView(error);
       return;
     }
 
@@ -47,12 +44,8 @@ public class AddFlashcardInteractor implements AddFlashcardInputBoundary {
       return;
     }
 
-    studySet.getCardsList().addCard(new Flashcard(question, answer));   // step 6
+    studySet.getCardsList().addCard(new Flashcard(draft.getQuestion(), draft.getAnswer()));   // step 6
     presenter.prepareSuccessView(
         new AddFlashcardOutputData(studySet.getId(), studySet.getCardsList().size()));
-  }
-
-  private static String trim(String text) {
-    return text == null ? "" : text.trim();
   }
 }
