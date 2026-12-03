@@ -27,6 +27,7 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import data_access.GeminiQuestions;
 import data_access.PdfBoxTextReader;
 import entity.StudySetFactory;
 import interface_adapter.ViewManagerModel;
@@ -62,6 +63,8 @@ import use_case.delete_flashcard.DeleteFlashcardInteractor;
 import use_case.edit_flashcard.EditFlashcardInteractor;
 import use_case.practice_study_set.PracticeStudySetInteractor;
 import use_case.reorder_flashcards.ReorderFlashcardsInteractor;
+import interface_adapter.upload_notes.UploadNotesController;
+import use_case.upload_notes.UploadNotesInputBoundary;
 import use_case.upload_notes.UploadNotesInteractor;
 import interface_adapter.card_history.CardHistoryPresenter;
 import use_case.card_history.CardHistory;
@@ -108,7 +111,7 @@ public class AppBuilder {
   private CardHistoryButtons setHistoryButtons;
   private ViewFlashcardsView viewFlashcardsView;
   private UploadNotesPanel uploadNotesPanel;
-  private UploadNotesInteractor uploadNotes;
+  private UploadNotesInputBoundary uploadNotes;
   private JTabbedPane pages;
   private boolean focusHomeAfterLogin;
   private JFrame applicationFrame;
@@ -464,7 +467,7 @@ public class AppBuilder {
           focusHomeAfterLogin = true;
           focusHomeWhenReady();
         });
-    JTabbedPane pages = buildPages(new UploadNotesInteractor(new PdfBoxTextReader()));
+    JTabbedPane pages = buildPages(new UploadNotesInteractor(new PdfBoxTextReader(), new GeminiQuestions()));
     JPanel cloudActions = new CloudPanel(loginModel, cloudController,
         () -> JOptionPane.showConfirmDialog(frame,
             "Discard all unsaved changes and reload from your account?", "Refresh study sets",
@@ -577,7 +580,7 @@ public class AppBuilder {
     }
   }
 
-  public JTabbedPane buildPages(UploadNotesInteractor uploadNotes) {
+  public JTabbedPane buildPages(UploadNotesInputBoundary uploadNotes) {
     this.uploadNotes = uploadNotes;
     pages = new JTabbedPane(JTabbedPane.TOP, JTabbedPane.SCROLL_TAB_LAYOUT);
     pages.addTab("Study sets", cardPanel);
@@ -590,7 +593,7 @@ public class AppBuilder {
 
   private void replaceUploadPanel() {
     final long generation = sessionGeneration;
-    uploadNotesPanel = new UploadNotesPanel(uploadNotes,
+    uploadNotesPanel = new UploadNotesPanel(new UploadNotesController(uploadNotes),
         (title, cards) -> acceptGenerated(generation, title, cards));
     pages.setComponentAt(1, uploadNotesPanel);
     setTreeEnabled(uploadNotesPanel, loginModel.getUser() != null && !loginModel.isBusy());

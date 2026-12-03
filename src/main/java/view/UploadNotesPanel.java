@@ -1,7 +1,7 @@
 package view;
 
-import data_access.GeminiQuestions;
 import entity.Flashcard;
+import interface_adapter.upload_notes.UploadNotesController;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.util.ArrayList;
@@ -11,8 +11,11 @@ import java.nio.file.Path;
 import java.util.concurrent.ExecutionException;
 import javax.swing.*;
 import javax.swing.filechooser.FileNameExtensionFilter;
-import use_case.upload_notes.UploadNotesInteractor;
 
+/**
+ * The Upload PDF tab: the user chooses a PDF of lecture notes, reviews the generated
+ * questions, and picks which ones to turn into a new study set.
+ */
 public final class UploadNotesPanel extends JPanel {
     private final JButton choose = new JButton("Generate questions from PDF");
     private final JLabel status = new JLabel(" ");
@@ -20,13 +23,19 @@ public final class UploadNotesPanel extends JPanel {
 
     private final BiConsumer<String, List<Flashcard>> onGenerated;
 
-    public UploadNotesPanel(UploadNotesInteractor uploadNotes, BiConsumer<String, List<Flashcard>> onGenerated) {
+    /**
+     * Builds the panel.
+     *
+     * @param controller  generates flashcards from the chosen PDF
+     * @param onGenerated receives the study set title and the flashcards the user picked
+     */
+    public UploadNotesPanel(UploadNotesController controller, BiConsumer<String, List<Flashcard>> onGenerated) {
         super(new BorderLayout(0, 14));
         setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
         this.onGenerated = onGenerated;
         JPanel controls = new JPanel(new BorderLayout(12, 8));
         controls.add(StudyStyle.heading("Import study notes", 22), BorderLayout.NORTH);
-        controls.add(new JLabel("PDF with selectable text, up to " + UploadNotesInteractor.MAX_MIB + " MiB"));
+        controls.add(new JLabel("PDF with selectable text, up to " + controller.maxFileSizeMib() + " MiB"));
         StudyStyle.primary(choose);
         controls.add(choose, BorderLayout.EAST);
         add(controls, BorderLayout.NORTH);
@@ -40,7 +49,7 @@ public final class UploadNotesPanel extends JPanel {
             JFileChooser chooser = new JFileChooser();
             chooser.setFileFilter(new FileNameExtensionFilter("PDF documents", "pdf"));
             if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
-                read(uploadNotes, chooser.getSelectedFile().toPath());
+                read(controller, chooser.getSelectedFile().toPath());
             }
         });
     }
@@ -81,14 +90,14 @@ public final class UploadNotesPanel extends JPanel {
         return selected;
     }
 
-    private void read(UploadNotesInteractor uploadNotes, Path file) {
+    private void read(UploadNotesController controller, Path file) {
         choose.setEnabled(false);
         preview.setText("");
         status.setText("Generating questions with Gemini...");
         new SwingWorker<List<Flashcard>, Void>() {
             @Override
             protected List<Flashcard> doInBackground() throws Exception {
-                return new GeminiQuestions().generate(uploadNotes.execute(file));
+                return controller.generate(file);
             }
 
             @Override
