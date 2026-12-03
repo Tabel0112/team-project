@@ -1,26 +1,32 @@
 package view;
 
 import javax.swing.BorderFactory;
-import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.SwingConstants;
-import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Cursor;
-import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.FontMetrics;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.Insets;
+import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * A clickable flashcard that shows one side at a time: the question or the answer.
+ * The text is wrapped, centred and sized to fit whatever size the card is given.
  */
 public class FlashcardPanel extends JPanel {
   private static final Color QUESTION_COLOR = new Color(255, 255, 255);
   private static final Color ANSWER_COLOR = new Color(226, 243, 236);
+  private static final int MIN_FONT = 10;
+  private static final int MAX_FONT = 56;
 
-  private final JLabel sideLabel = new JLabel(" ", SwingConstants.CENTER);
-  private final JLabel textLabel = new JLabel(" ", SwingConstants.CENTER);
+  private String sideText = " ";
+  private String text = " ";
 
   /**
    * Builds an empty card.
@@ -28,20 +34,10 @@ public class FlashcardPanel extends JPanel {
    * @param onClick run when the user clicks anywhere on the card
    */
   public FlashcardPanel(Runnable onClick) {
-    setLayout(new BorderLayout());
-    setPreferredSize(new Dimension(520, 280));
     setBorder(BorderFactory.createCompoundBorder(
         BorderFactory.createLineBorder(new Color(181, 202, 196), 1, true),
         BorderFactory.createEmptyBorder(16, 24, 16, 24)));
     setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-
-    sideLabel.setFont(sideLabel.getFont().deriveFont(Font.BOLD, 13f));
-    sideLabel.setForeground(StudyStyle.TEAL);
-    textLabel.setFont(textLabel.getFont().deriveFont(24f));
-
-    add(sideLabel, BorderLayout.NORTH);
-    add(textLabel, BorderLayout.CENTER);
-
     addMouseListener(new MouseAdapter() {
       @Override
       public void mouseClicked(MouseEvent e) {
@@ -57,14 +53,92 @@ public class FlashcardPanel extends JPanel {
    * @param answerShowing true to show it as the answer side, false as the question side
    */
   public void showSide(String text, boolean answerShowing) {
-    sideLabel.setText(answerShowing ? "ANSWER" : "QUESTION");
+    this.sideText = answerShowing ? "ANSWER" : "QUESTION";
+    this.text = text == null ? "" : text;
     setBackground(answerShowing ? ANSWER_COLOR : QUESTION_COLOR);
-    // HTML lets long text wrap inside the card; escaping keeps symbols like < as typed.
-    textLabel.setText("<html><div style='text-align:center'>" + escapeHtml(text) + "</div></html>");
+    repaint();
   }
 
-  private static String escapeHtml(String text) {
-    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-        .replace("\n", "<br>");
+  @Override
+  protected void paintComponent(Graphics g) {
+    super.paintComponent(g);
+    final Graphics2D g2 = (Graphics2D) g.create();
+    g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,
+        RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+    g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+    final Insets in = getInsets();
+    final int areaX = in.left;
+    final int areaW = getWidth() - in.left - in.right;
+    final int areaTop = in.top;
+    final int areaH = getHeight() - in.top - in.bottom;
+    if (areaW <= 0 || areaH <= 0) {
+      g2.dispose();
+      return;
+    }
+
+    // "QUESTION" / "ANSWER" label, centred at the top
+    final int sideSize = Math.max(11, Math.min(20, getHeight() / 16));
+    g2.setFont(getFont().deriveFont(Font.BOLD, (float) sideSize));
+    final FontMetrics sideMetrics = g2.getFontMetrics();
+    g2.setColor(StudyStyle.TEAL);
+    g2.drawString(sideText, areaX + (areaW - sideMetrics.stringWidth(sideText)) / 2,
+        areaTop + sideMetrics.getAscent());
+    final int sideHeight = sideMetrics.getHeight() + 8;
+
+    // Largest font whose wrapped text fits in the remaining space
+    final int textTop = areaTop + sideHeight;
+    final int textAreaH = areaH - sideHeight;
+    int size = Math.max(MIN_FONT, Math.min(MAX_FONT, getHeight() / 5));
+    List<String> lines;
+    FontMetrics fm;
+    while (true) {
+      g2.setFont(getFont().deriveFont(Font.PLAIN, (float) size));
+      fm = g2.getFontMetrics();
+      lines = wrap(text, fm, areaW);
+      if (size <= MIN_FONT || lines.size() * fm.getHeight() <= textAreaH) {
+        break;
+      }
+      size--;
+    }
+
+    // Draw each line centred horizontally, the block centred vertically
+    g2.setColor(getForeground());
+    final int blockH = lines.size() * fm.getHeight();
+    int y = textTop + Math.max(0, (textAreaH - blockH) / 2) + fm.getAscent();
+    for (String line : lines) {
+      g2.drawString(line, areaX + (areaW - fm.stringWidth(line)) / 2, y);
+      y += fm.getHeight();
+    }
+    g2.dispose();
+  }
+
+  /** Greedy word wrap; words wider than the card are split by character. */
+  private static List<String> wrap(String text, FontMetrics fm, int maxWidth) {
+    final List<String> lines = new ArrayList<>();
+    for (String paragraph : text.split("\n", -1)) {
+      StringBuilder line = new StringBuilder();
+      for (String word : paragraph.split(" ")) {
+        String candidate = line.length() == 0 ? word : line + " " + word;
+        if (fm.stringWidth(candidate) <= maxWidth) {
+          line = new StringBuilder(candidate);
+          continue;
+        }
+        if (line.length() > 0) {
+          lines.add(line.toString());
+          line = new StringBuilder();
+        }
+        // a single word too long for one line: break it up
+        for (char c : word.toCharArray()) {
+          if (line.length() > 0 && fm.stringWidth(line.toString() + c) > maxWidth) {
+            lines.add(line.toString());
+            line = new StringBuilder();
+          }
+          line.append(c);
+        }
+      }
+      lines.add(line.toString());
+    }
+    return lines;
   }
 }
