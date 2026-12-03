@@ -21,7 +21,7 @@ import java.util.List;
  */
 public class FlashcardPanel extends JPanel {
   private static final Color QUESTION_COLOR = new Color(255, 255, 255);
-  private static final Color ANSWER_COLOR = new Color(226, 243, 236);
+  private static final Color ANSWER_COLOR = StudyStyle.TINT;
   private static final int MIN_FONT = 10;
   private static final int MAX_FONT = 56;
 
@@ -35,7 +35,7 @@ public class FlashcardPanel extends JPanel {
    */
   public FlashcardPanel(Runnable onClick) {
     setBorder(BorderFactory.createCompoundBorder(
-        BorderFactory.createLineBorder(new Color(181, 202, 196), 1, true),
+        BorderFactory.createLineBorder(StudyStyle.BORDER, 1, true),
         BorderFactory.createEmptyBorder(16, 24, 16, 24)));
     setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
     addMouseListener(new MouseAdapter() {
@@ -81,7 +81,7 @@ public class FlashcardPanel extends JPanel {
     final int sideSize = Math.max(11, Math.min(20, getHeight() / 16));
     g2.setFont(getFont().deriveFont(Font.BOLD, (float) sideSize));
     final FontMetrics sideMetrics = g2.getFontMetrics();
-    g2.setColor(StudyStyle.TEAL);
+    g2.setColor(StudyStyle.INK);
     g2.drawString(sideText, areaX + (areaW - sideMetrics.stringWidth(sideText)) / 2,
         areaTop + sideMetrics.getAscent());
     final int sideHeight = sideMetrics.getHeight() + 8;

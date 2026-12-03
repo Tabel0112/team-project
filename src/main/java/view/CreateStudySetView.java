@@ -129,7 +129,7 @@ public class CreateStudySetView extends JPanel implements PropertyChangeListener
 
     itemsPanel.setLayout(new BoxLayout(itemsPanel, BoxLayout.Y_AXIS));
     final JScrollPane scrollPane = new JScrollPane(rowDrag.getComponent());
-    scrollPane.setBorder(BorderFactory.createLineBorder(new Color(202, 213, 214)));
+    scrollPane.setBorder(BorderFactory.createLineBorder(StudyStyle.BORDER));
     final JPanel library = new JPanel(new BorderLayout(0, 8));
     library.add(StudyStyle.heading("Your study sets", 18), BorderLayout.NORTH);
     library.add(scrollPane, BorderLayout.CENTER);
