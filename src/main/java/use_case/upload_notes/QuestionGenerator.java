@@ -1,12 +1,6 @@
 package use_case.upload_notes;
 
 import entity.Flashcard;
-<<<<<<< HEAD
-import java.io.IOException;
-import java.util.List;
-
-public interface QuestionGenerator {
-=======
 
 import java.io.IOException;
 import java.util.List;
@@ -24,6 +18,5 @@ public interface QuestionGenerator {
      * @throws IOException          if the flashcards cannot be generated
      * @throws InterruptedException if generating is interrupted
      */
->>>>>>> main
     List<Flashcard> generate(String notes) throws IOException, InterruptedException;
 }

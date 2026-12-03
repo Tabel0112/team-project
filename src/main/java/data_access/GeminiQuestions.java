@@ -13,10 +13,7 @@ import java.time.Duration;
 import java.util.*;
 import use_case.upload_notes.QuestionGenerator;
 
-<<<<<<< HEAD
-=======
 /** Generates flashcards from lecture notes using the Gemini API. */
->>>>>>> main
 public final class GeminiQuestions implements QuestionGenerator {
     private static final String QUESTION_GUIDELINES = String.join("\n",
             "Create flashcards that help a student understand and recall what the PDF teaches.",

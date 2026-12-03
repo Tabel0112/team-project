@@ -55,13 +55,13 @@ public class UploadNotesInteractorTest {
     @Test public void generatesFromExtractedTextWithoutContactingAProvider() throws Exception {
         Path file = sizedPdf(1);
         entity.Flashcard card = new entity.Flashcard("Question", "Answer");
-        GenerateQuestions generate = new GenerateQuestionsInteractor(
-                new UploadNotesInteractor(path -> "  lecture notes  "), notes -> {
+        UploadNotesInputBoundary generate = new UploadNotesInteractor(
+                path -> "  lecture notes  ", notes -> {
                     assertEquals("lecture notes", notes);
                     return java.util.List.of(card);
                 });
-        assertEquals(java.util.List.of(card), generate.execute(file));
-        assertThrows(IOException.class, () -> generate.execute(folder.getRoot().toPath()));
+        assertEquals(java.util.List.of(card), generate.generate(file));
+        assertThrows(IOException.class, () -> generate.generate(folder.getRoot().toPath()));
     }
 
     private Path sizedPdf(long size) throws IOException {

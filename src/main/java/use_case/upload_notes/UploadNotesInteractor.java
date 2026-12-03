@@ -8,16 +8,11 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
 
-<<<<<<< HEAD
-public final class UploadNotesInteractor {
-    public static final int MAX_MIB = GenerateQuestions.MAX_MIB;
-=======
 /**
  * The Interactor for the Generate Flashcards from Lecture Notes use case (Use Case 2).
  * It checks and reads the PDF, then generates flashcards from its text.
  */
 public final class UploadNotesInteractor implements UploadNotesInputBoundary {
->>>>>>> main
     private final PdfTextReader reader;
     private final QuestionGenerator generator;
 
