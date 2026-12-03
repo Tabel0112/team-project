@@ -14,7 +14,7 @@ final class EditorForm extends JPanel {
     page.add(this);
     setBackground(Color.WHITE);
     setBorder(BorderFactory.createCompoundBorder(
-        BorderFactory.createLineBorder(new Color(201, 216, 212)),
+        BorderFactory.createLineBorder(StudyStyle.BORDER),
         BorderFactory.createEmptyBorder(14, 28, 14, 28)));
     row.gridx = 0;
     row.gridy = GridBagConstraints.RELATIVE;

@@ -20,7 +20,9 @@ import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.BiConsumer;
 
 /**
@@ -48,6 +50,12 @@ public final class DragToReorderRows {
   private double ghostY;
   private boolean settling;
   private BufferedImage ghost;
+  private int ghostWidth;
+  private int ghostHeight;
+  // Pictures of every row, taken when the drag starts. The animation draws these instead
+  // of the live rows: Swing paints a live row through its own screen buffer at the row's
+  // real position, so a row drawn at a sliding position would show another row's name.
+  private final Map<Component, BufferedImage> rowPictures = new IdentityHashMap<>();
 
   /**
    * Makes the rows of a panel draggable by their handles.
@@ -108,6 +116,7 @@ public final class DragToReorderRows {
       finishDrop();
     }
     offsets.clear();
+    rowPictures.clear();
     timer.stop();
   }
 
@@ -164,7 +173,13 @@ public final class DragToReorderRows {
     grabOffset = pressPoint.y - bounds.y;
     ghostY = bounds.y;
     contentX = contentStart(row, pressedHandle);
-    ghost = picture(row, contentX);
+    rowPictures.clear();
+    for (Component each : rows.getComponents()) {
+      rowPictures.put(each, picture(each, 0, each.getWidth(), false));
+    }
+    ghostWidth = Math.max(1, row.getWidth() - contentX - 8);
+    ghostHeight = Math.max(1, row.getHeight());
+    ghost = picture(row, contentX + 4, ghostWidth, true);
     offsets.clear();
     offsets.addAll(Collections.nCopies(rows.getComponentCount(), 0.0));
     timer.start();
@@ -222,6 +237,7 @@ public final class DragToReorderRows {
     ghost = null;
     settling = false;
     offsets.clear();
+    rowPictures.clear();
     layer.repaint();
     if (to != from) {
       onDrop.accept(from, to);
@@ -243,32 +259,43 @@ public final class DragToReorderRows {
   /** Draws the rows at their sliding positions, the empty slot, and the dragged row. */
   private void paintRows(Graphics graphics) {
     final Graphics2D g = (Graphics2D) graphics.create();
+    g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION,
+        java.awt.RenderingHints.VALUE_INTERPOLATION_BILINEAR);
     g.setColor(rows.getBackground());
     g.fillRect(0, 0, rows.getWidth(), rows.getHeight());
     for (int i = 0; i < rows.getComponentCount(); i++) {
-      final Rectangle b = rows.getComponent(i).getBounds();
+      final Component row = rows.getComponent(i);
+      final Rectangle b = row.getBounds();
       final int y = b.y + (int) Math.round(i < offsets.size() ? offsets.get(i) : 0.0);
       if (i == draggedIndex) {
         DragPainter.paintSlot(g, b.x + contentX, y, b.width - contentX, b.height);
       } else {
-        final Graphics cell = g.create(b.x, y, b.width, b.height);
-        rows.getComponent(i).paint(cell);
-        cell.dispose();
+        final BufferedImage picture = rowPictures.get(row);
+        if (picture != null) {
+          g.drawImage(picture, b.x, y, b.width, b.height, null);
+        }
       }
     }
     if (ghost != null) {
-      DragPainter.paintLifted(g, ghost, contentX + 4, (int) Math.round(ghostY));
+      DragPainter.paintLifted(g, ghost, contentX + 4, (int) Math.round(ghostY), ghostWidth,
+          ghostHeight);
     }
     g.dispose();
   }
 
-  /** Takes a picture of the row content, excluding its drag handle, to drag around. */
-  private static BufferedImage picture(Component row, int contentX) {
-    final int width = Math.max(1, row.getWidth() - contentX - 8);
+  /**
+   * Takes a picture of part of a row, starting {@code fromX} points in and {@code width}
+   * points wide, at the screen's resolution so it stays sharp on high-resolution screens.
+   * It must be taken outside of painting, when Swing draws the row straight into the picture.
+   */
+  private static BufferedImage picture(Component row, int fromX, int width, boolean rounded) {
+    final double scale = DragPainter.screenScale(row);
     final int height = Math.max(1, row.getHeight());
-    final BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
-    final Graphics2D g = DragPainter.roundedCanvas(image);
-    g.translate(-contentX - 4, 0);
+    final BufferedImage image = new BufferedImage((int) Math.ceil(Math.max(1, width) * scale),
+        (int) Math.ceil(height * scale), BufferedImage.TYPE_INT_ARGB);
+    final Graphics2D g = rounded ? DragPainter.roundedCanvas(image) : image.createGraphics();
+    g.scale(scale, scale);
+    g.translate(-fromX, 0);
     row.paint(g);
     g.dispose();
     return image;

@@ -54,7 +54,7 @@ public final class EditStudySetView extends JPanel implements PropertyChangeList
     final JButton cancel = new JButton("Cancel");
 
     final EditorForm form = new EditorForm(this, titleLabel);
-    form.field("Study set name", nameField);
+    form.field("Study set name:", nameField);
     nameHistory.bindShortcuts(this);
     form.controls(nameHistory);
     form.actions(errorLabel, rename, cancel, delete);
