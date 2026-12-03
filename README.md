@@ -432,8 +432,21 @@ classDiagram
     ReorderFlashcardsDataAccessInterface <|.. InMemoryStudySetDataAccessObject
 ```
 
-Login and Save/Load depend on interfaces declared by their use cases. `AppBuilder` connects them 
-to Swing and the Supabase adapter.
+Create Study Set (Use Case 4) depends on interfaces declared by its use case, and uses `StudySetFactory` to build new study sets.
+
+```mermaid
+classDiagram
+    CreateStudySetView --> CreateStudySetController
+    CreateStudySetController --> CreateStudySetInputBoundary
+    CreateStudySetInputBoundary <|.. CreateStudySetInteractor
+    CreateStudySetInteractor --> CreateStudySetOutputBoundary
+    CreateStudySetOutputBoundary <|.. CreateStudySetPresenter
+    CreateStudySetInteractor --> CreateStudySetDataAccessInterface
+    CreateStudySetDataAccessInterface <|.. InMemoryStudySetDataAccessObject
+    CreateStudySetInteractor --> StudySetFactory
+```
+
+Login (Use Case 5) and Save and Load Study Sets (Use Case 6) depend on interfaces declared by their use cases. All of their data access interfaces are implemented by the Supabase gateway, and `AppBuilder` connects them to Swing.
 
 ```mermaid
 classDiagram
