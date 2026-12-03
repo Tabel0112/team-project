@@ -8,8 +8,8 @@ import javax.swing.*;
 
 /** Shared typography and colors for the desktop workspace. */
 public final class StudyStyle {
-  /** The main colour, navy #1E3765, used for headings, the header bar and primary buttons. */
-  static final Color INK = new Color(0x1E3765);
+  /** The main colour, navy #0f1b5e, used for headings, the header bar and primary buttons. */
+  static final Color INK = new Color(0x0f1b5e);
   /** Light navy tint for card backs and other soft backgrounds. */
   static final Color TINT = new Color(0xE4EBF7);
   /** Thin borders around panels and cards. */
