@@ -44,6 +44,7 @@ public final class DragToReorderRows {
   private int fromIndex = -1;
   private int draggedIndex = -1;
   private int grabOffset;
+  private int contentX;
   private double ghostY;
   private boolean settling;
   private BufferedImage ghost;
@@ -162,7 +163,8 @@ public final class DragToReorderRows {
     final Rectangle bounds = row.getBounds();
     grabOffset = pressPoint.y - bounds.y;
     ghostY = bounds.y;
-    ghost = picture(row);
+    contentX = contentStart(row, pressedHandle);
+    ghost = picture(row, contentX);
     offsets.clear();
     offsets.addAll(Collections.nCopies(rows.getComponentCount(), 0.0));
     timer.start();
@@ -216,6 +218,7 @@ public final class DragToReorderRows {
     draggedIndex = -1;
     pressPoint = null;
     pressedHandle = null;
+    contentX = 0;
     ghost = null;
     settling = false;
     offsets.clear();
@@ -246,7 +249,7 @@ public final class DragToReorderRows {
       final Rectangle b = rows.getComponent(i).getBounds();
       final int y = b.y + (int) Math.round(i < offsets.size() ? offsets.get(i) : 0.0);
       if (i == draggedIndex) {
-        DragPainter.paintSlot(g, b.x, y, b.width, b.height);
+        DragPainter.paintSlot(g, b.x + contentX, y, b.width - contentX, b.height);
       } else {
         final Graphics cell = g.create(b.x, y, b.width, b.height);
         rows.getComponent(i).paint(cell);
@@ -254,20 +257,27 @@ public final class DragToReorderRows {
       }
     }
     if (ghost != null) {
-      DragPainter.paintLifted(g, ghost, 4, (int) Math.round(ghostY));
+      DragPainter.paintLifted(g, ghost, contentX + 4, (int) Math.round(ghostY));
     }
     g.dispose();
   }
 
-  /** Takes a picture of a row to drag around. */
-  private static BufferedImage picture(Component row) {
-    final int width = Math.max(1, row.getWidth() - 8);
+  /** Takes a picture of the row content, excluding its drag handle, to drag around. */
+  private static BufferedImage picture(Component row, int contentX) {
+    final int width = Math.max(1, row.getWidth() - contentX - 8);
     final int height = Math.max(1, row.getHeight());
     final BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
     final Graphics2D g = DragPainter.roundedCanvas(image);
+    g.translate(-contentX - 4, 0);
     row.paint(g);
     g.dispose();
     return image;
+  }
+
+  /** Returns the horizontal point after the handle within its row. */
+  private static int contentStart(Component row, Component handle) {
+    final Point handleOrigin = SwingUtilities.convertPoint(handle, 0, 0, row);
+    return Math.max(0, Math.min(row.getWidth(), handleOrigin.x + handle.getWidth()));
   }
 
   /** Returns the position of the row containing a component, or -1 if it is in none. */
