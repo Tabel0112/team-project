@@ -368,7 +368,72 @@ One practice session on a study set, with the flashcards in order, the current p
 
 ### UML Class Diagram
 
-Login and Save/Load depend on interfaces declared by their use cases. `AppBuilder` connects them to Swing and the Supabase adapter.
+Add Flashcard (Use Case 1) and View Flashcards depend on interfaces declared by their use cases. Both data access interfaces are implemented by the in-memory study set storage.
+
+```mermaid
+classDiagram
+    AddFlashcardView --> AddFlashcardController
+    AddFlashcardController --> AddFlashcardInputBoundary
+    AddFlashcardInputBoundary <|.. AddFlashcardInteractor
+    AddFlashcardInteractor --> AddFlashcardOutputBoundary
+    AddFlashcardOutputBoundary <|.. AddFlashcardPresenter
+    AddFlashcardInteractor --> AddFlashcardDataAccessInterface
+    AddFlashcardDataAccessInterface <|.. InMemoryStudySetDataAccessObject
+    StudySetView --> ViewFlashcardsController
+    ViewFlashcardsController --> ViewFlashcardsInputBoundary
+    ViewFlashcardsInputBoundary <|.. ViewFlashcardsInteractor
+    ViewFlashcardsInteractor --> ViewFlashcardsOutputBoundary
+    ViewFlashcardsOutputBoundary <|.. ViewFlashcardsPresenter
+    ViewFlashcardsInteractor --> ViewFlashcardsDataAccessInterface
+    ViewFlashcardsDataAccessInterface <|.. InMemoryStudySetDataAccessObject
+```
+
+Generate Flashcards from Lecture Notes (Use Case 2) reads the PDF through the `PdfTextReader` interface and sends the text to Gemini. `AppBuilder` passes the accepted flashcards to the Create Study Set interactor.
+
+```mermaid
+classDiagram
+    UploadNotesPanel --> UploadNotesInteractor
+    UploadNotesPanel --> GeminiQuestions
+    UploadNotesInteractor --> PdfTextReader
+    PdfTextReader <|.. PdfBoxTextReader
+    AppBuilder --> UploadNotesPanel
+    AppBuilder --> CreateStudySetInteractor
+    CreateStudySetInteractor --> CreateStudySetOutputBoundary
+    CreateStudySetOutputBoundary <|.. CreateStudySetPresenter
+    CreateStudySetInteractor --> CreateStudySetDataAccessInterface
+    CreateStudySetDataAccessInterface <|.. InMemoryStudySetDataAccessObject
+    CreateStudySetInteractor --> StudySetFactory
+```
+
+Edit Flashcard (Use Case 3), Delete Flashcard (3a), and Reorder Flashcards (3b) each depend on interfaces declared by their use cases. All three data access interfaces are implemented by the in-memory study set storage.
+
+```mermaid
+classDiagram
+    EditFlashcardView --> EditFlashcardController
+    EditFlashcardController --> EditFlashcardInputBoundary
+    EditFlashcardInputBoundary <|.. EditFlashcardInteractor
+    EditFlashcardInteractor --> EditFlashcardOutputBoundary
+    EditFlashcardOutputBoundary <|.. EditFlashcardPresenter
+    EditFlashcardInteractor --> EditFlashcardDataAccessInterface
+    EditFlashcardDataAccessInterface <|.. InMemoryStudySetDataAccessObject
+    EditFlashcardView --> DeleteFlashcardController
+    DeleteFlashcardController --> DeleteFlashcardInputBoundary
+    DeleteFlashcardInputBoundary <|.. DeleteFlashcardInteractor
+    DeleteFlashcardInteractor --> DeleteFlashcardOutputBoundary
+    DeleteFlashcardOutputBoundary <|.. DeleteFlashcardPresenter
+    DeleteFlashcardInteractor --> DeleteFlashcardDataAccessInterface
+    DeleteFlashcardDataAccessInterface <|.. InMemoryStudySetDataAccessObject
+    ViewFlashcardsView --> ReorderFlashcardsController
+    ReorderFlashcardsController --> ReorderFlashcardsInputBoundary
+    ReorderFlashcardsInputBoundary <|.. ReorderFlashcardsInteractor
+    ReorderFlashcardsInteractor --> ReorderFlashcardsOutputBoundary
+    ReorderFlashcardsOutputBoundary <|.. ReorderFlashcardsPresenter
+    ReorderFlashcardsInteractor --> ReorderFlashcardsDataAccessInterface
+    ReorderFlashcardsDataAccessInterface <|.. InMemoryStudySetDataAccessObject
+```
+
+Login and Save/Load depend on interfaces declared by their use cases. `AppBuilder` connects them 
+to Swing and the Supabase adapter.
 
 ```mermaid
 classDiagram
