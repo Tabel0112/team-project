@@ -22,23 +22,26 @@ public final class SessionPanel extends JPanel {
     JLabel title = StudyStyle.heading("Study App", 24);
     title.setForeground(Color.WHITE);
     header.add(title, BorderLayout.WEST);
-    JPanel account = new JPanel(new FlowLayout(FlowLayout.TRAILING, 10, 0));
+    JPanel account = new JPanel(new BorderLayout(10, 0));
     account.setOpaque(false);
     JLabel identity = new JLabel();
     identity.setForeground(Color.WHITE);
+    identity.setHorizontalAlignment(SwingConstants.TRAILING);
+    identity.setMinimumSize(new Dimension(0, identity.getPreferredSize().height));
     JButton logout = new JButton("Log out");
-    account.add(identity);
-    account.add(logout);
-    header.add(account, BorderLayout.EAST);
+    account.add(identity, BorderLayout.CENTER);
+    account.add(logout, BorderLayout.EAST);
+    header.add(account, BorderLayout.CENTER);
     workspace.add(header, BorderLayout.NORTH);
     workspace.add(pages, BorderLayout.CENTER);
     JTextArea status = StudyStyle.statusArea(50);
+    status.setMinimumSize(new Dimension(0, status.getPreferredSize().height));
     JPanel footer = new JPanel(new BorderLayout(16, 0));
     footer.add(status, BorderLayout.CENTER);
     footer.add(cloudActions, BorderLayout.EAST);
     workspace.add(footer, BorderLayout.SOUTH);
-    add(new LoginPanel(model, controller, () -> screens.show(this, "workspace")), "login");
-    add(workspace, "workspace");
+    add(new PageScrollPane(new LoginPanel(model, controller, () -> screens.show(this, "workspace"))), "login");
+    add(new PageScrollPane(workspace), "workspace");
     logout.addActionListener(event -> onLogout.run());
 
     Runnable update = () -> {
@@ -48,6 +51,7 @@ public final class SessionPanel extends JPanel {
       }
       scope = next;
       identity.setText(model.getUser() == null ? "" : model.getUser().getEmail());
+      identity.setToolTipText(identity.getText());
       status.setText(model.getMessage());
       logout.setEnabled(!model.isBusy());
     };

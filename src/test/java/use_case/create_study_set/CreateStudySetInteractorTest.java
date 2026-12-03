@@ -30,6 +30,24 @@ public class CreateStudySetInteractorTest {
   }
 
   @Test
+  public void bulkCreationBuildsOnlyTheRequiredPresentationSummaryPerSet() {
+    class CountingRepository extends InMemoryStudySetDataAccessObject {
+      int summaryReads;
+
+      @Override public java.util.List<use_case.cloud.SetSummary> summaries(String user) {
+        summaryReads++;
+        return super.summaries(user);
+      }
+    }
+    CountingRepository repository = new CountingRepository();
+    CreateStudySetInteractor bulk = new CreateStudySetInteractor(repository, presenter, new StudySetFactory());
+    for (int i = 0; i < 500; i++) {
+      bulk.execute(new CreateStudySetInputData(USER, "Set " + i));
+    }
+    assertEquals(500, presenter.success.getStudySets().size());
+    assertTrue(repository.summaryReads <= 500);
+  }
+  @Test
   public void validNameCreatesAndSavesStudySet() {
     create(USER, "CSC207");
 
