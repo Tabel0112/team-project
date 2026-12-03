@@ -35,7 +35,7 @@ The Flashcards application turns course materials into practice quizzes and flas
 
 ### User Story 8: As a student, I want to be able to edit and delete my old practice sets, so that I can keep my materials organized. 
 
-### User Story 9: As a student, I want to undo and redo local changes, both text edits and flashcard changes, so that I can return to an earlier version of my work or restore a change I undid.
+### User Story 9: As a student, I want to undo and redo changes I make to my study materials, so that I can return to an earlier version of my work or restore a change I undid.
 
 ---
 ## Use Cases
