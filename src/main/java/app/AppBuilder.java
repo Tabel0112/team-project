@@ -9,6 +9,8 @@ import interface_adapter.login.LoginPresenter;
 import interface_adapter.login.LoginViewModel;
 import use_case.login.LoginInteractor;
 import view.SessionPanel;
+import view.TextZoom;
+import use_case.text_zoom.TextZoomInteractor;
 import view.CloudPanel;
 import interface_adapter.cloud.CloudController;
 import interface_adapter.cloud.CloudPresenter;
@@ -491,6 +493,11 @@ public class AppBuilder {
       }
     });
     frame.add(root);
+    TextZoom zoom = new TextZoom(frame);
+    TextZoomInteractor zoomInteractor = new TextZoomInteractor(zoom::display);
+    zoom.bindControls(zoomInteractor);
+    frame.add(zoom, BorderLayout.SOUTH);
+    zoomInteractor.presentCurrentLevel();
     frame.setMinimumSize(new Dimension(1100, 700));
     frame.setSize(1250, 760);
     return frame;
