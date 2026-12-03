@@ -1,5 +1,7 @@
 package use_case.upload_notes;
 
+import data_access.ValidatedPdfTextReader;
+
 import java.io.IOException;
 import java.io.RandomAccessFile;
 import java.nio.file.Files;
@@ -12,7 +14,7 @@ import static org.junit.Assert.*;
 
 public class UploadNotesInteractorTest {
     @Rule public TemporaryFolder folder = new TemporaryFolder();
-    private final UploadNotesInteractor validating = new UploadNotesInteractor(file -> {
+    private final PdfTextReader validating = new ValidatedPdfTextReader(file -> {
         throw new AssertionError("Invalid file reached the reader: " + file);
     });
 
@@ -33,22 +35,22 @@ public class UploadNotesInteractorTest {
     }
 
     @Test public void rejectsOneByteAboveSizeLimitBeforeReading() throws IOException {
-        reject(sizedPdf(UploadNotesInteractor.MAX_MIB * 1024L * 1024 + 1), "or smaller");
+        reject(sizedPdf(UploadNotesInputBoundary.MAX_MIB * 1024L * 1024 + 1), "or smaller");
     }
 
     @Test public void acceptsExactSizeLimitAndMixedCaseExtension() throws IOException {
-        Path file = sizedPdf(UploadNotesInteractor.MAX_MIB * 1024L * 1024);
-        UploadNotesInteractor upload = new UploadNotesInteractor(path -> {
+        Path file = sizedPdf(UploadNotesInputBoundary.MAX_MIB * 1024L * 1024);
+        PdfTextReader upload = new ValidatedPdfTextReader(path -> {
             assertEquals(file, path);
             return "  First\nSecond  ";
         });
-        assertEquals("First\nSecond", upload.execute(file));
+        assertEquals("First\nSecond", upload.read(file));
     }
 
     @Test public void rejectsWhitespaceOnlyText() throws IOException {
         Path file = sizedPdf(1);
-        UploadNotesInteractor upload = new UploadNotesInteractor(path -> "\r\n \t");
-        IOException error = assertThrows(IOException.class, () -> upload.execute(file));
+        PdfTextReader upload = new ValidatedPdfTextReader(path -> "\r\n \t");
+        IOException error = assertThrows(IOException.class, () -> upload.read(file));
         assertTrue(error.getMessage(), error.getMessage().contains("selectable text"));
     }
 
@@ -56,7 +58,7 @@ public class UploadNotesInteractorTest {
         Path file = sizedPdf(1);
         entity.Flashcard card = new entity.Flashcard("Question", "Answer");
         UploadNotesInputBoundary generate = new UploadNotesInteractor(
-                path -> "  lecture notes  ", notes -> {
+                new ValidatedPdfTextReader(path -> "  lecture notes  "), notes -> {
                     assertEquals("lecture notes", notes);
                     return java.util.List.of(card);
                 });
@@ -73,7 +75,7 @@ public class UploadNotesInteractorTest {
     }
 
     private void reject(Path file, String message) {
-        IOException error = assertThrows(IOException.class, () -> validating.execute(file));
+        IOException error = assertThrows(IOException.class, () -> validating.read(file));
         assertTrue(error.getMessage(), error.getMessage().contains(message));
     }
 }

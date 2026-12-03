@@ -1,5 +1,7 @@
 package use_case.upload_notes;
 
+import data_access.ValidatedPdfTextReader;
+
 import data_access.PdfBoxTextReader;
 import java.io.File;
 import java.io.IOException;
@@ -16,7 +18,7 @@ import static org.junit.Assert.*;
 
 public class UploadNotesTest {
     @Rule public TemporaryFolder folder = new TemporaryFolder();
-    private final UploadNotesInteractor upload = new UploadNotesInteractor(new PdfBoxTextReader());
+    private final PdfTextReader upload = new ValidatedPdfTextReader(new PdfBoxTextReader());
 
     @Test public void extractsBothPagesInOrder() throws IOException {
         File file = folder.newFile("lecture.PDF");
@@ -34,7 +36,7 @@ public class UploadNotesTest {
             }
             document.save(file);
         }
-        assertEquals("First lecture\nSecond lecture", upload.execute(file.toPath()).replace("\r\n", "\n"));
+        assertEquals("First lecture\nSecond lecture", upload.read(file.toPath()).replace("\r\n", "\n"));
     }
 
     @Test public void rejectsInvalidInputs() throws IOException {
@@ -44,7 +46,7 @@ public class UploadNotesTest {
         try (RandomAccessFile bytes = new RandomAccessFile(file, "rw")) {
             bytes.writeUTF("Invalid PDF");
             reject(file, "Unable to extract");
-            bytes.setLength(UploadNotesInteractor.MAX_MIB * 1024L * 1024 + 1);
+            bytes.setLength(UploadNotesInputBoundary.MAX_MIB * 1024L * 1024 + 1);
         }
         reject(file, "or smaller");
         try (PDDocument document = new PDDocument()) {
@@ -55,7 +57,7 @@ public class UploadNotesTest {
     }
 
     private void reject(File file, String message) {
-        IOException error = assertThrows(IOException.class, () -> upload.execute(file.toPath()));
+        IOException error = assertThrows(IOException.class, () -> upload.read(file.toPath()));
         assertTrue(error.getMessage(), error.getMessage().contains(message));
     }
 }

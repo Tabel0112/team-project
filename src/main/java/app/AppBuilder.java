@@ -29,6 +29,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import data_access.GeminiQuestions;
 import data_access.PdfBoxTextReader;
+import data_access.ValidatedPdfTextReader;
 import entity.StudySetFactory;
 import interface_adapter.ViewManagerModel;
 import interface_adapter.add_flashcard.AddFlashcardController;
@@ -469,7 +470,7 @@ public class AppBuilder {
           focusHomeAfterLogin = true;
           focusHomeWhenReady();
         });
-    JTabbedPane pages = buildPages(new UploadNotesInteractor(new PdfBoxTextReader(), new GeminiQuestions()));
+    JTabbedPane pages = buildPages(new UploadNotesInteractor(new ValidatedPdfTextReader(new PdfBoxTextReader()), new GeminiQuestions()));
     JPanel cloudActions = new CloudPanel(loginModel, cloudController,
         () -> JOptionPane.showConfirmDialog(frame,
             "Discard all unsaved changes and reload from your account?", "Refresh study sets",

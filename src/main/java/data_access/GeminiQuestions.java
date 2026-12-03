@@ -2,7 +2,6 @@ package data_access;
 
 import com.google.gson.*;
 import entity.Flashcard;
-import use_case.upload_notes.QuestionGenerator;
 import java.io.IOException;
 import java.io.Reader;
 import java.net.URI;

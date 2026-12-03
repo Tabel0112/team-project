@@ -1,15 +1,15 @@
 package view;
 
 import java.util.function.Supplier;
-import use_case.edit_study_set.LocalHistory;
+import use_case.card_history.CardHistory;
 
 /** Undo and Redo buttons for the flashcard changes in the open study set. */
 public final class CardHistoryButtons extends HistoryControls {
 
-  private final LocalHistory history;
+  private final CardHistory history;
   private final Supplier<String> currentSet;
 
-  public CardHistoryButtons(LocalHistory history, Supplier<String> currentSet, Runnable afterChange) {
+  public CardHistoryButtons(CardHistory history, Supplier<String> currentSet, Runnable afterChange) {
     this.history = history;
     this.currentSet = currentSet;
     undo.addActionListener(e -> {
