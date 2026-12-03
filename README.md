@@ -388,14 +388,17 @@ classDiagram
     ViewFlashcardsDataAccessInterface <|.. InMemoryStudySetDataAccessObject
 ```
 
-Generate Flashcards from Lecture Notes (Use Case 2) reads the PDF through the `PdfTextReader` interface and sends the text to Gemini. `AppBuilder` passes the accepted flashcards to the Create Study Set interactor.
+Generate Flashcards from Lecture Notes (Use Case 2) depends on interfaces declared by its use case: `PdfTextReader` reads the PDF and `QuestionGenerator` generates the flashcards, implemented by PDFBox and Gemini. `AppBuilder` passes the accepted flashcards to the Create Study Set interactor.
 
 ```mermaid
 classDiagram
-    UploadNotesPanel --> UploadNotesInteractor
-    UploadNotesPanel --> GeminiQuestions
+    UploadNotesPanel --> UploadNotesController
+    UploadNotesController --> UploadNotesInputBoundary
+    UploadNotesInputBoundary <|.. UploadNotesInteractor
     UploadNotesInteractor --> PdfTextReader
     PdfTextReader <|.. PdfBoxTextReader
+    UploadNotesInteractor --> QuestionGenerator
+    QuestionGenerator <|.. GeminiQuestions
     AppBuilder --> UploadNotesPanel
     AppBuilder --> CreateStudySetInteractor
     CreateStudySetInteractor --> CreateStudySetOutputBoundary
