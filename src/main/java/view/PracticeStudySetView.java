@@ -13,7 +13,6 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.Font;
-import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
@@ -71,7 +70,26 @@ public class PracticeStudySetView extends JPanel implements PropertyChangeListen
     header.add(progressLabel);
     header.add(resultLabel);
 
-    final JPanel cardHolder = new JPanel(new GridBagLayout());   // keeps the card centred
+    final JPanel cardHolder = new JPanel(null) {   // card keeps a fixed shape, centred
+      @Override
+      public void doLayout() {
+        final double ratio = 1.5;                        // width : height (lower = taller/narrower)
+        final int availWidth = Math.max(0, getWidth() - 40);
+        final int availHeight = Math.max(0, getHeight() - 20);
+
+        int cardHeight = Math.min(availHeight, 520);     // grows with the window up to 520px
+        int cardWidth = (int) (cardHeight * ratio);
+        if (cardWidth > availWidth) {                    // narrow window: shrink to fit the width
+          cardWidth = availWidth;
+          cardHeight = (int) (cardWidth / ratio);
+        }
+        cardWidth = Math.max(160, cardWidth);
+        cardHeight = Math.max(120, cardHeight);
+
+        flashcardPanel.setBounds((getWidth() - cardWidth) / 2, (getHeight() - cardHeight) / 2,
+            cardWidth, cardHeight);
+      }
+    };
     cardHolder.add(flashcardPanel);
 
     final JPanel markButtons = new JPanel(new FlowLayout(FlowLayout.CENTER));
