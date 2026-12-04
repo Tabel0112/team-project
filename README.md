@@ -14,7 +14,7 @@
 
 ### Domain
 
-The Flashcards application turns course materials into practice quizzes and flashcards to help students study. Students may upload notes and chooses what to practice, and the application creates flashcards based off the notes. The user can move and copy existing flashcards into another, new or already existing group of flashcards. Users' tests can be saved on an account which saves the previously created study materials to a cloud Users can also create multiple sets of study materials on each account.
+Snipqet turns course materials into practice quizzes and flashcards to help students study. Students may upload notes and chooses what to practice, and the application creates flashcards based off the notes. The user can move and copy existing flashcards into another, new or already existing group of flashcards. Users' tests can be saved on an account which saves the previously created study materials to a cloud Users can also create multiple sets of study materials on each account.
 
 ---
 ## User Stories
@@ -314,8 +314,7 @@ On the study-set home page, one Undo/Redo pair follows the order of name-field t
 | Abel | Login |
 | Abel | Save and Load Study Sets |
 | Wes | Practice Study Set |
-| Olivia | Edit Study Set |
-| Ryan | Undo and Redo Text and Flashcard Changes |
+| Olivia | Edit Study Set 
 ---
 ## Entities
 
