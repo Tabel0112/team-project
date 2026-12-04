@@ -52,8 +52,8 @@ public class StudySetView extends JPanel implements PropertyChangeListener {
     setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
     nameLabel.setForeground(Color.WHITE);
     nameLabel.setFont(nameLabel.getFont().deriveFont(Font.BOLD, 30f));
-    countLabel.setForeground(new Color(207, 231, 225));
-    messageLabel.setForeground(StudyStyle.TEAL);
+    countLabel.setForeground(StudyStyle.ON_INK_MUTED);
+    messageLabel.setForeground(StudyStyle.INK);
     final JButton addFlashcard = new JButton("Add Flashcard");
     addFlashcard.addActionListener(e -> onAddFlashcard.run());
     // CardLayout can leave focus in the outgoing editor or transfer it to the login bar.
@@ -91,7 +91,7 @@ public class StudySetView extends JPanel implements PropertyChangeListener {
 
     final JPanel details = new JPanel(new BorderLayout(0, 16));
     details.setBackground(Color.WHITE);
-    details.setBorder(BorderFactory.createLineBorder(new Color(201, 216, 212)));
+    details.setBorder(BorderFactory.createLineBorder(StudyStyle.BORDER));
     details.add(summary, BorderLayout.NORTH);
     final JPanel footer = new JPanel(new BorderLayout(0, 8));
     footer.add(actions, BorderLayout.CENTER);

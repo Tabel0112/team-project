@@ -27,15 +27,15 @@ The Flashcards application turns course materials into practice quizzes and flas
 
 ### User Story 4: As a student, I want to be able to create multiple sets of study materials, so that I can study different subjects at the same time.
 
-### User Story 5: As a student, I want to log in to my account, so that I can access my own study sets.
+### User Story 5: As a student, I want to be able to log in to an account, so that I can access my own personal study sets.
 
 ### User Story 6: As a student, I want to save and reopen my study sets, so that I can return to them in later sessions.
 
 ### User Story 7: As a student, I want to be able to go through and practice with my study set, so that I can review my course material.
 
-### User Story 8: As a student, I want to be able to edit and delete my old practice sets, so that I can keep my materials organized. 
+### User Story 8: As a student, I want to be able to edit my preexisting study sets, so that I can keep my materials organized. 
 
-### User Story 9: As a student, I want to undo and redo local changes, both text edits and flashcard changes, so that I can return to an earlier version of my work or restore a change I undid.
+### User Story 9: As a student, I want to undo and redo changes I make to my study materials, so that I can return to an earlier version of my work or restore a change I undid.
 
 ---
 ## Use Cases

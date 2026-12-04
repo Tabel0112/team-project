@@ -113,7 +113,7 @@ public class CreateStudySetView extends JPanel implements PropertyChangeListener
     buttons.add(create);
     buttons.add(cancel);
 
-    final JLabel nameLabel = new JLabel("Study set name");
+    final JLabel nameLabel = new JLabel("Study set name:");
     nameLabel.setLabelFor(nameField);
     nameField.setFont(nameField.getFont().deriveFont(18f));
     final JPanel input = new JPanel(new BorderLayout(10, 0));
@@ -121,7 +121,7 @@ public class CreateStudySetView extends JPanel implements PropertyChangeListener
     input.add(nameField, BorderLayout.CENTER);
     input.add(buttons, BorderLayout.EAST);
     final JPanel form = new JPanel(new BorderLayout(0, 8));
-    JLabel title = StudyStyle.heading("Create a study set", 22);
+    JLabel title = StudyStyle.heading("Create a Study Set", 22);
     title.setHorizontalAlignment(JLabel.CENTER);
     errorLabel.setHorizontalAlignment(JLabel.CENTER);
     form.add(title, BorderLayout.NORTH);
@@ -129,7 +129,7 @@ public class CreateStudySetView extends JPanel implements PropertyChangeListener
     form.add(errorLabel, BorderLayout.SOUTH);
 
     final JScrollPane scrollPane = new StudySetScrollPane(rowDrag.getComponent());
-    scrollPane.setBorder(BorderFactory.createLineBorder(new Color(202, 213, 214)));
+    scrollPane.setBorder(BorderFactory.createLineBorder(StudyStyle.BORDER));
     final JPanel library = new JPanel(new BorderLayout(0, 8));
     library.add(StudyStyle.heading("Your study sets", 18), BorderLayout.NORTH);
     library.add(scrollPane, BorderLayout.CENTER);
