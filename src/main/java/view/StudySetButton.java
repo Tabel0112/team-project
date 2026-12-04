@@ -8,8 +8,8 @@ import javax.swing.JButton;
 
 /** A bordered study-set action with a lightweight background for wide rows. */
 final class StudySetButton extends JButton {
-  private static final Color OUTLINE = new Color(126, 157, 153);
-  private static final Color DISABLED_OUTLINE = new Color(177, 190, 188);
+  private static final Color OUTLINE = StudyStyle.BORDER.darker();
+  private static final Color DISABLED_OUTLINE = StudyStyle.BORDER;
   private static final Color HIGHLIGHT = new Color(255, 255, 255, 160);
 
   StudySetButton(String name) {
@@ -42,7 +42,7 @@ final class StudySetButton extends JButton {
         g.drawLine(7, 3, getWidth() - 8, 3);
       }
       if (isFocusOwner() && isFocusPainted()) {
-        g.setColor(StudyStyle.TEAL);
+        g.setColor(StudyStyle.INK);
         g.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 10, 10);
       }
     } finally {
