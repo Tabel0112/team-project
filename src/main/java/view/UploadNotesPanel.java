@@ -34,7 +34,7 @@ public final class UploadNotesPanel extends JPanel {
         setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
         this.onGenerated = onGenerated;
         JPanel controls = new JPanel(new BorderLayout(12, 8));
-        controls.add(StudyStyle.heading("Import study notes", 22), BorderLayout.NORTH);
+        controls.add(StudyStyle.heading("Import Study Notes", 22), BorderLayout.NORTH);
         controls.add(new JLabel("PDF with selectable text, up to " + controller.maxFileSizeMib() + " MiB"));
         StudyStyle.primary(choose);
         controls.add(choose, BorderLayout.EAST);
