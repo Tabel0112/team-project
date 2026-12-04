@@ -25,7 +25,7 @@ public class StudySetShortcutTest {
         previousField.append("Question");
 
         CardHistoryButtons controls = new CardHistoryButtons(
-            new CardHistoryController(new CardHistoryInteractor(id -> set, (id, count) -> { })),
+            new CardHistoryController(new CardHistoryInteractor(id -> set, output -> { })),
             set::getId, () -> { });
         JPanel page = new JPanel();
         page.add(controls);

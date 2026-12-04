@@ -1,6 +1,7 @@
 package data_access;
 
 import entity.EditTimeline;
+import use_case.card_history.CardHistoryDataAccessInterface;
 import entity.StudySet;
 import entity.MementoHistory;
 import use_case.edit_study_set.LocalHistory;
@@ -25,7 +26,7 @@ public class InMemoryStudySetDataAccessObject implements CreateStudySetDataAcces
     AddFlashcardDataAccessInterface, ViewFlashcardsDataAccessInterface,
     EditFlashcardDataAccessInterface, DeleteFlashcardDataAccessInterface,
     PracticeStudySetDataAccessInterface, ReorderFlashcardsDataAccessInterface,
-    EditStudySetDataAccessInterface, LocalHistory, WorkingStudySets {
+    EditStudySetDataAccessInterface, LocalHistory, WorkingStudySets, CardHistoryDataAccessInterface {
   private final Map<String, Map<String, StudySet>> sets = new LinkedHashMap<>();
   private final Map<String, Map<String, SetSummary>> indexes = new LinkedHashMap<>();
   private final Map<String, SetSnapshot> baselines = new LinkedHashMap<>();

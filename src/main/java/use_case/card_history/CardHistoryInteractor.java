@@ -2,47 +2,49 @@ package use_case.card_history;
 
 import entity.CardsList;
 import entity.StudySet;
-import java.util.function.BiConsumer;
-import java.util.function.Function;
 
 /** Undoes and redoes flashcard changes in a study set's cards list, then reports the new card count. */
-public final class CardHistoryInteractor implements CardHistory {
-  private final Function<String, StudySet> lookup;
-  private final BiConsumer<String, Integer> presentCount;
+public final class CardHistoryInteractor implements CardHistoryInputBoundary {
+  private final CardHistoryDataAccessInterface dataAccess;
+  private final CardHistoryOutputBoundary presenter;
 
-  public CardHistoryInteractor(Function<String, StudySet> lookup, BiConsumer<String, Integer> presentCount) {
-    this.lookup = lookup;
-    this.presentCount = presentCount;
+  public CardHistoryInteractor(CardHistoryDataAccessInterface dataAccess, CardHistoryOutputBoundary presenter) {
+    this.dataAccess = dataAccess;
+    this.presenter = presenter;
   }
 
-  private CardsList cards(String id) {
-    StudySet set = lookup.apply(id);
+  private CardsList cards(CardHistoryInputData input) {
+    StudySet set = dataAccess.getStudySetById(input.getStudySetId());
     return set == null ? null : set.getCardsList();
   }
 
-  public boolean canUndo(String id) {
-    CardsList cards = cards(id);
+  @Override
+  public boolean canUndo(CardHistoryInputData input) {
+    CardsList cards = cards(input);
     return cards != null && cards.canUndo();
   }
 
-  public boolean canRedo(String id) {
-    CardsList cards = cards(id);
+  @Override
+  public boolean canRedo(CardHistoryInputData input) {
+    CardsList cards = cards(input);
     return cards != null && cards.canRedo();
   }
 
-  public void undo(String id) {
-    CardsList cards = cards(id);
+  @Override
+  public void undo(CardHistoryInputData input) {
+    CardsList cards = cards(input);
     if (cards != null && cards.canUndo()) {
       cards.undo();
-      presentCount.accept(id, cards.size());
+      presenter.restored(new CardHistoryOutputData(input.getStudySetId(), cards.size()));
     }
   }
 
-  public void redo(String id) {
-    CardsList cards = cards(id);
+  @Override
+  public void redo(CardHistoryInputData input) {
+    CardsList cards = cards(input);
     if (cards != null && cards.canRedo()) {
       cards.redo();
-      presentCount.accept(id, cards.size());
+      presenter.restored(new CardHistoryOutputData(input.getStudySetId(), cards.size()));
     }
   }
 }

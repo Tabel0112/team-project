@@ -235,7 +235,7 @@ public class AppBuilder {
             () -> viewManagerModel.setActiveView(CreateStudySetView.VIEW_NAME));
     CardHistoryPresenter presenter = new CardHistoryPresenter(studySetViewModel, createStudySetViewModel);
     cardHistory = new CardHistoryController(
-        new CardHistoryInteractor(studySetDao::getStudySetById, presenter::restored));
+        new CardHistoryInteractor(studySetDao, presenter));
     setHistoryButtons = new CardHistoryButtons(cardHistory,
             () -> studySetViewModel.getState().getStudySetId(), () -> { });
     studySetView.setHistoryButtons(setHistoryButtons);

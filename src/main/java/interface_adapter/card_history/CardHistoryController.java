@@ -1,28 +1,29 @@
 package interface_adapter.card_history;
 
-import use_case.card_history.CardHistory;
+import use_case.card_history.CardHistoryInputBoundary;
+import use_case.card_history.CardHistoryInputData;
 
 /** Handles history requests for the selected study set. */
 public final class CardHistoryController {
-  private final CardHistory history;
+  private final CardHistoryInputBoundary history;
 
-  public CardHistoryController(CardHistory history) {
+  public CardHistoryController(CardHistoryInputBoundary history) {
     this.history = history;
   }
 
   public void undo(String setId) {
-    history.undo(setId);
+    history.undo(new CardHistoryInputData(setId));
   }
 
   public void redo(String setId) {
-    history.redo(setId);
+    history.redo(new CardHistoryInputData(setId));
   }
 
   public boolean canUndo(String setId) {
-    return history.canUndo(setId);
+    return history.canUndo(new CardHistoryInputData(setId));
   }
 
   public boolean canRedo(String setId) {
-    return history.canRedo(setId);
+    return history.canRedo(new CardHistoryInputData(setId));
   }
 }

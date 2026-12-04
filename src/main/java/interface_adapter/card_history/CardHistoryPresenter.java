@@ -5,9 +5,11 @@ import interface_adapter.create_study_set.CreateStudySetViewModel;
 import interface_adapter.study_set.StudySetViewModel;
 import java.util.ArrayList;
 import java.util.List;
+import use_case.card_history.CardHistoryOutputBoundary;
+import use_case.card_history.CardHistoryOutputData;
 
 /** Updates the open study set and the study set list after a flashcard change is undone or redone. */
-public final class CardHistoryPresenter {
+public final class CardHistoryPresenter implements CardHistoryOutputBoundary {
   private final StudySetViewModel openSet;
   private final CreateStudySetViewModel overview;
 
@@ -16,7 +18,10 @@ public final class CardHistoryPresenter {
     this.overview = overview;
   }
 
-  public void restored(String id, int count) {
+  @Override
+  public void restored(CardHistoryOutputData output) {
+    String id = output.getStudySetId();
+    int count = output.getCardCount();
     openSet.getState().setCardCount(count);
     openSet.getState().setMessage("");
     openSet.firePropertyChanged();
