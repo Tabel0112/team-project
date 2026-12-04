@@ -1,4 +1,4 @@
-package view;
+ package view;
 
 import interface_adapter.create_study_set.CreateStudySetState;
 import interface_adapter.create_study_set.CreateStudySetViewModel;
@@ -59,7 +59,7 @@ public class ReviewStudySetsView extends JPanel implements PropertyChangeListene
     setLayout(new BorderLayout(0, 8));
     setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
 
-    final JLabel title = StudyStyle.heading("Choose a study set to review", 22);
+    final JLabel title = StudyStyle.heading("Choose a Study Set to Review", 22);
 
     errorLabel.setForeground(Color.RED);
 

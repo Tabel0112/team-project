@@ -19,7 +19,7 @@ public final class SessionPanel extends JPanel {
     JPanel header = new JPanel(new BorderLayout(16, 0));
     header.setBackground(StudyStyle.INK);
     header.setBorder(BorderFactory.createEmptyBorder(12, 20, 12, 20));
-    JLabel title = StudyStyle.heading("Study App", 24);
+    JLabel title = StudyStyle.heading("Snipqet", 24);
     title.setForeground(Color.WHITE);
     header.add(title, BorderLayout.WEST);
     JPanel account = new JPanel(new FlowLayout(FlowLayout.TRAILING, 10, 0));

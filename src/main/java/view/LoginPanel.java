@@ -19,7 +19,7 @@ public final class LoginPanel extends JPanel {
     row.fill = GridBagConstraints.HORIZONTAL;
     row.insets = new Insets(4, 0, 4, 0);
 
-    form.add(StudyStyle.heading("Study App", 30), row);
+    form.add(StudyStyle.heading("Snipqet", 30), row);
     JTextField email = new JTextField(28);
     JPasswordField password = new JPasswordField(28);
     JLabel emailLabel = new JLabel("Email");

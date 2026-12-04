@@ -448,7 +448,7 @@ public class AppBuilder {
    * @return the window, not yet visible
    */
   public JFrame build() {
-    final JFrame frame = new JFrame("Study App");
+    final JFrame frame = new JFrame("Snipqet");
     applicationFrame = frame;
     final SupabaseGateway gateway = new SupabaseGateway(SupabaseConfig.load());
     final LoginPresenter presenter = new LoginPresenter(loginModel, SwingUtilities::invokeLater);

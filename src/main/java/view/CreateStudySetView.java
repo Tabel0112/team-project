@@ -131,7 +131,7 @@ public class CreateStudySetView extends JPanel implements PropertyChangeListener
     final JScrollPane scrollPane = new JScrollPane(rowDrag.getComponent());
     scrollPane.setBorder(BorderFactory.createLineBorder(StudyStyle.BORDER));
     final JPanel library = new JPanel(new BorderLayout(0, 8));
-    library.add(StudyStyle.heading("Your study sets", 18), BorderLayout.NORTH);
+    library.add(StudyStyle.heading("Your Study Sets", 18), BorderLayout.NORTH);
     library.add(scrollPane, BorderLayout.CENTER);
     // Swing mouse presses on passive containers do not normally transfer keyboard focus.
     form.addMouseListener(focusHome);
