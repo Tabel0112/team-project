@@ -9,6 +9,8 @@ import interface_adapter.login.LoginPresenter;
 import interface_adapter.login.LoginViewModel;
 import use_case.login.LoginInteractor;
 import view.SessionPanel;
+import view.TextZoom;
+import use_case.text_zoom.TextZoomInteractor;
 import view.CloudPanel;
 import interface_adapter.cloud.CloudController;
 import interface_adapter.cloud.CloudPresenter;
@@ -95,7 +97,7 @@ import java.awt.Dimension;
  * Builds the application by creating each layer's objects and connecting them.
  */
 public class AppBuilder {
-  private final CardLayout cardLayout = new CardLayout();
+  private final CardLayout cardLayout = new view.ActiveCardLayout();
   private final JPanel cardPanel = new JPanel(cardLayout);
   private final ViewManagerModel viewManagerModel = new ViewManagerModel();
   private final ViewManager viewManager = new ViewManager(cardPanel, cardLayout, viewManagerModel);
@@ -129,7 +131,7 @@ public class AppBuilder {
   private EditFlashcardViewModel editFlashcardViewModel;
   private EditFlashcardView editFlashcardView;
 
-  private final CardLayout reviewCardLayout = new CardLayout();
+  private final CardLayout reviewCardLayout = new view.ActiveCardLayout();
   private final JPanel reviewCardPanel = new JPanel(reviewCardLayout);
   private final ViewManagerModel reviewViewManagerModel = new ViewManagerModel();
   private final ViewManager reviewViewManager =
@@ -492,8 +494,14 @@ public class AppBuilder {
       }
     });
     frame.add(root);
-    frame.setMinimumSize(new Dimension(1100, 700));
-    frame.setSize(1250, 760);
+    TextZoom zoom = new TextZoom(frame);
+    TextZoomInteractor zoomInteractor = new TextZoomInteractor(zoom::display);
+    zoom.bindControls(zoomInteractor);
+    frame.add(zoom, BorderLayout.SOUTH);
+    zoomInteractor.presentCurrentLevel();
+    frame.setMinimumSize(new Dimension(360, 240));
+    java.awt.Rectangle screen = java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
+    frame.setSize(Math.min(1250, screen.width), Math.min(760, screen.height));
     return frame;
   }
 

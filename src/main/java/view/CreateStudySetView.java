@@ -73,7 +73,8 @@ public class CreateStudySetView extends JPanel implements PropertyChangeListener
     refreshHistory();
   }
   private final JLabel errorLabel = new JLabel(" ");
-  private final JPanel itemsPanel = new JPanel();
+  private final JPanel itemsPanel = new StudySetListPanel();
+  private final StudySetRows listRows = new StudySetRows(itemsPanel, "No study sets yet.");
   private final DragToReorderRows rowDrag = new DragToReorderRows(itemsPanel, this::dropStudySet);
   private List<CreateStudySetState.Item> shownStudySets = List.of();
   private final Consumer<CreateStudySetState.Item> onOpen;
@@ -115,10 +116,10 @@ public class CreateStudySetView extends JPanel implements PropertyChangeListener
     final JLabel nameLabel = new JLabel("Study set name:");
     nameLabel.setLabelFor(nameField);
     nameField.setFont(nameField.getFont().deriveFont(18f));
-    final JPanel input = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 0));
-    input.add(nameLabel);
-    input.add(nameField);
-    input.add(buttons);
+    final JPanel input = new JPanel(new BorderLayout(10, 0));
+    input.add(nameLabel, BorderLayout.WEST);
+    input.add(nameField, BorderLayout.CENTER);
+    input.add(buttons, BorderLayout.EAST);
     final JPanel form = new JPanel(new BorderLayout(0, 8));
     JLabel title = StudyStyle.heading("Create a Study Set", 22);
     title.setHorizontalAlignment(JLabel.CENTER);
@@ -127,8 +128,7 @@ public class CreateStudySetView extends JPanel implements PropertyChangeListener
     form.add(input, BorderLayout.CENTER);
     form.add(errorLabel, BorderLayout.SOUTH);
 
-    itemsPanel.setLayout(new BoxLayout(itemsPanel, BoxLayout.Y_AXIS));
-    final JScrollPane scrollPane = new JScrollPane(rowDrag.getComponent());
+    final JScrollPane scrollPane = new StudySetScrollPane(rowDrag.getComponent());
     scrollPane.setBorder(BorderFactory.createLineBorder(StudyStyle.BORDER));
     final JPanel library = new JPanel(new BorderLayout(0, 8));
     library.add(StudyStyle.heading("Your Study Sets", 18), BorderLayout.NORTH);
@@ -237,15 +237,11 @@ public class CreateStudySetView extends JPanel implements PropertyChangeListener
    * Rebuilds the study set panel from the current state.
    */
   private void refreshList() {
-    itemsPanel.removeAll();
-    final List<CreateStudySetState.Item> studySets = viewModel.getState().getStudySets();
-    if (studySets.isEmpty()) {
-      itemsPanel.add(new JLabel("No study sets yet."));
-    }
-    shownStudySets = studySets;
-    for (int i = 0; i < studySets.size(); i++) {
-      final CreateStudySetState.Item item = studySets.get(i);
+    shownStudySets = viewModel.getState().getStudySets();
+    listRows.update(shownStudySets, this::createRow);
+  }
 
+  private JPanel createRow(CreateStudySetState.Item item) {
       final JLabel handle = new JLabel("\u2630");
       handle.setBorder(BorderFactory.createEmptyBorder(0, 8, 0, 8));
       handle.setCursor(Cursor.getPredefinedCursor(Cursor.MOVE_CURSOR));
@@ -253,20 +249,21 @@ public class CreateStudySetView extends JPanel implements PropertyChangeListener
       handle.addMouseListener(focusHome);
       rowDrag.attach(handle);
 
-      final JButton button = new JButton(item.getName());
+      final JButton button = new StudySetButton(item.getName());
       button.addActionListener(e -> onOpen.accept(item));
       final JButton editButton = new JButton("Edit");
       editButton.addActionListener(e -> onEdit.accept(item));
 
-      final JPanel row = new JPanel(new BorderLayout());
+      final JPanel row = new JPanel(new BorderLayout()) {
+      @Override public Dimension getMaximumSize() {
+        return new Dimension(Integer.MAX_VALUE, getPreferredSize().height);
+      }
+    };
       row.setAlignmentX(LEFT_ALIGNMENT);
       row.add(handle, BorderLayout.WEST);
+      button.setToolTipText(button.getText());
       row.add(button, BorderLayout.CENTER);
       row.add(editButton, BorderLayout.EAST);
-      row.setMaximumSize(new Dimension(Integer.MAX_VALUE, row.getPreferredSize().height));
-      itemsPanel.add(row);
-    }
-    itemsPanel.revalidate();
-    itemsPanel.repaint();
+    return row;
   }
 }

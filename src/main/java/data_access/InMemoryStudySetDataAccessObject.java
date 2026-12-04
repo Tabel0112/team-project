@@ -148,13 +148,22 @@ public class InMemoryStudySetDataAccessObject implements CreateStudySetDataAcces
   private String key(String user, String id) { return user + "/" + id; }
 
   @Override public synchronized boolean existsByName(String userId, String name) {
-    return summaries(userId).stream().anyMatch(set -> set.name.equalsIgnoreCase(name));
+    Map<String, StudySet> local = sets.getOrDefault(userId, Map.of());
+    for (StudySet set : local.values()) {
+      if (set.getName().equalsIgnoreCase(name)) { return true; }
+    }
+    for (SetSummary summary : indexes.getOrDefault(userId, Map.of()).values()) {
+      if (!local.containsKey(summary.id) && !queuedForDeletion(userId, summary.id)
+          && summary.name.equalsIgnoreCase(name)) { return true; }
+    }
+    return false;
   }
   @Override public synchronized void save(String userId, StudySet set) {
     if (userId == null || userId.isBlank()) { throw new IllegalArgumentException("Login required."); }
     if (queuedForDeletion(userId, set.getId())) { throw new IllegalStateException("This study set is queued for deletion."); }
-    SetEdit before = capture(userId, set.getId(), Change.MEMBERSHIP);
-    if (before.position < 0) { record(userId, before); }
+    if (!contains(userId, set.getId()) && !indexes.getOrDefault(userId, Map.of()).containsKey(set.getId())) {
+      record(userId, new SetEdit(Change.MEMBERSHIP, set.getId(), -1, null, null, null, null));
+    }
     register(userId, set);
   }
 
