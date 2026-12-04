@@ -67,7 +67,7 @@ import interface_adapter.upload_notes.UploadNotesController;
 import use_case.upload_notes.UploadNotesInputBoundary;
 import use_case.upload_notes.UploadNotesInteractor;
 import interface_adapter.card_history.CardHistoryPresenter;
-import use_case.card_history.CardHistory;
+import interface_adapter.card_history.CardHistoryController;
 import use_case.card_history.CardHistoryInteractor;
 import view.CardHistoryButtons;
 import view.AddFlashcardView;
@@ -107,7 +107,7 @@ public class AppBuilder {
   private CloudController cloudController;
   private final List<Runnable> deferredGenerated = new ArrayList<>();
   private ExecutorService loginWorker;
-  private CardHistory cardHistory;
+  private CardHistoryController cardHistory;
   private CardHistoryButtons setHistoryButtons;
   private ViewFlashcardsView viewFlashcardsView;
   private UploadNotesPanel uploadNotesPanel;
@@ -234,7 +234,8 @@ public class AppBuilder {
             this::openAddFlashcardForm,
             () -> viewManagerModel.setActiveView(CreateStudySetView.VIEW_NAME));
     CardHistoryPresenter presenter = new CardHistoryPresenter(studySetViewModel, createStudySetViewModel);
-    cardHistory = new CardHistoryInteractor(studySetDao::getStudySetById, presenter::restored);
+    cardHistory = new CardHistoryController(
+        new CardHistoryInteractor(studySetDao::getStudySetById, presenter::restored));
     setHistoryButtons = new CardHistoryButtons(cardHistory,
             () -> studySetViewModel.getState().getStudySetId(), () -> { });
     studySetView.setHistoryButtons(setHistoryButtons);

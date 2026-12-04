@@ -2,6 +2,7 @@ package view;
 
 import entity.Flashcard;
 import entity.StudySet;
+import interface_adapter.card_history.CardHistoryController;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import javax.swing.JPanel;
@@ -24,7 +25,8 @@ public class StudySetShortcutTest {
         previousField.append("Question");
 
         CardHistoryButtons controls = new CardHistoryButtons(
-            new CardHistoryInteractor(id -> set, (id, count) -> { }), set::getId, () -> { });
+            new CardHistoryController(new CardHistoryInteractor(id -> set, (id, count) -> { })),
+            set::getId, () -> { });
         JPanel page = new JPanel();
         page.add(controls);
         controls.bindShortcuts(page);
