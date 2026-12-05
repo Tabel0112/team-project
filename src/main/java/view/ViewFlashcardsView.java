@@ -95,8 +95,27 @@ public class ViewFlashcardsView extends JPanel implements PropertyChangeListener
     southPanel.add(buttons, BorderLayout.SOUTH);
 
     add(hintLabel, BorderLayout.NORTH);
-    add(new JScrollPane(drag.getComponent()), BorderLayout.CENTER);
+    JScrollPane listScroll = new JScrollPane(drag.getComponent()) {
+      @Override public Dimension getPreferredSize() {
+        return questionList.getPreferredScrollableViewportSize();
+      }
+
+      @Override public Dimension getMinimumSize() {
+        return new Dimension(super.getMinimumSize().width, questionList.getFontMetrics(questionList.getFont()).getHeight() * 2);
+      }
+    };
+    add(listScroll, BorderLayout.CENTER);
     add(southPanel, BorderLayout.SOUTH);
+  }
+
+  @Override public Dimension getMinimumSize() {
+    BorderLayout layout = (BorderLayout) getLayout();
+    Dimension minimum = super.getMinimumSize();
+    Component details = layout.getLayoutComponent(BorderLayout.SOUTH);
+    if (details != null) {
+      minimum.height += details.getPreferredSize().height - details.getMinimumSize().height;
+    }
+    return minimum;
   }
 
   /**
@@ -174,9 +193,10 @@ public class ViewFlashcardsView extends JPanel implements PropertyChangeListener
     if (dialog == null) {
       dialog = new JDialog(SwingUtilities.getWindowAncestor(parent), "",
           Dialog.ModalityType.APPLICATION_MODAL);
-      dialog.setContentPane(this);
+      dialog.setContentPane(new PageScrollPane(this));
       dialog.setSize(new Dimension(500, 450));
     }
+    TextZoom.prepareFlashcardDialog(dialog);
     dialog.setTitle("Flashcards in " + studySetName);
     dialog.setLocationRelativeTo(parent);
     dialog.setVisible(true);

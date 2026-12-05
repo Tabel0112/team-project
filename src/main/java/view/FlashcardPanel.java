@@ -25,6 +25,27 @@ public class FlashcardPanel extends JPanel {
   private static final int MIN_FONT = 10;
   private static final int MAX_FONT = 56;
 
+  private final float originalFontSize = getFont().getSize2D();
+
+  private int scaled(int value) {
+    return Math.round(value * getFont().getSize2D() / originalFontSize);
+  }
+
+  @Override public java.awt.Dimension getPreferredSize() {
+    return new java.awt.Dimension(scaled(480), scaled(320));
+  }
+
+  @Override public java.awt.Dimension getMinimumSize() {
+    return new java.awt.Dimension(scaled(240), scaled(160));
+  }
+
+  private int layoutWidth;
+  private int layoutHeight;
+  private Font layoutFont;
+  private String layoutText;
+  private Font bodyFont;
+  private List<String> bodyLines;
+
   private String sideText = " ";
   private String text = " ";
 
@@ -78,7 +99,7 @@ public class FlashcardPanel extends JPanel {
     }
 
     // "QUESTION" / "ANSWER" label, centred at the top
-    final int sideSize = Math.max(11, Math.min(20, getHeight() / 16));
+    final int sideSize = scaled(18);
     g2.setFont(getFont().deriveFont(Font.BOLD, (float) sideSize));
     final FontMetrics sideMetrics = g2.getFontMetrics();
     g2.setColor(StudyStyle.INK);
@@ -89,28 +110,42 @@ public class FlashcardPanel extends JPanel {
     // Largest font whose wrapped text fits in the remaining space
     final int textTop = areaTop + sideHeight;
     final int textAreaH = areaH - sideHeight;
-    int size = Math.max(MIN_FONT, Math.min(MAX_FONT, getHeight() / 5));
-    List<String> lines;
-    FontMetrics fm;
-    while (true) {
-      g2.setFont(getFont().deriveFont(Font.PLAIN, (float) size));
-      fm = g2.getFontMetrics();
-      lines = wrap(text, fm, areaW);
-      if (size <= MIN_FONT || lines.size() * fm.getHeight() <= textAreaH) {
-        break;
-      }
-      size--;
+    if (areaW != layoutWidth || textAreaH != layoutHeight
+        || !getFont().equals(layoutFont) || !text.equals(layoutText)) {
+      fitBody(g2, areaW, textAreaH);
     }
-
+    g2.setFont(bodyFont);
+    FontMetrics fm = g2.getFontMetrics();
     // Draw each line centred horizontally, the block centred vertically
     g2.setColor(getForeground());
-    final int blockH = lines.size() * fm.getHeight();
+    final int blockH = bodyLines.size() * fm.getHeight();
     int y = textTop + Math.max(0, (textAreaH - blockH) / 2) + fm.getAscent();
-    for (String line : lines) {
+    for (String line : bodyLines) {
       g2.drawString(line, areaX + (areaW - fm.stringWidth(line)) / 2, y);
       y += fm.getHeight();
     }
     g2.dispose();
+  }
+
+  private void fitBody(Graphics2D g2, int areaW, int textAreaH) {
+    int low = scaled(MIN_FONT);
+    int high = scaled(MAX_FONT);
+    while (low < high) {
+      int candidate = (low + high + 1) / 2;
+      FontMetrics metrics = g2.getFontMetrics(getFont().deriveFont(Font.PLAIN, (float) candidate));
+      if (wrap(text, metrics, areaW).size() * metrics.getHeight() <= textAreaH) {
+        low = candidate;
+      } else {
+        high = candidate - 1;
+      }
+    }
+    bodyFont = getFont().deriveFont(Font.PLAIN, (float) low);
+    FontMetrics fm = g2.getFontMetrics(bodyFont);
+    bodyLines = wrap(text, fm, areaW);
+    layoutWidth = areaW;
+    layoutHeight = textAreaH;
+    layoutFont = getFont();
+    layoutText = text;
   }
 
   /** Greedy word wrap; words wider than the card are split by character. */
