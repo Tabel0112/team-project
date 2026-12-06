@@ -22,5 +22,7 @@ public final class LoginViewModel {
   public void setBusy(boolean busy) { this.busy = busy; fire(); }
   public void message(String message) { this.message = message; fire(); }
   private void fire() { changes.firePropertyChange("state", null, this); }
-  public void addPropertyChangeListener(PropertyChangeListener listener) { changes.addPropertyChangeListener(listener); }
+  public void addPropertyChangeListener(PropertyChangeListener listener) {
+    changes.addPropertyChangeListener(listener);
+  }
 }

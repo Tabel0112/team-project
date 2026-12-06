@@ -26,7 +26,8 @@ public final class LoadStudySetsInteractor implements LoadStudySetsInputBoundary
       requireUser(userId);
       SetSnapshot snapshot = local.local(userId, setId);
       if (snapshot == null) {
-        throw new CloudException("This study set is unavailable locally. Return to the list or use Refresh to reload your saved sets.");
+        throw new CloudException("This study set is unavailable locally. "
+            + "Return to the list or use Refresh to reload your saved sets.");
       }
       output.opened(snapshot);
     } catch (CloudException exception) { output.failed(exception.getMessage()); }

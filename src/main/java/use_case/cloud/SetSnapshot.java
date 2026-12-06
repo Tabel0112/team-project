@@ -39,6 +39,7 @@ public final class SetSnapshot {
     return other != null && id.equals(other.id) && name.equals(other.name) && cards.equals(other.cards);
   }
 
+  /** One flashcard's id, question, and answer as stored in a snapshot. */
   public static final class Card {
     public final String id;
     public final String question;

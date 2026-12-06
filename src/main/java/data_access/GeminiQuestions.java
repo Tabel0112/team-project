@@ -40,7 +40,8 @@ public final class GeminiQuestions implements QuestionGenerator {
             }
         }
         String key = System.getenv().getOrDefault("GEMINI_API_KEY", local.getProperty("GEMINI_API_KEY", ""));
-        String model = System.getenv().getOrDefault("GEMINI_MODEL", local.getProperty("GEMINI_MODEL", "gemini-2.5-flash"));
+        String model = System.getenv().getOrDefault("GEMINI_MODEL",
+                local.getProperty("GEMINI_MODEL", "gemini-2.5-flash"));
         if (key.isBlank()) {
             throw new IOException("Set GEMINI_API_KEY and choose the PDF again.");
         }
@@ -58,13 +59,15 @@ public final class GeminiQuestions implements QuestionGenerator {
                         QUESTION_GUIDELINES))),
                 "contents", List.of(Map.of("parts", List.of(Map.of("text", notes)))),
                 "generationConfig", Map.of("responseMimeType", "application/json", "responseSchema", schema)));
-        URI endpoint = URI.create("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent");
+        URI endpoint = URI.create("https://generativelanguage.googleapis.com/v1beta/models/"
+                + model + ":generateContent");
         HttpRequest request = HttpRequest.newBuilder(endpoint).timeout(Duration.ofSeconds(90))
                 .header("Content-Type", "application/json").header("x-goog-api-key", key)
                 .POST(HttpRequest.BodyPublishers.ofString(body)).build();
         HttpResponse<String> response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
         if (response.statusCode() != 200) {
-            throw new IOException("Gemini request failed (HTTP " + response.statusCode() + "). Check the key, model and quota.");
+            throw new IOException("Gemini request failed (HTTP " + response.statusCode()
+                    + "). Check the key, model and quota.");
         }
         return parseFlashcards(response.body());
     }
@@ -86,7 +89,8 @@ public final class GeminiQuestions implements QuestionGenerator {
                 cards.add(new Flashcard(requiredText(pair, "question"), requiredText(pair, "answer")));
             }
             if (cards.isEmpty()) {
-                throw new IOException("No study questions were generated. Try a PDF with explanations or worked examples.");
+                throw new IOException("No study questions were generated. "
+                        + "Try a PDF with explanations or worked examples.");
             }
             return List.copyOf(cards);
         } catch (RuntimeException e) {

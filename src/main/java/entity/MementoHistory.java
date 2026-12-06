@@ -2,17 +2,18 @@ package entity;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.concurrent.atomic.AtomicLong;
 
 /** Keeps the most recent 100 immutable snapshots for one working copy. */
 public final class MementoHistory<T> {
   private final Deque<Entry<T>> past = new ArrayDeque<>();
   private final Deque<Entry<T>> future = new ArrayDeque<>();
 
-  private static final java.util.concurrent.atomic.AtomicLong sequence = new java.util.concurrent.atomic.AtomicLong();
+  private static final AtomicLong SEQUENCE = new AtomicLong();
   private long lastEdit;
 
   private static final class Entry<T> {
-    final long order = sequence.incrementAndGet();
+    final long order = SEQUENCE.incrementAndGet();
     final T value;
     Entry(T value) { this.value = value; }
   }

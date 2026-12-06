@@ -160,7 +160,9 @@ public class InMemoryStudySetDataAccessObject implements CreateStudySetDataAcces
   }
   @Override public synchronized void save(String userId, StudySet set) {
     if (userId == null || userId.isBlank()) { throw new IllegalArgumentException("Login required."); }
-    if (queuedForDeletion(userId, set.getId())) { throw new IllegalStateException("This study set is queued for deletion."); }
+    if (queuedForDeletion(userId, set.getId())) {
+      throw new IllegalStateException("This study set is queued for deletion.");
+    }
     if (!contains(userId, set.getId()) && !indexes.getOrDefault(userId, Map.of()).containsKey(set.getId())) {
       record(userId, new SetEdit(Change.MEMBERSHIP, set.getId(), -1, null, null, null, null));
     }
@@ -256,7 +258,9 @@ public class InMemoryStudySetDataAccessObject implements CreateStudySetDataAcces
     return List.copyOf(dirty);
   }
   @Override public synchronized SaveRequest pendingOrCapture(String user, String id) throws CloudException {
-    if (queuedForDeletion(user, id)) { throw new CloudException("This study set is queued for deletion. Click Save All to finish."); }
+    if (queuedForDeletion(user, id)) {
+      throw new CloudException("This study set is queued for deletion. Click Save All to finish.");
+    }
     String key = key(user, id);
     if (pending.containsKey(key)) { return pending.get(key); }
     SetSnapshot snapshot = local(user, id);
@@ -275,7 +279,9 @@ public class InMemoryStudySetDataAccessObject implements CreateStudySetDataAcces
     pending.remove(key);
   }
   @Override public synchronized void install(String user, SetSnapshot snapshot) throws CloudException {
-    if (queuedForDeletion(user, snapshot.id)) { throw new CloudException("This study set is queued for deletion. Click Save All to finish."); }
+    if (queuedForDeletion(user, snapshot.id)) {
+      throw new CloudException("This study set is queued for deletion. Click Save All to finish.");
+    }
     if (contains(user, snapshot.id)) { throw new CloudException("A local copy is already open; it was kept."); }
     register(user, snapshot.toEntity());
     baselines.put(key(user, snapshot.id), snapshot);
