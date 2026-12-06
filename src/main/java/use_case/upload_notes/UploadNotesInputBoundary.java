@@ -16,10 +16,18 @@ public interface UploadNotesInputBoundary {
     /**
      * Reads a PDF of lecture notes and generates flashcards from its text (steps 2-5).
      *
-     * @param file the PDF the user chose
-     * @return the generated flashcards, for the user to review
-     * @throws IOException          if the file cannot be read or flashcards cannot be generated
-     * @throws InterruptedException if generating is interrupted
+     * @param file the selected PDF
      */
     List<Flashcard> generate(Path file) throws IOException, InterruptedException;
+
+    default void generate(UploadNotesInputData input, UploadNotesOutputBoundary output) {
+        try {
+            output.prepareSuccessView(new UploadNotesOutputData(generate(input.getFile())));
+        } catch (IOException | InterruptedException failure) {
+            if (failure instanceof InterruptedException) {
+                Thread.currentThread().interrupt();
+            }
+            output.prepareFailView(failure.getMessage());
+        }
+    }
 }

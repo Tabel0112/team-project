@@ -2,6 +2,8 @@ package interface_adapter.upload_notes;
 
 import entity.Flashcard;
 import use_case.upload_notes.UploadNotesInputBoundary;
+import use_case.upload_notes.UploadNotesInputData;
+import use_case.upload_notes.UploadNotesOutputBoundary;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -41,5 +43,9 @@ public class UploadNotesController {
      */
     public int maxFileSizeMib() {
         return UploadNotesInputBoundary.MAX_MIB;
+    }
+
+    public void generate(Path file, UploadNotesOutputBoundary output) {
+        interactor.generate(new UploadNotesInputData(file), output);
     }
 }

@@ -2,6 +2,9 @@ package view;
 
 import entity.Flashcard;
 import interface_adapter.upload_notes.UploadNotesController;
+import interface_adapter.upload_notes.UploadNotesPresenter;
+import interface_adapter.upload_notes.UploadNotesViewModel;
+import interface_adapter.upload_notes.UploadNotesState;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.util.ArrayList;
@@ -20,6 +23,7 @@ public final class UploadNotesPanel extends JPanel {
     private final JButton choose = new JButton("Generate questions from PDF");
     private final JLabel status = new JLabel(" ");
     private final JTextArea preview = new JTextArea();
+
 
     private final BiConsumer<String, List<Flashcard>> onGenerated;
 
@@ -94,45 +98,59 @@ public final class UploadNotesPanel extends JPanel {
         choose.setEnabled(false);
         preview.setText("");
         status.setText("Generating questions with Gemini...");
-        new SwingWorker<List<Flashcard>, Void>() {
+        UploadNotesViewModel model = new UploadNotesViewModel();
+        UploadNotesPresenter presenter = new UploadNotesPresenter(model, SwingUtilities::invokeLater);
+        model.addPropertyChangeListener(event -> showResult(file, model.getState()));
+        new SwingWorker<Void, Void>() {
             @Override
-            protected List<Flashcard> doInBackground() throws Exception {
-                return controller.generate(file);
+            protected Void doInBackground() {
+                controller.generate(file, presenter);
+                return null;
             }
 
             @Override
             protected void done() {
                 try {
-                    List<Flashcard> cards = get();
-                    if (cards.isEmpty() || !isDisplayable()) {
-                        status.setText("No questions available to review.");
-                        return;
-                    }
-                    status.setText("Choose questions to include in your study set.");
-                    List<Flashcard> selected = reviewQuestions(cards);
-                    if (selected.isEmpty()) {
-                        status.setText("Import cancelled. No study set was created.");
-                        return;
-                    }
-                    String filename = file.getFileName().toString();
-                    String title = filename.substring(0, filename.length() - 4).strip();
-                    onGenerated.accept(title.isEmpty() ? "Uploaded notes" : title, selected);
-                    StringBuilder display = new StringBuilder();
-                    for (int i = 0; i < selected.size(); i++) {
-                        display.append(i + 1).append(". ").append(selected.get(i).getQuestion()).append("\n\n");
-                    }
-                    preview.setText(display.toString());
-                    preview.setCaretPosition(0);
-                    status.setText("Selected " + selected.size() + " questions from " + filename);
+                    get();
                 } catch (ExecutionException e) {
-                    status.setText(e.getCause().getMessage());
+                    presenter.prepareFailView(e.getCause().getMessage());
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
-                    status.setText("Reading interrupted. Choose the file again.");
-                } finally {
-                    choose.setEnabled(true);
+                    presenter.prepareFailView("Reading interrupted. Choose the file again.");
                 }
             }
         }.execute();
+    }
+
+    private void showResult(Path file, UploadNotesState state) {
+        try {
+            if (state.hasFailed()) {
+                status.setText(state.getError());
+                return;
+            }
+            List<Flashcard> cards = state.getCards();
+            if (cards.isEmpty() || !isDisplayable()) {
+                status.setText("No questions available to review.");
+                return;
+            }
+            status.setText("Choose questions to include in your study set.");
+            List<Flashcard> selected = reviewQuestions(cards);
+            if (selected.isEmpty()) {
+                status.setText("Import cancelled. No study set was created.");
+                return;
+            }
+            String filename = file.getFileName().toString();
+            String title = filename.substring(0, filename.length() - 4).strip();
+            onGenerated.accept(title.isEmpty() ? "Uploaded notes" : title, selected);
+            StringBuilder display = new StringBuilder();
+            for (int i = 0; i < selected.size(); i++) {
+                display.append(i + 1).append(". ").append(selected.get(i).getQuestion()).append("\n\n");
+            }
+            preview.setText(display.toString());
+            preview.setCaretPosition(0);
+            status.setText("Selected " + selected.size() + " questions from " + filename);
+        } finally {
+            choose.setEnabled(true);
+        }
     }
 }

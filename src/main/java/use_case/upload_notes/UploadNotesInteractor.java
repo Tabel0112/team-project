@@ -41,7 +41,7 @@ public final class UploadNotesInteractor implements UploadNotesInputBoundary {
     /**
      * Reads a PDF of lecture notes and generates flashcards from its text.
      *
-     * @param file the PDF the user chose
+     * @param file the selected PDF
      * @return the generated flashcards, for the user to review
      * @throws IOException          if the file cannot be read or flashcards cannot be generated
      * @throws InterruptedException if generating is interrupted

@@ -12,7 +12,9 @@ import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.KeyStroke;
-import use_case.text_zoom.TextZoomInputBoundary;
+import interface_adapter.text_zoom.TextZoomController;
+import interface_adapter.text_zoom.TextZoomState;
+import interface_adapter.text_zoom.TextZoomViewModel;
 
 /** Window-wide text zoom with shared keyboard and button actions. */
 public final class TextZoom extends JPanel {
@@ -24,14 +26,16 @@ public final class TextZoom extends JPanel {
   private Action smaller;
   private Action larger;
 
-  public TextZoom(JFrame frame) {
+  public TextZoom(JFrame frame, TextZoomController commands, TextZoomViewModel model) {
     super(new FlowLayout(FlowLayout.TRAILING));
     this.frame = frame;
     zoomUpdate.setRepeats(false);
+    bindControls(commands);
+    model.addPropertyChangeListener(event -> display(model.getState()));
     frame.getRootPane().putClientProperty(TextZoom.class, this);
   }
 
-  public void bindControls(TextZoomInputBoundary commands) {
+  private void bindControls(TextZoomController commands) {
     smaller = action("-", commands::zoomOut);
     larger = action("+", commands::zoomIn);
     add(new JLabel("Zoom"));
@@ -61,11 +65,11 @@ public final class TextZoom extends JPanel {
     root.getActionMap().put(action, action);
   }
 
-  public void display(int percent, boolean canZoomOut, boolean canZoomIn) {
-    currentPercent = percent;
-    percentage.setText(percent + "%");
-    smaller.setEnabled(canZoomOut);
-    larger.setEnabled(canZoomIn);
+  private void display(TextZoomState state) {
+    currentPercent = state.percent;
+    percentage.setText(state.label);
+    smaller.setEnabled(state.canZoomOut);
+    larger.setEnabled(state.canZoomIn);
     zoomUpdate.restart();
   }
 

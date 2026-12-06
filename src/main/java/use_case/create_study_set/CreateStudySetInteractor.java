@@ -39,6 +39,10 @@ public class CreateStudySetInteractor implements CreateStudySetInputBoundary {
    */
   @Override
   public void execute(CreateStudySetInputData inputData) {
+    if (inputData.isFromNotes()) {
+      createFromNotes(inputData.getUserId(), inputData.getName(), inputData.getCards());
+      return;
+    }
     final String userId = inputData.getUserId();
     if (userId == null || userId.isBlank()) {
       presenter.prepareFailView("You must be logged in to create a study set.");

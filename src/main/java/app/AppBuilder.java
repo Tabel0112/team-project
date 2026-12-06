@@ -10,6 +10,10 @@ import interface_adapter.login.LoginViewModel;
 import use_case.login.LoginInteractor;
 import view.SessionPanel;
 import view.TextZoom;
+import data_access.InMemoryTextZoomDataAccessObject;
+import interface_adapter.text_zoom.TextZoomController;
+import interface_adapter.text_zoom.TextZoomPresenter;
+import interface_adapter.text_zoom.TextZoomViewModel;
 import use_case.text_zoom.TextZoomInteractor;
 import view.CloudPanel;
 import interface_adapter.cloud.CloudController;
@@ -118,7 +122,7 @@ public class AppBuilder {
   private boolean focusHomeAfterLogin;
   private JFrame applicationFrame;
   private long sessionGeneration;
-  private CreateStudySetInteractor createStudySet;
+  private CreateStudySetController createStudySetController;
   private CreateStudySetViewModel createStudySetViewModel;
   private EditStudySetViewModel editStudySetViewModel;
   private EditStudySetView editStudySetView;
@@ -437,10 +441,10 @@ public class AppBuilder {
   public AppBuilder addCreateStudySetUseCase() {
     final CreateStudySetPresenter presenter = new CreateStudySetPresenter(
             createStudySetViewModel, studySetViewModel, viewManagerModel);
-    createStudySet =
+    final CreateStudySetInteractor interactor =
             new CreateStudySetInteractor(studySetDao, presenter, new StudySetFactory());
-    final CreateStudySetController controller = new CreateStudySetController(createStudySet);
-    createStudySetView.setController(controller);
+    createStudySetController = new CreateStudySetController(interactor);
+    createStudySetView.setController(createStudySetController);
     return this;
   }
 
@@ -494,11 +498,12 @@ public class AppBuilder {
       }
     });
     frame.add(root);
-    TextZoom zoom = new TextZoom(frame);
-    TextZoomInteractor zoomInteractor = new TextZoomInteractor(zoom::display);
-    zoom.bindControls(zoomInteractor);
+    TextZoomViewModel zoomModel = new TextZoomViewModel();
+    TextZoomController zoomController = new TextZoomController(new TextZoomInteractor(
+        new InMemoryTextZoomDataAccessObject(), new TextZoomPresenter(zoomModel)));
+    TextZoom zoom = new TextZoom(frame, zoomController, zoomModel);
     frame.add(zoom, BorderLayout.SOUTH);
-    zoomInteractor.presentCurrentLevel();
+    zoomController.showCurrentLevel();
     frame.setMinimumSize(new Dimension(360, 240));
     java.awt.Rectangle screen = java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
     frame.setSize(Math.min(1250, screen.width), Math.min(760, screen.height));
@@ -618,7 +623,7 @@ public class AppBuilder {
       deferredGenerated.add(() -> acceptGenerated(generation, title, captured));
       return;
     }
-    createStudySet.createFromNotes(currentUserId(), title, cards);
+    createStudySetController.createFromNotes(currentUserId(), title, cards);
     viewManagerModel.setActiveView(CreateStudySetView.VIEW_NAME);
     pages.setSelectedComponent(cardPanel);
   }
