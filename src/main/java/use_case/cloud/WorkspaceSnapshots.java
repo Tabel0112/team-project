@@ -28,7 +28,8 @@ public final class WorkspaceSnapshots {
       }
       return List.copyOf(snapshots);
     } catch (RuntimeException exception) {
-      throw new CloudException("The cloud returned an invalid workspace. Local changes were kept; use Refresh to retry.");
+      throw new CloudException("The cloud returned an invalid workspace. "
+          + "Local changes were kept; use Refresh to retry.");
     }
   }
 }

@@ -130,7 +130,8 @@ public final class SupabaseGateway implements LoginDataAccessInterface,
     return result;
   }
   private static CloudException workspaceChanged() {
-    return new CloudException("Your saved study sets changed during loading. Local changes were kept; use Refresh to retry.");
+    return new CloudException("Your saved study sets changed during loading. "
+        + "Local changes were kept; use Refresh to retry.");
   }
   private static String requiredText(JsonObject json, String field) {
     JsonElement value = json.get(field);
@@ -213,7 +214,10 @@ public final class SupabaseGateway implements LoginDataAccessInterface,
   }
   private JsonElement request(String method, String path, JsonObject body, String token)
       throws CloudException {
-    if (!config.valid()) { throw new CloudException("Configure SUPABASE_URL and a public SUPABASE_ANON_KEY in the environment or ignored .env file."); }
+    if (!config.valid()) {
+      throw new CloudException("Configure SUPABASE_URL and a public SUPABASE_ANON_KEY "
+          + "in the environment or ignored .env file.");
+    }
     try {
       HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(config.url + path))
           .timeout(Duration.ofSeconds(25)).header("apikey", config.publicKey)
@@ -227,12 +231,15 @@ public final class SupabaseGateway implements LoginDataAccessInterface,
       if (status == 401 || status == 403) { throw new Unauthorized(); }
       if (status < 200 || status >= 300) {
         if (status == 409 || isConflict(response.body())) {
-          throw new CloudException("The cloud copy changed. Your local changes were kept. Save in one app at a time; reconcile this draft before reloading.");
+          throw new CloudException("The cloud copy changed. Your local changes were kept. "
+              + "Save in one app at a time; reconcile this draft before reloading.");
         }
         if (path.startsWith("/auth/")) {
-          throw new CloudException("Authentication failed. Check your credentials, email confirmation, and account settings, then try again.");
+          throw new CloudException("Authentication failed. Check your credentials, email confirmation, "
+              + "and account settings, then try again.");
         }
-        throw new CloudException("Cloud request failed. Check database setup and access, then retry; local changes were kept.");
+        throw new CloudException("Cloud request failed. Check database setup and access, "
+            + "then retry; local changes were kept.");
       }
       return response.body().isBlank() ? JsonNull.INSTANCE : JsonParser.parseString(response.body());
     } catch (IOException exception) {
@@ -253,7 +260,10 @@ public final class SupabaseGateway implements LoginDataAccessInterface,
     if (!canonical.equalsIgnoreCase(value)) { throw new IllegalArgumentException(); }
     return canonical;
   }
-  private static CloudException malformed() { return new CloudException("The cloud returned an unexpected response. Local changes were kept; check setup before retrying."); }
+  private static CloudException malformed() {
+    return new CloudException("The cloud returned an unexpected response. "
+        + "Local changes were kept; check setup before retrying.");
+  }
   private static final class Session {
     final User user;
     final String accessToken;
@@ -264,6 +274,9 @@ public final class SupabaseGateway implements LoginDataAccessInterface,
     }
   }
   private static final class Unauthorized extends CloudException {
-    Unauthorized() { super("Authentication failed or your session expired. Check your email and password, or log out and log in again."); }
+    Unauthorized() {
+      super("Authentication failed or your session expired. "
+          + "Check your email and password, or log out and log in again.");
+    }
   }
 }

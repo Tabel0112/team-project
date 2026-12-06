@@ -101,7 +101,8 @@ public class ViewFlashcardsView extends JPanel implements PropertyChangeListener
       }
 
       @Override public Dimension getMinimumSize() {
-        return new Dimension(super.getMinimumSize().width, questionList.getFontMetrics(questionList.getFont()).getHeight() * 2);
+        final int rowHeight = questionList.getFontMetrics(questionList.getFont()).getHeight();
+        return new Dimension(super.getMinimumSize().width, rowHeight * 2);
       }
     };
     add(listScroll, BorderLayout.CENTER);
