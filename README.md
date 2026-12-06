@@ -37,6 +37,8 @@ Snipqet turns course materials into practice quizzes and flashcards to help stud
 
 ### User Story 9: As a student, I want to undo and redo changes I make to my study materials, so that I can return to an earlier version of my work or restore a change I undid.
 
+### User Story 10: As a student, I want to make the text in the app larger or smaller, so that I can read my study materials comfortably.
+
 ---
 ## Use Cases
 
@@ -301,6 +303,33 @@ Snipqet turns course materials into practice quizzes and flashcards to help stud
 On the study-set home page, one Undo/Redo pair follows the order of name-field typing, study-set changes (create, rename, delete, or drag), and flashcard changes across loaded sets. The buttons and shortcuts use the same history, including when the name field has focus. Restoring a deleted local set restores its cards and list position. Typing a name is grouped by word. Collection history belongs to the signed-in user and is cleared at logout.
 
 **Success outcome:** The user can continue working from the restored version of their text or flashcards.
+
+---
+### Use Case 10: Zoom Text
+
+**Name:** Zoom Text
+
+**Primary actor:** Student (User)
+
+**Preconditions:**
+- The application window is open. The zoom controls ("Zoom", "-", the current percentage, and "+") are shown at the bottom of the window, starting at 100%.
+
+**Trigger:** The user selects "+" or "-", or presses Ctrl/Cmd and "+" or "-".
+
+**Main success scenario:**
+1. The user selects "+" (zoom in).
+2. The system moves to the next zoom level (50%, 67%, 75%, 90%, 100%, 110%, 125%, 150%, 175%, or 200%) and shows the new percentage.
+3. The system resizes the text throughout the window, including any open flashcard pop-up, and adds scroll bars where the larger content no longer fits.
+4. The user selects "-" (zoom out).
+5. The system moves to the previous zoom level and resizes the text again.
+
+**Extensions:**
+- 2a. If the zoom level is already 200%, "+" is disabled and the zoom level does not change.
+- 5a. If the zoom level is already 50%, "-" is disabled and the zoom level does not change.
+
+The zoom level applies to the whole window and is not saved between sessions; the application always starts at 100%.
+
+**Success outcome:** The user can read the application's text at a comfortable size.
 
 ---
 ## Minimal Viable Product (MVP)
