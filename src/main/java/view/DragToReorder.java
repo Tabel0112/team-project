@@ -177,7 +177,6 @@ public final class DragToReorder<T> extends MouseAdapter {
    * drawn and slide one place towards where the slot used to be.
    */
   private void moveSlot(int target, int rowHeight) {
-    timer.start();
     final int step = target > draggedIndex ? 1 : -1;
     for (int i = draggedIndex + step; i != target + step; i += step) {
       offsets.set(i, offsets.get(i) + step * rowHeight);
@@ -205,7 +204,7 @@ public final class DragToReorder<T> extends MouseAdapter {
         moving = true;
       }
     }
-    if (!moving) {
+    if (!moving && draggedIndex < 0) {
       timer.stop();
     }
     layer.repaint();

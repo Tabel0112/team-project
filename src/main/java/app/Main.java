@@ -40,7 +40,6 @@ public class Main {
         .build();
 
     application.setLocationRelativeTo(null);
-    WindowBounds.install(application);
     application.setVisible(true);
   }
 }

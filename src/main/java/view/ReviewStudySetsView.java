@@ -35,10 +35,7 @@ public class ReviewStudySetsView extends JPanel implements PropertyChangeListene
   private final CreateStudySetViewModel studySetListViewModel;
   private final PracticeStudySetViewModel practiceViewModel;
   private final Supplier<String> currentUserId;
-  private final JPanel rows = new StudySetListPanel();
-  private final StudySetRows listRows = new StudySetRows(rows,
-      "You have no study sets yet. Create one in the Study sets tab.");
-  private boolean listDirty = true;
+  private final JPanel rows = new JPanel();
   private final JLabel errorLabel = new JLabel(" ");
   private final JCheckBox shuffleBox = new JCheckBox("Shuffle flashcards");
   private PracticeStudySetController controller;
@@ -71,17 +68,13 @@ public class ReviewStudySetsView extends JPanel implements PropertyChangeListene
     header.add(shuffleBox, BorderLayout.CENTER);
     header.add(errorLabel, BorderLayout.SOUTH);
 
+    rows.setLayout(new BoxLayout(rows, BoxLayout.Y_AXIS));
     final JPanel rowsHolder = new JPanel(new BorderLayout());    // keeps rows at the top
     rowsHolder.add(rows, BorderLayout.NORTH);
 
     add(header, BorderLayout.NORTH);
-    add(new StudySetScrollPane(rowsHolder), BorderLayout.CENTER);
-    addHierarchyListener(event -> {
-      if ((event.getChangeFlags() & java.awt.event.HierarchyEvent.SHOWING_CHANGED) != 0
-          && isShowing() && listDirty) {
-        showStudySets();
-      }
-    });
+    add(new JScrollPane(rowsHolder), BorderLayout.CENTER);
+    showStudySets();
   }
 
   /**
@@ -102,15 +95,20 @@ public class ReviewStudySetsView extends JPanel implements PropertyChangeListene
   public void propertyChange(PropertyChangeEvent evt) {
     final String error = practiceViewModel.getState().getErrorMessage();
     errorLabel.setText(error == null ? " " : error);
-    if (evt.getSource() == studySetListViewModel) {
-      listDirty = true;
-      if (isShowing()) { showStudySets(); }
-    }
+    showStudySets();
   }
 
   private void showStudySets() {
-    listDirty = false;
-    listRows.update(studySetListViewModel.getState().getStudySets(), this::createRow);
+    rows.removeAll();
+    if (studySetListViewModel.getState().getStudySets().isEmpty()) {
+      rows.add(new JLabel("You have no study sets yet. Create one in the Study sets tab."));
+    }
+    for (CreateStudySetState.Item item : studySetListViewModel.getState().getStudySets()) {
+      rows.add(createRow(item));
+      rows.add(Box.createVerticalStrut(6));
+    }
+    rows.revalidate();
+    rows.repaint();
   }
 
   private Component createRow(CreateStudySetState.Item item) {
@@ -124,18 +122,14 @@ public class ReviewStudySetsView extends JPanel implements PropertyChangeListene
     review.addActionListener(                                          // step 1, extension 2b
         e -> controller.start(currentUserId.get(), item.getId(), shuffleBox.isSelected()));
 
-    final JPanel row = new JPanel(new BorderLayout(12, 0)) {
-      @Override public Dimension getMaximumSize() {
-        return new Dimension(Integer.MAX_VALUE, getPreferredSize().height);
-      }
-    };
+    final JPanel row = new JPanel(new BorderLayout(12, 0));
     row.setBackground(Color.WHITE);
     row.setBorder(BorderFactory.createCompoundBorder(
         BorderFactory.createLineBorder(Color.LIGHT_GRAY),
         BorderFactory.createEmptyBorder(9, 14, 9, 14)));
     row.add(label, BorderLayout.CENTER);
     row.add(review, BorderLayout.EAST);
-    row.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createEmptyBorder(0, 0, 6, 0), row.getBorder()));
+    row.setMaximumSize(new Dimension(Integer.MAX_VALUE, row.getPreferredSize().height));
     return row;
   }
 }

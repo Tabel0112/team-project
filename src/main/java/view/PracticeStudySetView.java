@@ -70,22 +70,24 @@ public class PracticeStudySetView extends JPanel implements PropertyChangeListen
     header.add(progressLabel);
     header.add(resultLabel);
 
-    final JPanel cardHolder = new JPanel(null) {
-      @Override public java.awt.Dimension getPreferredSize() {
-        return flashcardPanel.getPreferredSize();
-      }
+    final JPanel cardHolder = new JPanel(null) {   // card keeps a fixed shape, centred
+      @Override
+      public void doLayout() {
+        final double ratio = 1.5;                        // width : height (lower = taller/narrower)
+        final int availWidth = Math.max(0, getWidth() - 40);
+        final int availHeight = Math.max(0, getHeight() - 20);
 
-      @Override public java.awt.Dimension getMinimumSize() {
-        return flashcardPanel.getMinimumSize();
-      }
+        int cardHeight = Math.min(availHeight, 520);     // grows with the window up to 520px
+        int cardWidth = (int) (cardHeight * ratio);
+        if (cardWidth > availWidth) {                    // narrow window: shrink to fit the width
+          cardWidth = availWidth;
+          cardHeight = (int) (cardWidth / ratio);
+        }
+        cardWidth = Math.max(160, cardWidth);
+        cardHeight = Math.max(120, cardHeight);
 
-      @Override public void doLayout() {
-        java.awt.Dimension preferred = getPreferredSize();
-        double scale = Math.min(1.0, Math.min((double) getWidth() / preferred.width,
-            (double) getHeight() / preferred.height));
-        int width = (int) (preferred.width * scale);
-        int height = (int) (preferred.height * scale);
-        flashcardPanel.setBounds((getWidth() - width) / 2, (getHeight() - height) / 2, width, height);
+        flashcardPanel.setBounds((getWidth() - cardWidth) / 2, (getHeight() - cardHeight) / 2,
+            cardWidth, cardHeight);
       }
     };
     cardHolder.add(flashcardPanel);
@@ -98,20 +100,15 @@ public class PracticeStudySetView extends JPanel implements PropertyChangeListen
     navigationButtons.add(nextButton);
     navigationButtons.add(endButton);
 
-    final JPanel footer = new JPanel();
-    footer.setLayout(new javax.swing.BoxLayout(footer, javax.swing.BoxLayout.Y_AXIS));
-    hintLabel.setAlignmentX(CENTER_ALIGNMENT);
-    errorLabel.setAlignmentX(CENTER_ALIGNMENT);
+    final JPanel footer = new JPanel(new GridLayout(4, 1));
     footer.add(hintLabel);
     footer.add(markButtons);
     footer.add(navigationButtons);
     footer.add(errorLabel);
 
-    JPanel content = new JPanel(new BorderLayout(0, 10));
-    content.add(header, BorderLayout.NORTH);
-    content.add(cardHolder, BorderLayout.CENTER);
-    content.add(footer, BorderLayout.SOUTH);
-    add(new PageScrollPane(content), BorderLayout.CENTER);
+    add(header, BorderLayout.NORTH);
+    add(cardHolder, BorderLayout.CENTER);
+    add(footer, BorderLayout.SOUTH);
   }
 
   /**

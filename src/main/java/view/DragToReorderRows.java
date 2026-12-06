@@ -1,11 +1,13 @@
 package view;
 
 import javax.swing.JComponent;
+import javax.swing.JLayer;
 import javax.swing.JPanel;
 import javax.swing.JViewport;
 import javax.swing.Scrollable;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
+import javax.swing.plaf.LayerUI;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Dimension;
@@ -36,7 +38,7 @@ import java.util.function.BiConsumer;
 public final class DragToReorderRows {
   private final JPanel rows;
   private final BiConsumer<Integer, Integer> onDrop;
-  private final JPanel layer;
+  private final JLayer<JComponent> layer;
   private final Timer timer = new Timer(DragPainter.FRAME_MILLIS, e -> animate());
   private final List<Double> offsets = new ArrayList<>();   // how far each row still has to slide
   private Point pressPoint;
@@ -65,15 +67,16 @@ public final class DragToReorderRows {
   public DragToReorderRows(JPanel rows, BiConsumer<Integer, Integer> onDrop) {
     this.rows = rows;
     this.onDrop = onDrop;
-    layer = new StretchToViewport(rows) {
-      @Override protected void paintChildren(Graphics graphics) {
+    layer = new JLayer<>(new StretchToViewport(rows), new LayerUI<JComponent>() {
+      @Override
+      public void paint(Graphics g, JComponent c) {
         if (isAnimating()) {
-          paintRows(graphics);
+          paintRows(g);
         } else {
-          super.paintChildren(graphics);
+          super.paint(g, c);
         }
       }
-    };
+    });
   }
 
   /**
@@ -187,7 +190,6 @@ public final class DragToReorderRows {
    * drawn and slide one place towards where the slot used to be.
    */
   private void moveSlot(int target, int rowHeight) {
-    timer.start();
     final int step = target > draggedIndex ? 1 : -1;
     for (int i = draggedIndex + step; i != target + step; i += step) {
       offsets.set(i, offsets.get(i) + step * rowHeight);
@@ -217,7 +219,7 @@ public final class DragToReorderRows {
         moving = true;
       }
     }
-    if (!moving) {
+    if (!moving && draggedIndex < 0) {
       timer.stop();
     }
     layer.repaint();
@@ -265,7 +267,6 @@ public final class DragToReorderRows {
       final Component row = rows.getComponent(i);
       final Rectangle b = row.getBounds();
       final int y = b.y + (int) Math.round(i < offsets.size() ? offsets.get(i) : 0.0);
-      if (!g.hitClip(b.x, y, b.width, b.height)) { continue; }
       if (i == draggedIndex) {
         DragPainter.paintSlot(g, b.x + contentX, y, b.width - contentX, b.height);
       } else {
@@ -327,11 +328,10 @@ public final class DragToReorderRows {
    * Holds the rows so that, inside a scroll pane, they still stretch to fill its width
    * and height the way a plain panel does. Scrolling steps are the same as a plain panel's.
    */
-  private static class StretchToViewport extends JPanel implements Scrollable {
+  private static final class StretchToViewport extends JPanel implements Scrollable {
     StretchToViewport(JPanel rows) {
       super(new BorderLayout());
-      setOpaque(true);
-      setBackground(rows.getBackground());
+      setOpaque(false);
       add(rows, BorderLayout.CENTER);
     }
 
@@ -340,7 +340,7 @@ public final class DragToReorderRows {
       return 1;
     }
     @Override public int getScrollableBlockIncrement(Rectangle r, int orientation, int direction) {
-      return orientation == javax.swing.SwingConstants.VERTICAL ? r.height : r.width;
+      return 10;
     }
     @Override public boolean getScrollableTracksViewportWidth() {
       final JViewport viewport = viewport();

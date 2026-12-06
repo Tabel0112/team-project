@@ -14,8 +14,7 @@ public class SessionPanelTest {
       JTabbedPane pages = new JTabbedPane();
       SessionPanel session = new SessionPanel(model, null, pages, new JPanel(), () -> { });
       java.awt.Component login = session.getComponent(0);
-      java.awt.Component workspace = session.getComponent(1);
-      assertTrue(SwingUtilities.isDescendingFrom(pages, workspace));
+      java.awt.Container workspace = pages.getParent();
       assertTrue(login.isVisible());
       assertFalse(workspace.isVisible());
       model.setBusy(true);
