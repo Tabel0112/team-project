@@ -1,0 +1,253 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2260" height="1760" viewBox="0 0 2260 1760">
+  <title>PDF import and study set creation — Clean Architecture class diagram</title>
+  <defs>
+    <marker id="a" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto">
+      <path d="M1 1L8 4L1 7" fill="none" stroke="#bdc4cf" />
+    </marker>
+    <marker id="i" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto">
+      <path d="M1 1L10 5L1 9Z" fill="#202126" stroke="#87c78b" />
+    </marker>
+  </defs>
+  <rect width="2260" height="1760" fill="#191b20" />
+  <text x="35" y="55" font-family="Segoe UI,Arial,sans-serif" font-size="36" fill="#fff" font-weight="650">PDF import and study set creation</text>
+  <text x="35" y="88" font-family="Segoe UI,Arial,sans-serif" font-size="19" fill="#e1e4e9" font-weight="400">Refactored implementation   /   PDF generation, confirmation and creation</text>
+  <rect x="28" y="115" width="490" height="1055" fill="#202126" stroke="#545a63" />
+  <text x="46" y="151" font-family="Segoe UI,Arial,sans-serif" font-size="25" fill="#fafafa" font-weight="600">Interface Adapters</text>
+  <rect x="531" y="115" width="1080" height="1055" fill="#202126" stroke="#545a63" />
+  <text x="549" y="151" font-family="Segoe UI,Arial,sans-serif" font-size="25" fill="#fafafa" font-weight="600">Application Business Rules</text>
+  <rect x="1624" y="115" width="608" height="625" fill="#202126" stroke="#545a63" />
+  <text x="1642" y="151" font-family="Segoe UI,Arial,sans-serif" font-size="25" fill="#fafafa" font-weight="600">Enterprise Business Rules</text>
+  <rect x="1624" y="753" width="608" height="417" fill="#202126" stroke="#545a63" />
+  <text x="1642" y="789" font-family="Segoe UI,Arial,sans-serif" font-size="25" fill="#fafafa" font-weight="600">Application Business Rules · repository</text>
+  <rect x="28" y="1187" width="2204" height="335" fill="#202126" stroke="#545a63" />
+  <text x="46" y="1223" font-family="Segoe UI,Arial,sans-serif" font-size="25" fill="#fafafa" font-weight="600">Frameworks &amp; Drivers</text>
+  <rect x="80" y="206" width="300" height="41" fill="#393b40" stroke="#80848b" />
+  <circle cx="98" cy="227" r="10" fill="none" stroke="#70a5ff" />
+  <text x="94" y="232" font-family="Segoe UI,Arial,sans-serif" font-size="14" fill="#70a5ff" font-weight="650">C</text>
+  <text x="116" y="233" font-family="Segoe UI,Arial,sans-serif" font-size="18" fill="#e1e4e9" font-weight="400">UploadNotesController</text>
+  <rect x="562" y="603" width="341" height="108" rx="8" fill="none" stroke="#667f99" />
+  <rect x="562" y="198" width="341" height="135" rx="8" fill="none" stroke="#667f99" />
+  <rect x="570" y="206" width="313" height="41" fill="#393b40" stroke="#80848b" />
+  <circle cx="588" cy="227" r="10" fill="none" stroke="#87c78b" />
+  <text x="584" y="232" font-family="Segoe UI,Arial,sans-serif" font-size="14" fill="#87c78b" font-weight="650">I</text>
+  <text x="606" y="233" font-family="Segoe UI,Arial,sans-serif" font-size="18" fill="#e1e4e9" font-weight="400">UploadNotesInputBoundary</text>
+  <rect x="1060" y="206" width="310" height="41" fill="#393b40" stroke="#80848b" />
+  <circle cx="1078" cy="227" r="10" fill="none" stroke="#70a5ff" />
+  <text x="1074" y="232" font-family="Segoe UI,Arial,sans-serif" font-size="14" fill="#70a5ff" font-weight="650">C</text>
+  <text x="1096" y="233" font-family="Segoe UI,Arial,sans-serif" font-size="18" fill="#e1e4e9" font-weight="400">UploadNotesInteractor</text>
+  <path d="M380 226H570" fill="none" stroke="#bdc4cf" stroke-width="1.45" marker-end="url(#a)" />
+  <path d="M1060 226H883" fill="none" stroke="#87c78b" stroke-width="1.45" stroke-dasharray="6 4" marker-end="url(#i)" />
+  <rect x="1000" y="313" width="225" height="41" fill="#393b40" stroke="#80848b" />
+  <circle cx="1018" cy="334" r="10" fill="none" stroke="#87c78b" />
+  <text x="1014" y="339" font-family="Segoe UI,Arial,sans-serif" font-size="14" fill="#87c78b" font-weight="650">I</text>
+  <text x="1036" y="340" font-family="Segoe UI,Arial,sans-serif" font-size="18" fill="#e1e4e9" font-weight="400">PdfTextReader</text>
+  <rect x="1280" y="313" width="255" height="41" fill="#393b40" stroke="#80848b" />
+  <circle cx="1298" cy="334" r="10" fill="none" stroke="#87c78b" />
+  <text x="1294" y="339" font-family="Segoe UI,Arial,sans-serif" font-size="14" fill="#87c78b" font-weight="650">I</text>
+  <text x="1316" y="340" font-family="Segoe UI,Arial,sans-serif" font-size="18" fill="#e1e4e9" font-weight="400">QuestionGenerator</text>
+  <path d="M1115 247V313" fill="none" stroke="#bdc4cf" stroke-width="1.45" marker-end="url(#a)" />
+  <path d="M1320 247V277H1400V313" fill="none" stroke="#bdc4cf" stroke-width="1.45" marker-end="url(#a)" />
+  <rect x="1060" y="755" width="323" height="41" fill="#393b40" stroke="#80848b" />
+  <circle cx="1078" cy="776" r="10" fill="none" stroke="#70a5ff" />
+  <text x="1074" y="781" font-family="Segoe UI,Arial,sans-serif" font-size="14" fill="#70a5ff" font-weight="650">C</text>
+  <text x="1096" y="782" font-family="Segoe UI,Arial,sans-serif" font-size="18" fill="#e1e4e9" font-weight="400">CreateStudySetInteractor</text>
+  <rect x="570" y="755" width="341" height="41" fill="#393b40" stroke="#80848b" />
+  <circle cx="588" cy="776" r="10" fill="none" stroke="#87c78b" />
+  <text x="584" y="781" font-family="Segoe UI,Arial,sans-serif" font-size="14" fill="#87c78b" font-weight="650">I</text>
+  <text x="606" y="782" font-family="Segoe UI,Arial,sans-serif" font-size="18" fill="#e1e4e9" font-weight="400">CreateStudySetOutputBoundary</text>
+  <path d="M1060 775H911" fill="none" stroke="#bdc4cf" stroke-width="1.45" marker-end="url(#a)" />
+  <rect x="570" y="663" width="325" height="41" fill="#393b40" stroke="#80848b" />
+  <circle cx="588" cy="684" r="10" fill="none" stroke="#87c78b" />
+  <text x="584" y="689" font-family="Segoe UI,Arial,sans-serif" font-size="14" fill="#87c78b" font-weight="650">I</text>
+  <text x="606" y="690" font-family="Segoe UI,Arial,sans-serif" font-size="18" fill="#e1e4e9" font-weight="400">CreateStudySetInputBoundary</text>
+  <rect x="570" y="865" width="342" height="41" fill="#393b40" stroke="#80848b" />
+  <circle cx="588" cy="886" r="10" fill="none" stroke="#70a5ff" />
+  <text x="584" y="891" font-family="Segoe UI,Arial,sans-serif" font-size="14" fill="#70a5ff" font-weight="650">C</text>
+  <text x="606" y="892" font-family="Segoe UI,Arial,sans-serif" font-size="18" fill="#e1e4e9" font-weight="400">CreateStudySetOutputData</text>
+  <rect x="570" y="987" width="342" height="41" fill="#393b40" stroke="#80848b" />
+  <circle cx="588" cy="1008" r="10" fill="none" stroke="#70a5ff" />
+  <text x="584" y="1013" font-family="Segoe UI,Arial,sans-serif" font-size="14" fill="#70a5ff" font-weight="650">C</text>
+  <text x="606" y="1014" font-family="Segoe UI,Arial,sans-serif" font-size="18" fill="#e1e4e9" font-weight="400">CreateStudySetOutputData.Item</text>
+  <path d="M1085 796V830H741V865" fill="none" stroke="#bdc4cf" stroke-width="1.45" marker-end="url(#a)" />
+  <path d="M742 906V987" fill="none" stroke="#bdc4cf" stroke-width="1.45" marker-end="url(#a)" />
+  <rect x="80" y="755" width="321" height="41" fill="#393b40" stroke="#80848b" />
+  <circle cx="98" cy="776" r="10" fill="none" stroke="#70a5ff" />
+  <text x="94" y="781" font-family="Segoe UI,Arial,sans-serif" font-size="14" fill="#70a5ff" font-weight="650">C</text>
+  <text x="116" y="782" font-family="Segoe UI,Arial,sans-serif" font-size="18" fill="#e1e4e9" font-weight="400">CreateStudySetPresenter</text>
+  <path d="M401 775H570" fill="none" stroke="#87c78b" stroke-width="1.45" stroke-dasharray="6 4" marker-end="url(#i)" />
+  <path d="M377 796V885H570" fill="none" stroke="#bdc4cf" stroke-width="1.45" marker-end="url(#a)" />
+  <rect x="57" y="933" width="248" height="41" fill="#393b40" stroke="#80848b" />
+  <circle cx="75" cy="954" r="10" fill="none" stroke="#70a5ff" />
+  <text x="71" y="959" font-family="Segoe UI,Arial,sans-serif" font-size="14" fill="#70a5ff" font-weight="650">C</text>
+  <text x="93" y="960" font-family="Segoe UI,Arial,sans-serif" font-size="18" fill="#e1e4e9" font-weight="400">CreateStudySetViewModel</text>
+  <rect x="57" y="1026" width="248" height="41" fill="#393b40" stroke="#80848b" />
+  <circle cx="75" cy="1047" r="10" fill="none" stroke="#70a5ff" />
+  <text x="71" y="1052" font-family="Segoe UI,Arial,sans-serif" font-size="14" fill="#70a5ff" font-weight="650">C</text>
+  <text x="93" y="1053" font-family="Segoe UI,Arial,sans-serif" font-size="18" fill="#e1e4e9" font-weight="400">StudySetViewModel</text>
+  <rect x="57" y="1106" width="248" height="41" fill="#393b40" stroke="#80848b" />
+  <circle cx="75" cy="1127" r="10" fill="none" stroke="#70a5ff" />
+  <text x="71" y="1132" font-family="Segoe UI,Arial,sans-serif" font-size="14" fill="#70a5ff" font-weight="650">C</text>
+  <text x="93" y="1133" font-family="Segoe UI,Arial,sans-serif" font-size="18" fill="#e1e4e9" font-weight="400">ViewManagerModel</text>
+  <rect x="323" y="933" width="184" height="41" fill="#393b40" stroke="#80848b" />
+  <circle cx="341" cy="954" r="10" fill="none" stroke="#70a5ff" />
+  <text x="337" y="959" font-family="Segoe UI,Arial,sans-serif" font-size="14" fill="#70a5ff" font-weight="650">C</text>
+  <text x="359" y="960" font-family="Segoe UI,Arial,sans-serif" font-size="18" fill="#e1e4e9" font-weight="400">CreateStudySetState</text>
+  <rect x="323" y="1026" width="184" height="41" fill="#393b40" stroke="#80848b" />
+  <circle cx="341" cy="1047" r="10" fill="none" stroke="#70a5ff" />
+  <text x="337" y="1052" font-family="Segoe UI,Arial,sans-serif" font-size="14" fill="#70a5ff" font-weight="650">C</text>
+  <text x="359" y="1053" font-family="Segoe UI,Arial,sans-serif" font-size="18" fill="#e1e4e9" font-weight="400">StudySetState</text>
+  <rect x="306" y="1106" width="201" height="41" fill="#393b40" stroke="#80848b" />
+  <circle cx="324" cy="1127" r="10" fill="none" stroke="#70a5ff" />
+  <text x="320" y="1132" font-family="Segoe UI,Arial,sans-serif" font-size="14" fill="#70a5ff" font-weight="650">C</text>
+  <text x="342" y="1133" font-family="Segoe UI,Arial,sans-serif" font-size="18" fill="#e1e4e9" font-weight="400">CreateStudySetState.Item</text>
+  <path d="M120 796V933" fill="none" stroke="#bdc4cf" stroke-width="1.45" marker-end="url(#a)" />
+  <path d="M88 796H43V1046H57" fill="none" stroke="#bdc4cf" stroke-width="1.45" marker-end="url(#a)" />
+  <path d="M43 1046V1126H57" fill="none" stroke="#bdc4cf" stroke-width="1.45" marker-end="url(#a)" />
+  <path d="M305 953H323" fill="none" stroke="#bdc4cf" stroke-width="1.45" marker-end="url(#a)" />
+  <path d="M305 1046H323" fill="none" stroke="#bdc4cf" stroke-width="1.45" marker-end="url(#a)" />
+  <path d="M498 974H512V1126H507" fill="none" stroke="#bdc4cf" stroke-width="1.45" marker-end="url(#a)" />
+  <rect x="1656" y="206" width="235" height="41" fill="#393b40" stroke="#80848b" />
+  <circle cx="1674" cy="227" r="10" fill="none" stroke="#70a5ff" />
+  <text x="1670" y="232" font-family="Segoe UI,Arial,sans-serif" font-size="14" fill="#70a5ff" font-weight="650">C</text>
+  <text x="1692" y="233" font-family="Segoe UI,Arial,sans-serif" font-size="18" fill="#e1e4e9" font-weight="400">StudySetFactory</text>
+  <rect x="1950" y="206" width="205" height="41" fill="#393b40" stroke="#80848b" />
+  <circle cx="1968" cy="227" r="10" fill="none" stroke="#70a5ff" />
+  <text x="1964" y="232" font-family="Segoe UI,Arial,sans-serif" font-size="14" fill="#70a5ff" font-weight="650">C</text>
+  <text x="1986" y="233" font-family="Segoe UI,Arial,sans-serif" font-size="18" fill="#e1e4e9" font-weight="400">StudySet</text>
+  <rect x="1950" y="355" width="205" height="41" fill="#393b40" stroke="#80848b" />
+  <circle cx="1968" cy="376" r="10" fill="none" stroke="#70a5ff" />
+  <text x="1964" y="381" font-family="Segoe UI,Arial,sans-serif" font-size="14" fill="#70a5ff" font-weight="650">C</text>
+  <text x="1986" y="382" font-family="Segoe UI,Arial,sans-serif" font-size="18" fill="#e1e4e9" font-weight="400">CardsList</text>
+  <rect x="1656" y="355" width="210" height="41" fill="#393b40" stroke="#80848b" />
+  <circle cx="1674" cy="376" r="10" fill="none" stroke="#70a5ff" />
+  <text x="1670" y="381" font-family="Segoe UI,Arial,sans-serif" font-size="14" fill="#70a5ff" font-weight="650">C</text>
+  <text x="1692" y="382" font-family="Segoe UI,Arial,sans-serif" font-size="18" fill="#e1e4e9" font-weight="400">Flashcard</text>
+  <path d="M1891 226H1950" fill="none" stroke="#bdc4cf" stroke-width="1.45" marker-end="url(#a)" />
+  <path d="M2050 247V355" fill="none" stroke="#bdc4cf" stroke-width="1.45" marker-end="url(#a)" />
+  <path d="M1950 375H1866" fill="none" stroke="#bdc4cf" stroke-width="1.45" marker-end="url(#a)" />
+  <text x="1890" y="366" font-family="Segoe UI,Arial,sans-serif" font-size="15" fill="#e1e4e9" font-weight="400">0..*</text>
+  <path d="M1383 773H1570V226H1656" fill="none" stroke="#bdc4cf" stroke-width="1.45" marker-end="url(#a)" />
+  <rect x="1656" y="865" width="355" height="41" fill="#393b40" stroke="#80848b" />
+  <circle cx="1674" cy="886" r="10" fill="none" stroke="#87c78b" />
+  <text x="1670" y="891" font-family="Segoe UI,Arial,sans-serif" font-size="14" fill="#87c78b" font-weight="650">I</text>
+  <text x="1692" y="892" font-family="Segoe UI,Arial,sans-serif" font-size="18" fill="#e1e4e9" font-weight="400">CreateStudySetDataAccessInterface</text>
+  <path d="M1383 786H1500V885H1656" fill="none" stroke="#bdc4cf" stroke-width="1.45" marker-end="url(#a)" />
+  <rect x="66" y="1260" width="239" height="41" fill="#393b40" stroke="#80848b" />
+  <circle cx="84" cy="1281" r="10" fill="none" stroke="#70a5ff" />
+  <text x="80" y="1286" font-family="Segoe UI,Arial,sans-serif" font-size="14" fill="#70a5ff" font-weight="650">C</text>
+  <text x="102" y="1287" font-family="Segoe UI,Arial,sans-serif" font-size="18" fill="#e1e4e9" font-weight="400">UploadNotesPanel</text>
+  <rect x="382" y="1260" width="205" height="41" fill="#393b40" stroke="#80848b" />
+  <circle cx="400" cy="1281" r="10" fill="none" stroke="#70a5ff" />
+  <text x="396" y="1286" font-family="Segoe UI,Arial,sans-serif" font-size="14" fill="#70a5ff" font-weight="650">C</text>
+  <text x="418" y="1287" font-family="Segoe UI,Arial,sans-serif" font-size="18" fill="#e1e4e9" font-weight="400">AppBuilder</text>
+  <rect x="983" y="1260" width="238" height="41" fill="#393b40" stroke="#80848b" />
+  <circle cx="1001" cy="1281" r="10" fill="none" stroke="#70a5ff" />
+  <text x="997" y="1286" font-family="Segoe UI,Arial,sans-serif" font-size="14" fill="#70a5ff" font-weight="650">C</text>
+  <text x="1019" y="1287" font-family="Segoe UI,Arial,sans-serif" font-size="18" fill="#e1e4e9" font-weight="400">PdfBoxTextReader</text>
+  <rect x="1278" y="1260" width="266" height="41" fill="#393b40" stroke="#80848b" />
+  <circle cx="1296" cy="1281" r="10" fill="none" stroke="#70a5ff" />
+  <text x="1292" y="1286" font-family="Segoe UI,Arial,sans-serif" font-size="14" fill="#70a5ff" font-weight="650">C</text>
+  <text x="1314" y="1287" font-family="Segoe UI,Arial,sans-serif" font-size="18" fill="#e1e4e9" font-weight="400">GeminiQuestions</text>
+  <rect x="1656" y="1260" width="408" height="41" fill="#393b40" stroke="#80848b" />
+  <circle cx="1674" cy="1281" r="10" fill="none" stroke="#70a5ff" />
+  <text x="1670" y="1286" font-family="Segoe UI,Arial,sans-serif" font-size="14" fill="#70a5ff" font-weight="650">C</text>
+  <text x="1692" y="1287" font-family="Segoe UI,Arial,sans-serif" font-size="18" fill="#e1e4e9" font-weight="400">InMemoryStudySetDataAccessObject</text>
+  <path d="M66 1280H36V226H80" fill="none" stroke="#bdc4cf" stroke-width="1.45" marker-end="url(#a)" />
+  <path d="M305 1280H382" fill="none" stroke="#bdc4cf" stroke-width="1.45" marker-end="url(#a)" />
+  <path d="M1008 1260V354" fill="none" stroke="#87c78b" stroke-width="1.45" stroke-dasharray="6 4" marker-end="url(#i)" />
+  <path d="M1520 1260V354" fill="none" stroke="#87c78b" stroke-width="1.45" stroke-dasharray="6 4" marker-end="url(#i)" />
+  <path d="M1850 1260V906" fill="none" stroke="#87c78b" stroke-width="1.45" stroke-dasharray="6 4" marker-end="url(#i)" />
+  <text x="68" y="1356" font-family="Segoe UI,Arial,sans-serif" font-size="16" fill="#adb7c5" font-weight="400">Study set screens</text>
+  <rect x="66" y="1374" width="235" height="41" fill="#393b40" stroke="#80848b" />
+  <circle cx="84" cy="1395" r="10" fill="none" stroke="#70a5ff" />
+  <text x="80" y="1400" font-family="Segoe UI,Arial,sans-serif" font-size="14" fill="#70a5ff" font-weight="650">C</text>
+  <text x="102" y="1401" font-family="Segoe UI,Arial,sans-serif" font-size="18" fill="#e1e4e9" font-weight="400">CreateStudySetView</text>
+  <rect x="321" y="1374" width="200" height="41" fill="#393b40" stroke="#80848b" />
+  <circle cx="339" cy="1395" r="10" fill="none" stroke="#70a5ff" />
+  <text x="335" y="1400" font-family="Segoe UI,Arial,sans-serif" font-size="14" fill="#70a5ff" font-weight="650">C</text>
+  <text x="357" y="1401" font-family="Segoe UI,Arial,sans-serif" font-size="18" fill="#e1e4e9" font-weight="400">StudySetView</text>
+  <rect x="545" y="1374" width="185" height="41" fill="#393b40" stroke="#80848b" />
+  <circle cx="563" cy="1395" r="10" fill="none" stroke="#70a5ff" />
+  <text x="559" y="1400" font-family="Segoe UI,Arial,sans-serif" font-size="14" fill="#70a5ff" font-weight="650">C</text>
+  <text x="581" y="1401" font-family="Segoe UI,Arial,sans-serif" font-size="18" fill="#e1e4e9" font-weight="400">ViewManager</text>
+  <text x="68" y="1456" font-family="Segoe UI,Arial,sans-serif" font-size="17" fill="#e1e4e9" font-weight="400">Each observes its corresponding view model above.</text>
+  <text x="835" y="1363" font-family="Segoe UI,Arial,sans-serif" font-size="16" fill="#adb7c5" font-weight="400">Session checks before creation</text>
+  <text x="835" y="1404" font-family="Segoe UI,Arial,sans-serif" font-size="18" fill="#e1e4e9" font-weight="400">AppBuilder reads LoginViewModel to check the current user and busy state.</text>
+  <rect x="80" y="352" width="300" height="41" fill="#393b40" stroke="#80848b" />
+  <circle cx="98" cy="373" r="10" fill="none" stroke="#70a5ff" />
+  <text x="94" y="378" font-family="Segoe UI,Arial,sans-serif" font-size="14" fill="#70a5ff" font-weight="650">C</text>
+  <text x="116" y="379" font-family="Segoe UI,Arial,sans-serif" font-size="18" fill="#e1e4e9" font-weight="400">LoginViewModel</text>
+  <text x="80" y="431" font-family="Segoe UI,Arial,sans-serif" font-size="16" fill="#e1e4e9" font-weight="400">Used by AppBuilder during import.</text>
+  <text x="835" y="1443" font-family="Segoe UI,Arial,sans-serif" font-size="17" fill="#e1e4e9" font-weight="400">A delayed result is discarded after a session change or deferred while a cloud operation is running.</text>
+  <text x="35" y="1570" font-family="Segoe UI,Arial,sans-serif" font-size="23" fill="#fff" font-weight="600">How to read the relationships</text>
+  <path d="M40 1610H112" fill="none" stroke="#bdc4cf" stroke-width="1.45" marker-end="url(#a)" />
+  <text x="130" y="1617" font-family="Segoe UI,Arial,sans-serif" font-size="18" fill="#e1e4e9" font-weight="400">Uses, creates, or holds</text>
+  <path d="M422 1610H494" fill="none" stroke="#87c78b" stroke-width="1.45" stroke-dasharray="6 4" marker-end="url(#i)" />
+  <text x="512" y="1617" font-family="Segoe UI,Arial,sans-serif" font-size="18" fill="#e1e4e9" font-weight="400">Implements interface</text>
+  <text x="845" y="1617" font-family="Segoe UI,Arial,sans-serif" font-size="18" fill="#e1e4e9" font-weight="400">Blue C = class     Green I = interface</text>
+  <text x="35" y="1670" font-family="Segoe UI,Arial,sans-serif" font-size="18" fill="#e1e4e9" font-weight="400">Generation: PdfBoxTextReader uses PDFBox Loader, PDDocument and PDFTextStripper. GeminiQuestions uses HttpClient and Gson to create Flashcard objects.</text>
+  <text x="35" y="1709" font-family="Segoe UI,Arial,sans-serif" font-size="18" fill="#e1e4e9" font-weight="400">Confirmation: UploadNotesPanel uses JFileChooser, SwingWorker and JCheckBox. Its BiConsumer passes the title and checked cards to AppBuilder.acceptGenerated(...).</text>
+  <g xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,Arial" fill="#e1e4e9">
+    <rect x="80" y="663" width="294" height="41" fill="#393b40" stroke="#80848b" />
+    <rect x="570" y="609" width="325" height="41" fill="#393b40" stroke="#80848b" />
+    <circle cx="98" cy="684" r="10" fill="none" stroke="#70a5ff" />
+    <circle cx="588" cy="630" r="10" fill="none" stroke="#70a5ff" />
+    <text x="94" y="689" fill="#70a5ff">C</text>
+    <text x="584" y="635" fill="#70a5ff">C</text>
+    <text x="116" y="690" font-size="18">CreateStudySetController</text>
+    <text x="606" y="636" font-size="18">CreateStudySetInputData</text>
+    <g fill="none" stroke="#bdc4cf" marker-end="url(#a)">
+      <path d="M374 680H570" />
+      <path d="M374 672H448V630H570" />
+      <path d="M731 663V650" />
+      <path d="M482 1260V1202H524V716H210V704" />
+    </g>
+    <path d="M1140 755V684H895" fill="none" stroke="#87c78b" stroke-dasharray="6 4" marker-end="url(#i)" />
+    <text x="461" y="625" font-size="15">creates</text>
+
+    <text x="1068" y="894" font-size="18">Manual and PDF requests share execute(input).</text>
+    <text x="1068" y="926" font-size="17">PDF input carries the title, user ID and selected cards.</text>
+  </g>
+  <g xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,Arial" fill="#e1e4e9">
+    <rect x="570" y="284" width="313" height="41" fill="#393b40" stroke="#80848b" />
+    <circle cx="588" cy="305" r="10" fill="none" stroke="#70a5ff" />
+    <text x="584" y="310" fill="#70a5ff">C</text>
+    <text x="606" y="311" font-size="18">UploadNotesInputData</text>
+    <path d="M350 247V305H570" fill="none" stroke="#bdc4cf" marker-end="url(#a)" />
+    <text x="421" y="296" font-size="15">creates</text>
+    <path d="M731 247V284" fill="none" stroke="#bdc4cf" marker-end="url(#a)" />
+    <text x="744" y="272" font-size="15">generate(input)</text>
+    <text x="1030" y="386" font-size="17">PDF extraction interface</text>
+    <text x="1285" y="386" font-size="17">Question generation interface</text>
+  </g>
+  <g xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,Arial" fill="#e1e4e9">
+    <rect x="80" y="464" width="280" height="41" fill="#393b40" stroke="#80848b" />
+    <circle cx="98" cy="485" r="10" fill="none" stroke="#70a5ff" />
+    <text x="94" y="490" fill="#70a5ff">C</text>
+    <text x="116" y="491" font-size="18">UploadNotesPresenter</text>
+    <rect x="63" y="555" width="238" height="41" fill="#393b40" stroke="#80848b" />
+    <circle cx="81" cy="576" r="10" fill="none" stroke="#70a5ff" />
+    <text x="77" y="581" fill="#70a5ff">C</text>
+    <text x="99" y="582" font-size="18">UploadNotesViewModel</text>
+    <rect x="324" y="555" width="184" height="41" fill="#393b40" stroke="#80848b" />
+    <circle cx="342" cy="576" r="10" fill="none" stroke="#70a5ff" />
+    <text x="338" y="581" fill="#70a5ff">C</text>
+    <text x="360" y="582" font-size="18">UploadNotesState</text>
+    <rect x="570" y="464" width="325" height="41" fill="#393b40" stroke="#80848b" />
+    <circle cx="588" cy="485" r="10" fill="none" stroke="#87c78b" />
+    <text x="584" y="490" fill="#87c78b">I</text>
+    <text x="606" y="491" font-size="18">UploadNotesOutputBoundary</text>
+    <rect x="570" y="555" width="325" height="41" fill="#393b40" stroke="#80848b" />
+    <circle cx="588" cy="576" r="10" fill="none" stroke="#70a5ff" />
+    <text x="584" y="581" fill="#70a5ff">C</text>
+    <text x="606" y="582" font-size="18">UploadNotesOutputData</text>
+    <path d="M360 484H570" fill="none" stroke="#87c78b" stroke-dasharray="6 4" marker-end="url(#i)" />
+    <path d="M202 505V555" fill="none" stroke="#bdc4cf" marker-end="url(#a)" />
+    <path d="M301 575H324" fill="none" stroke="#bdc4cf" marker-end="url(#a)" />
+    <path d="M731 505V555" fill="none" stroke="#bdc4cf" marker-end="url(#a)" />
+    <path d="M1075 247V263H974V484H895" fill="none" stroke="#bdc4cf" marker-end="url(#a)" />
+    <path d="M974 484V575H895" fill="none" stroke="#bdc4cf" marker-end="url(#a)" />
+    <path d="M90 1260V1220H48V575H63" fill="none" stroke="#bdc4cf" marker-end="url(#a)" />
+    <text x="55" y="615" font-size="15" fill="#b7c3d1">Panel observes the view model</text>
+  </g>
+</svg>

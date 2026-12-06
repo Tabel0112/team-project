@@ -12,10 +12,21 @@ import static org.junit.Assert.*;
 
 public class UploadNotesInteractorTest {
     @Rule public TemporaryFolder folder = new TemporaryFolder();
-    private final UploadNotesInteractor validating = new UploadNotesInteractor(file -> {
+    private final UploadNotesInteractor validating = forReading(file -> {
         throw new AssertionError("Invalid file reached the reader: " + file);
     });
 
+    static UploadNotesInteractor forReading(PdfTextReader reader) {
+        return new UploadNotesInteractor(reader, notes -> java.util.List.of(), new UploadNotesOutputBoundary() {
+            public void prepareSuccessView(UploadNotesOutputData result) {
+                fail("Reading alone should not present generated cards");
+            }
+
+            public void prepareFailView(String message) {
+                fail(message);
+            }
+        });
+    }
     @Test public void rejectsMissingFileBeforeReading() {
         reject(folder.getRoot().toPath().resolve("missing.pdf"), "readable file");
     }
@@ -38,7 +49,7 @@ public class UploadNotesInteractorTest {
 
     @Test public void acceptsExactSizeLimitAndMixedCaseExtension() throws IOException {
         Path file = sizedPdf(UploadNotesInteractor.MAX_MIB * 1024L * 1024);
-        UploadNotesInteractor upload = new UploadNotesInteractor(path -> {
+        UploadNotesInteractor upload = forReading(path -> {
             assertEquals(file, path);
             return "  First\nSecond  ";
         });
@@ -47,7 +58,7 @@ public class UploadNotesInteractorTest {
 
     @Test public void rejectsWhitespaceOnlyText() throws IOException {
         Path file = sizedPdf(1);
-        UploadNotesInteractor upload = new UploadNotesInteractor(path -> "\r\n \t");
+        UploadNotesInteractor upload = forReading(path -> "\r\n \t");
         IOException error = assertThrows(IOException.class, () -> upload.execute(file));
         assertTrue(error.getMessage(), error.getMessage().contains("selectable text"));
     }

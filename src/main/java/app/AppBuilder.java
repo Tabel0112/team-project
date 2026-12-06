@@ -70,7 +70,10 @@ import use_case.edit_flashcard.EditFlashcardInteractor;
 import use_case.practice_study_set.PracticeStudySetInteractor;
 import use_case.reorder_flashcards.ReorderFlashcardsInteractor;
 import interface_adapter.upload_notes.UploadNotesController;
-import use_case.upload_notes.UploadNotesInputBoundary;
+import use_case.upload_notes.PdfTextReader;
+import use_case.upload_notes.QuestionGenerator;
+import interface_adapter.upload_notes.UploadNotesPresenter;
+import interface_adapter.upload_notes.UploadNotesViewModel;
 import use_case.upload_notes.UploadNotesInteractor;
 import interface_adapter.card_history.CardHistoryPresenter;
 import interface_adapter.card_history.CardHistoryController;
@@ -117,7 +120,8 @@ public class AppBuilder {
   private CardHistoryButtons setHistoryButtons;
   private ViewFlashcardsView viewFlashcardsView;
   private UploadNotesPanel uploadNotesPanel;
-  private UploadNotesInputBoundary uploadNotes;
+  private PdfTextReader pdfReader;
+  private QuestionGenerator questionGenerator;
   private JTabbedPane pages;
   private boolean focusHomeAfterLogin;
   private JFrame applicationFrame;
@@ -474,7 +478,7 @@ public class AppBuilder {
           focusHomeAfterLogin = true;
           focusHomeWhenReady();
         });
-    JTabbedPane pages = buildPages(new UploadNotesInteractor(new PdfBoxTextReader(), new GeminiQuestions()));
+    JTabbedPane pages = buildPages(new PdfBoxTextReader(), new GeminiQuestions());
     JPanel cloudActions = new CloudPanel(loginModel, cloudController,
         () -> JOptionPane.showConfirmDialog(frame,
             "Discard all unsaved changes and reload from your account?", "Refresh study sets",
@@ -594,8 +598,9 @@ public class AppBuilder {
     }
   }
 
-  public JTabbedPane buildPages(UploadNotesInputBoundary uploadNotes) {
-    this.uploadNotes = uploadNotes;
+  public JTabbedPane buildPages(PdfTextReader pdfReader, QuestionGenerator questionGenerator) {
+    this.pdfReader = pdfReader;
+    this.questionGenerator = questionGenerator;
     pages = new JTabbedPane(JTabbedPane.TOP, JTabbedPane.SCROLL_TAB_LAYOUT);
     pages.addTab("Study sets", cardPanel);
     pages.addTab("Upload PDF", new JPanel());
@@ -607,7 +612,10 @@ public class AppBuilder {
 
   private void replaceUploadPanel() {
     final long generation = sessionGeneration;
-    uploadNotesPanel = new UploadNotesPanel(new UploadNotesController(uploadNotes),
+    UploadNotesViewModel model = new UploadNotesViewModel();
+    UploadNotesPresenter presenter = new UploadNotesPresenter(model, javax.swing.SwingUtilities::invokeLater);
+    UploadNotesInteractor interactor = new UploadNotesInteractor(pdfReader, questionGenerator, presenter);
+    uploadNotesPanel = new UploadNotesPanel(new UploadNotesController(interactor), model,
         (title, cards) -> acceptGenerated(generation, title, cards));
     pages.setComponentAt(1, uploadNotesPanel);
     setTreeEnabled(uploadNotesPanel, loginModel.getUser() != null && !loginModel.isBusy());

@@ -2,7 +2,6 @@ package view;
 
 import entity.Flashcard;
 import interface_adapter.upload_notes.UploadNotesController;
-import interface_adapter.upload_notes.UploadNotesPresenter;
 import interface_adapter.upload_notes.UploadNotesViewModel;
 import interface_adapter.upload_notes.UploadNotesState;
 import java.awt.BorderLayout;
@@ -20,6 +19,7 @@ import javax.swing.filechooser.FileNameExtensionFilter;
  * questions, and picks which ones to turn into a new study set.
  */
 public final class UploadNotesPanel extends JPanel {
+    private Path pendingFile;
     private final JButton choose = new JButton("Generate questions from PDF");
     private final JLabel status = new JLabel(" ");
     private final JTextArea preview = new JTextArea();
@@ -31,12 +31,14 @@ public final class UploadNotesPanel extends JPanel {
      * Builds the panel.
      *
      * @param controller  generates flashcards from the chosen PDF
+     * @param model       the view model for the upload notes use case
      * @param onGenerated receives the study set title and the flashcards the user picked
      */
-    public UploadNotesPanel(UploadNotesController controller, BiConsumer<String, List<Flashcard>> onGenerated) {
+    public UploadNotesPanel(UploadNotesController controller, UploadNotesViewModel model, BiConsumer<String, List<Flashcard>> onGenerated) {
         super(new BorderLayout(0, 14));
         setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
         this.onGenerated = onGenerated;
+        model.addPropertyChangeListener(event -> showResult(pendingFile, model.getState()));
         JPanel controls = new JPanel(new BorderLayout(12, 8));
         controls.add(StudyStyle.heading("Import Study Notes", 22), BorderLayout.NORTH);
         controls.add(new JLabel("PDF with selectable text, up to " + controller.maxFileSizeMib() + " MiB"));
@@ -95,16 +97,17 @@ public final class UploadNotesPanel extends JPanel {
     }
 
     private void read(UploadNotesController controller, Path file) {
+        if (pendingFile != null) {
+            return;
+        }
+        pendingFile = file;
         choose.setEnabled(false);
         preview.setText("");
         status.setText("Generating questions with Gemini...");
-        UploadNotesViewModel model = new UploadNotesViewModel();
-        UploadNotesPresenter presenter = new UploadNotesPresenter(model, SwingUtilities::invokeLater);
-        model.addPropertyChangeListener(event -> showResult(file, model.getState()));
         new SwingWorker<Void, Void>() {
             @Override
             protected Void doInBackground() {
-                controller.generate(file, presenter);
+                controller.generate(file);
                 return null;
             }
 
@@ -113,10 +116,10 @@ public final class UploadNotesPanel extends JPanel {
                 try {
                     get();
                 } catch (ExecutionException e) {
-                    presenter.prepareFailView(e.getCause().getMessage());
+                    showResult(file, UploadNotesState.failed(e.getCause().getMessage()));
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
-                    presenter.prepareFailView("Reading interrupted. Choose the file again.");
+                    showResult(file, UploadNotesState.failed("Reading interrupted. Choose the file again."));
                 }
             }
         }.execute();
@@ -150,6 +153,7 @@ public final class UploadNotesPanel extends JPanel {
             preview.setCaretPosition(0);
             status.setText("Selected " + selected.size() + " questions from " + filename);
         } finally {
+            pendingFile = null;
             choose.setEnabled(true);
         }
     }
