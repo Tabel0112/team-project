@@ -204,12 +204,10 @@ public class EditStudySetInteractorTest {
   public void onlyStudySetCannotMove() {
     edit(USER, "id-a", EditStudySetAction.DELETE, null);
     edit(USER, "id-b", EditStudySetAction.DELETE, null);
-
-    edit(USER, "id-c", EditStudySetAction.MOVE_UP, null);
+    moveBy(USER, "id-c", -1);
     assertNotNull(presenter.error);
     presenter.reset();
-
-    edit(USER, "id-c", EditStudySetAction.MOVE_DOWN, null);
+    moveBy(USER, "id-c", 1);
     assertNotNull(presenter.error);
   }
 
