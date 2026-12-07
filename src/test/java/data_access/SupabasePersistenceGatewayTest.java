@@ -17,6 +17,7 @@ public class SupabasePersistenceGatewayTest {
   private final String user = UUID.randomUUID().toString();
   private final String setId = UUID.randomUUID().toString();
   private final Queue<Reply> replies = new ConcurrentLinkedQueue<>();
+  private final Queue<Reply> orderReads = new ConcurrentLinkedQueue<>();
   private final List<Request> calls = Collections.synchronizedList(new ArrayList<>());
   @Before public void setup() throws Exception {
     server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
@@ -24,7 +25,9 @@ public class SupabasePersistenceGatewayTest {
       calls.add(new Request(exchange.getRequestMethod(), exchange.getRequestURI().toString(),
           exchange.getRequestHeaders().getFirst("apikey"), exchange.getRequestHeaders().getFirst("Authorization"),
           new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8)));
-      Reply reply = replies.poll();
+      boolean orderRead = "/rest/v1/uc5_study_set_orders".equals(exchange.getRequestURI().getPath());
+      Reply reply = orderRead ? orderReads.poll() : replies.poll();
+      if (orderRead && reply == null) { reply = new Reply(200, "[]"); }
       if (reply == null) { reply = new Reply(500, "{\"error\":\"Unexpected fixture call\"}"); }
       byte[] bytes = reply.body.getBytes(StandardCharsets.UTF_8);
       exchange.getResponseHeaders().set("Content-Type", "application/json");
@@ -47,7 +50,7 @@ public class SupabasePersistenceGatewayTest {
   }
   @Test public void publicKeyNeverSentAsBearerAndDataUsesAuthenticatedJwt() throws Exception {
     login(); workspace(setRows(setId, "Course", 2), "[]");
-    assertEquals("Course", gateway.loadWorkspace(user).get(0).name);
+    assertEquals("Course", gateway.loadWorkspace(user).sets.get(0).name);
     assertEquals("sb_publishable_fixture", calls.get(0).key); assertNull(calls.get(0).authorization);
     assertEquals("Bearer fixture-access", calls.get(1).authorization);
     assertEquals("/auth/v1/token?grant_type=password", calls.get(0).path);
@@ -57,7 +60,7 @@ public class SupabasePersistenceGatewayTest {
     reply(200, session(user, "old", 0)); gateway.login("student@example.test", "fixture".toCharArray(), null);
     reply(200, session(user, "new", 3600)); reply(401, "{}");
     reply(200, session(user, "newer", 3600)); workspace("[]", "[]");
-    assertTrue(gateway.loadWorkspace(user).isEmpty());
+    assertTrue(gateway.loadWorkspace(user).sets.isEmpty());
     assertEquals("/auth/v1/token?grant_type=refresh_token", calls.get(1).path);
     assertNull(calls.get(1).authorization);
     assertEquals("Bearer new", calls.get(2).authorization);
@@ -83,7 +86,7 @@ public class SupabasePersistenceGatewayTest {
     String empty = UUID.randomUUID().toString();
     String sets = "[" + setRow(setId, "Course", 2) + "," + setRow(empty, "Empty", 5) + "]";
     workspace(sets, "[" + cardRow(second, setId, 1) + "," + cardRow(first, setId, 0) + "]");
-    List<SetSnapshot> result = gateway.loadWorkspace(user);
+    List<SetSnapshot> result = gateway.loadWorkspace(user).sets;
     assertEquals(2, result.size()); assertEquals(2, result.get(0).revision);
     assertEquals(first, result.get(0).cards.get(0).id); assertEquals(second, result.get(0).cards.get(1).id);
     assertEquals("A", result.get(0).toEntity().getCardsList().getCards().get(0).getAnswer());
@@ -104,13 +107,59 @@ public class SupabasePersistenceGatewayTest {
       cards.add(cardRow(new UUID(1, i * 2L + 1).toString(), id, 1));
     }
     pages(sets, 73); pages(cards, 73); pages(sets, 73);
-    List<SetSnapshot> result = gateway.loadWorkspace(user);
+    List<SetSnapshot> result = gateway.loadWorkspace(user).sets;
     assertEquals(501, result.size()); assertEquals(1002, result.stream().mapToInt(set -> set.cards.size()).sum());
     assertEquals(501, result.get(500).revision); assertEquals(2, result.get(500).cards.size());
-    assertEquals(32, calls.size()); // Login + two metadata scans + one bulk card scan.
+    assertEquals(34, calls.size()); // Login + two metadata scans + one bulk card scan + two order reads.
     assertTrue(calls.get(2).path.endsWith("offset=73"));
     assertTrue(calls.stream().anyMatch(call -> call.path.contains("uc5_flashcards?") && call.path.endsWith("offset=949")));
     assertTrue(replies.isEmpty());
+  }
+  @Test public void savedSetOrderPrecedesUnrankedSetsAndDoesNotChangeCardPositions() throws Exception {
+    login();
+    String first = new UUID(0, 1).toString(), second = new UUID(0, 2).toString(), third = new UUID(0, 3).toString();
+    String deleted = UUID.randomUUID().toString();
+    String card = UUID.randomUUID().toString();
+    String sets = "[" + setRow(first, "First", 2) + "," + setRow(second, "Second", 3) + ","
+        + setRow(third, "Third", 4) + "]";
+    workspace(sets, "[" + cardRow(card, second, 0) + "]");
+    String order = orderRow(6, List.of(deleted, second));
+    orderReads.add(new Reply(200, order));
+    orderReads.add(new Reply(200, order));
+    WorkspaceSnapshot result = gateway.loadWorkspace(user);
+    assertEquals(6, result.orderRevision);
+    assertEquals(second, result.sets.get(0).id);
+    assertEquals(first, result.sets.get(1).id);
+    assertEquals(third, result.sets.get(2).id);
+    assertEquals(card, result.sets.get(0).cards.get(0).id);
+  }
+  @Test public void failedOrChangedOrderReadRejectsTheWorkspace() throws Exception {
+    login();
+    for (Reply finalRead : List.of(new Reply(503, "{}"), new Reply(200, orderRow(2, List.of(setId))))) {
+      workspace(setRows(setId, "Course", 2), "[]");
+      orderReads.add(new Reply(200, orderRow(1, List.of(setId))));
+      orderReads.add(finalRead);
+      assertThrows(CloudException.class, () -> gateway.loadWorkspace(user));
+    }
+  }
+  @Test public void orderRpcUsesTheExactVersionedPayloadAcrossRetry() throws Exception {
+    login();
+    StudySetOrderRequest request = new StudySetOrderRequest(user, 4, List.of(setId));
+    reply(503, "{}");
+    assertThrows(CloudException.class, () -> gateway.saveOrder(request));
+    reply(200, "5");
+    assertEquals(5, gateway.saveOrder(request));
+    Request commit = calls.get(2);
+    assertEquals(calls.get(1).body, commit.body);
+    assertEquals("/rest/v1/rpc/uc5_save_study_set_order", commit.path);
+    assertEquals("Bearer fixture-access", commit.authorization);
+    JsonObject body = JsonParser.parseString(commit.body).getAsJsonObject();
+    assertEquals(request.operationId, body.get("p_operation_id").getAsString());
+    assertEquals(4, body.get("p_expected_revision").getAsLong());
+    assertEquals(setId, body.getAsJsonArray("p_set_ids").get(0).getAsString());
+    reply(400, "{\"code\":\"40001\"}");
+    assertTrue(assertThrows(CloudException.class, () -> gateway.saveOrder(request))
+        .getMessage().contains("cloud copy changed"));
   }
   @Test public void changedRevisionOrMembershipDuringDownloadRejectsWholeWorkspace() throws Exception {
     login();
@@ -199,6 +248,12 @@ public class SupabasePersistenceGatewayTest {
     return row.toString();
   }
   private String setRows(String id, String name, long revision) { return "[" + setRow(id, name, revision) + "]"; }
+  private String orderRow(long revision, List<String> setIds) {
+    JsonObject row = new JsonObject();
+    row.addProperty("user_id", user); row.addProperty("revision", revision);
+    row.add("set_ids", new Gson().toJsonTree(setIds));
+    return "[" + row + "]";
+  }
   private String cardRow(String id, String parent, int position) {
     JsonObject row = new JsonObject();
     row.addProperty("id", id); row.addProperty("study_set_id", parent);
