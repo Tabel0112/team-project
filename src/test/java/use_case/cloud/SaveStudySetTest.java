@@ -97,7 +97,7 @@ public class SaveStudySetTest {
   @Test public void loadFailureAndListRefreshKeepDraftAndOpenLocalDoesNotRefetch() {
     StudySet set = draft(); set.getCardsList().addCard(new Flashcard("local", "answer"));
     LoadStudySetsDataAccessInterface gateway = new LoadStudySetsDataAccessInterface() {
-      public List<SetSnapshot> loadWorkspace(String userId) throws CloudException { throw new CloudException("offline"); }
+      public WorkspaceSnapshot loadWorkspace(String userId) throws CloudException { throw new CloudException("offline"); }
     };
     LoadOutput out = new LoadOutput(); LoadStudySetsInteractor load = new LoadStudySetsInteractor(local, gateway, out);
     load.list(user); assertEquals("offline", out.error); assertTrue(local.hasUnsaved(user));

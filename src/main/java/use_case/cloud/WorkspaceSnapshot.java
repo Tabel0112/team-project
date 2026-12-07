@@ -4,12 +4,14 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/** Shared validation gate before a complete saved workspace can replace local work. */
-public final class WorkspaceSnapshots {
-  private WorkspaceSnapshots() { }
+/** A validated, complete account download in saved study-set order. */
+public final class WorkspaceSnapshot {
+  public final long orderRevision;
+  public final List<SetSnapshot> sets;
 
-  public static List<SetSnapshot> validate(List<SetSnapshot> snapshots) throws CloudException {
+  public WorkspaceSnapshot(long orderRevision, List<SetSnapshot> snapshots) throws CloudException {
     try {
+      if (orderRevision < 0) { throw new IllegalArgumentException(); }
       Set<String> sets = new HashSet<>();
       Set<String> cards = new HashSet<>();
       Set<String> names = new HashSet<>();
@@ -26,7 +28,8 @@ public final class WorkspaceSnapshots {
           }
         }
       }
-      return List.copyOf(snapshots);
+      this.orderRevision = orderRevision;
+      this.sets = List.copyOf(snapshots);
     } catch (RuntimeException exception) {
       throw new CloudException("The cloud returned an invalid workspace. "
           + "Local changes were kept; use Refresh to retry.");

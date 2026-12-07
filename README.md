@@ -200,14 +200,14 @@ Snipqet turns course materials into practice quizzes and flashcards to help stud
 **Main success scenario:**
 1. The user selects "Save All". Changes stay local until this step.
 2. The system submits queued study-set deletions first, then saves every new or changed set's name, flashcards, and card order to the user's account. Each set saves atomically and keeps its identity.
-3. The system reports how many sets were saved and deleted.
-4. In a later session, the user logs in. The system loads all saved study sets and their flashcards in the background, then shows the complete list with card counts.
+3. If the order of study sets changed, the system saves that order. It reports the order save and how many sets were saved and deleted.
+4. In a later session, the user logs in. The system loads all saved study sets and their flashcards in the background, then shows the complete list in the saved order with card counts.
 5. The user selects the saved study set.
 6. The system opens the shared local working copy with its name, questions, answers, and card order, without another cloud request.
 
 **Extensions:**
 - 1a. The user only wants to open a previously saved set: the user selects it from the list (continue at step 6).
-- 2a. An operation fails: the system continues with independent changes, reports partial results, and keeps failed changes or deletions for retry through "Save All" (return to step 1). The batch is not a transaction across sets.
+- 2a. An operation fails: the system continues with independent changes, reports partial results, and keeps failed changes or deletions for retry through "Save All" (return to step 1). A reordered draft keeps its place locally until its first save is confirmed, while changes to the order of already saved sets can succeed.
 - 2b. A saved study set is deleted locally: it disappears and stays queued until "Save All" confirms deletion. A draft never submitted for saving is removed locally.
 - 4a. The user selects "Refresh": the system asks "Discard all unsaved changes and reload from your account?" Cancel keeps the current work and screen without making a request. On confirmation, a successful reload discards all local edits, new drafts, pending saves, and queued deletions, then returns to the saved-set list. All sets and cards are downloaded and checked before local work is replaced together. A failed download or invalid response keeps local work, pending operations, and the current screen intact.
 - 6a. A local working copy already exists: the system opens that copy with any unsaved changes intact.
@@ -215,7 +215,7 @@ Snipqet turns course materials into practice quizzes and flashcards to help stud
 - 5a. The user renames a saved set from the list before opening it: Open uses the renamed local copy. "Save All" saves the changed name and keeps all its cards.
 - 6b. The selected set is unavailable locally: the system explains that the user can return to the list or use "Refresh" to reload their saved sets.
 
-**Success outcome:** The study set and its flashcards are stored in the cloud under the user's account and can be retrieved in later sessions.
+**Success outcome:** The user can reopen their study sets in the saved list order with their flashcards intact.
 
 ---
 
@@ -273,6 +273,7 @@ Snipqet turns course materials into practice quizzes and flashcards to help stud
 **Extensions:**
 - 4a. The user chooses to delete the study set: the system asks the user to confirm the deletion.
 - 4b. The user chooses to edit the name: the system will reject the new name if the name is invalid.
+- 7a. The user selects "Save All" to keep the new order in later sessions. "Undo" and "Redo" change the local order before or after saving.
   
 **Success outcome:** The study set is deleted, renamed or moved, and the updated list is shown.
 
@@ -568,6 +569,16 @@ sequenceDiagram
             Save->>Store: Keep pending save for retry
         end
     end
+    opt Order of saved study sets changed
+        Save->>Store: Capture or reuse pending list order
+        Save->>Cloud: Save list order at the loaded order revision
+        alt Save confirmed
+            Cloud-->>Save: Saved order revision
+            Save->>Store: Acknowledge the confirmed list order
+        else Save failed
+            Save->>Store: Keep the same order request for retry
+        end
+    end
     Save->>Presenter: savedAll(batch outcome)
     Presenter-->>UI: Show counts and any partial failure
 ```
@@ -583,7 +594,7 @@ mvn compile exec:java "-Dexec.mainClass=app.Main"
 
 ### Supabase setup
 
-Follow the [Supabase setup guide](database/README.md) to install the schema on a new project.
+Follow the [Supabase setup guide](database/README.md) to install the schema or upgrade an existing project.
 
 Set these environment variables or add them to the ignored `.env` file in the project directory:
 
@@ -594,7 +605,7 @@ SUPABASE_ANON_KEY=<publishable-key-or-legacy-anon-key>
 
 ### Login and manual Save
 
-Log in with a confirmed account, or sign up and confirm your email first. Login loads all your saved study sets and flashcards in the background before showing the list. Opening or reviewing a set uses the loaded working copy, including any unsaved rename or card edits. Changes stay local until you click **Save All**. It submits queued set deletions first, then saves all new and changed sets. **Refresh** asks before discarding all unsaved work and reloading all the signed-in account's saved sets and cards. It keeps you signed in and returns to the list only after the complete download is checked and installed. Cancel or a failed reload preserves your work and pending operations. Use **Refresh** to retry a failed initial load. If some Save All operations fail, successful operations stay saved and failed work remains available for retry. The app also asks before discarding unsaved study changes when you log out or close it. If your session expires, log out and log in again; click **Save All** first when possible, since logging out discards unsaved changes.
+Log in with a confirmed account, or sign up and confirm your email first. Login loads your saved study sets in order and downloads their flashcards before showing the list. Opening or reviewing a set uses the loaded working copy, including any unsaved rename or card edits. Changes stay local until you click **Save All**. It submits queued set deletions first, then saves all new and changed sets and any changed list order. **Refresh** asks before discarding all unsaved work and reloading the signed-in account's saved sets, order, and cards. It keeps you signed in and returns to the list after the complete download is checked and installed. Cancel or a failed reload preserves your work and pending operations. Use **Refresh** to retry a failed initial load. If some Save All operations fail, successful operations stay saved and failed work remains available for retry. The app also asks before discarding unsaved study changes when you log out or close it. If your session expires, click **Save All** first when possible, then log out and log in again.
 
 ### Validation
 
@@ -602,4 +613,4 @@ Log in with a confirmed account, or sign up and confirm your email first. Login 
 mvn test
 ```
 
-Live Supabase login, save, and reopen checks passed. The [verification guide](database/README.md) records the results and the pending Swing walkthrough.
+Live Supabase login, set and card save, and reopen checks passed before the list-order migration. The [verification guide](database/README.md) records those checks and the list-order walkthrough.
