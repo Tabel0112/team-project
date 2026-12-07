@@ -3,6 +3,7 @@ package interface_adapter.text_zoom;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 
+/** Stores the zoom control state and notifies listeners when it changes. */
 public final class TextZoomViewModel {
     private final PropertyChangeSupport changes = new PropertyChangeSupport(this);
     private TextZoomState state;

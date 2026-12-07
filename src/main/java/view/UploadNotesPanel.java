@@ -34,7 +34,8 @@ public final class UploadNotesPanel extends JPanel {
      * @param model       the view model for the upload notes use case
      * @param onGenerated receives the study set title and the flashcards the user picked
      */
-    public UploadNotesPanel(UploadNotesController controller, UploadNotesViewModel model, BiConsumer<String, List<Flashcard>> onGenerated) {
+    public UploadNotesPanel(UploadNotesController controller, UploadNotesViewModel model,
+                            BiConsumer<String, List<Flashcard>> onGenerated) {
         super(new BorderLayout(0, 14));
         setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
         this.onGenerated = onGenerated;

@@ -1,5 +1,6 @@
 package interface_adapter.text_zoom;
 
+/** Holds the displayed zoom level, its label, and the available zoom actions. */
 public final class TextZoomState {
   public final int percent;
   public final String label;
