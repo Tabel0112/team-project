@@ -31,26 +31,6 @@ public class EditStudySetController {
   }
 
   /**
-   * Asks the use case to move a study set up one place.
-   *
-   * @param userId     the id of the logged-in user
-   * @param studySetId the id of the study set
-   */
-  public void moveUp(String userId, String studySetId) {
-    execute(userId, studySetId, EditStudySetAction.MOVE_UP, null);
-  }
-
-  /**
-   * Asks the use case to move a study set down one place.
-   *
-   * @param userId     the id of the logged-in user
-   * @param studySetId the id of the study set
-   */
-  public void moveDown(String userId, String studySetId) {
-    execute(userId, studySetId, EditStudySetAction.MOVE_DOWN, null);
-  }
-
-  /**
    * Asks the use case to delete a study set. Confirming with the user is the view's job.
    *
    * @param userId     the id of the logged-in user
@@ -60,6 +40,13 @@ public class EditStudySetController {
     execute(userId, studySetId, EditStudySetAction.DELETE, null);
   }
 
+  /**
+   * Asks the use case to move a study set by this many places.
+   *
+   * @param userId     the id of the logged-in user
+   * @param studySetId the id of the study set
+   * @param delta      the number of places to move the study set
+   */
   public void moveBy(String userId, String studySetId, int delta) {
     interactor.execute(new EditStudySetInputData(userId, studySetId, delta));
   }
