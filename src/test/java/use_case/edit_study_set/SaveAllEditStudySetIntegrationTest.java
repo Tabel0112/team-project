@@ -5,11 +5,8 @@ import entity.StudySet;
 import interface_adapter.edit_study_set.EditStudySetController;
 import org.junit.Test;
 import use_case.cloud.SaveRequest;
-import use_case.cloud.CloudException;
 import use_case.cloud.SetSnapshot;
 import use_case.cloud.SetSummary;
-import use_case.cloud.StudySetOrderRequest;
-import use_case.cloud.WorkspaceSnapshot;
 import use_case.load_study_sets.LoadStudySetsDataAccessInterface;
 import use_case.load_study_sets.LoadStudySetsInteractor;
 import use_case.load_study_sets.LoadStudySetsOutputBoundary;
@@ -98,18 +95,14 @@ public class SaveAllEditStudySetIntegrationTest {
 
     public List<SetSummary> list(String userId) { return List.copyOf(saved); }
 
-    @Override public WorkspaceSnapshot loadWorkspace(String userId) throws CloudException {
+    @Override public List<SetSnapshot> loadWorkspace(String userId) {
       List<SetSnapshot> result = new ArrayList<>();
       for (SetSummary set : saved) { result.add(new SetSnapshot(set.id, set.name, 1, List.of())); }
-      return new WorkspaceSnapshot(0, result);
+      return result;
     }
 
     @Override public long save(SaveRequest request) {
       throw new AssertionError("Deleting a set should not save its old cards.");
-    }
-
-    @Override public long saveOrder(StudySetOrderRequest request) {
-      throw new AssertionError("Deleting a set should not save the collection order.");
     }
 
     @Override public void delete(String userId, String setId) {

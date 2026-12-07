@@ -29,7 +29,7 @@ public class LoadStudySetsTest {
   @Test public void renameBeforeFirstOpenChangesSharedCopyAndSaveAllPersistsNameWithoutDroppingCards() {
     final int[] loads = {0};
     LoadStudySetsInteractor load = new LoadStudySetsInteractor(local, owner -> {
-      assertEquals(user, owner); loads[0]++; return new WorkspaceSnapshot(0, List.of(saved));
+      assertEquals(user, owner); loads[0]++; return List.of(saved);
     }, output);
     load.list(user);
     assertEquals(1, loads[0]); assertEquals(2, output.listed.get(0).cardCount);
@@ -55,7 +55,6 @@ public class LoadStudySetsTest {
         return 5;
       }
       public void delete(String owner, String id) { fail("No deletion expected"); }
-      public long saveOrder(StudySetOrderRequest request) { throw new AssertionError("No order change expected"); }
     }, new SaveAllStudySetsOutputBoundary() {
       public void savedAll(SaveAllStudySetsOutputData data) {
         assertEquals(1, data.savedCount); assertEquals(0, data.deletedCount);
@@ -73,8 +72,7 @@ public class LoadStudySetsTest {
   }
 
   @Test public void reviewStartsFromTheLoadedWorkingCopyBeforeTheFirstOpen() {
-    LoadStudySetsInteractor load = new LoadStudySetsInteractor(local,
-        owner -> new WorkspaceSnapshot(0, List.of(saved)), output);
+    LoadStudySetsInteractor load = new LoadStudySetsInteractor(local, owner -> List.of(saved), output);
     load.list(user);
     assertNull(output.opened);
     local.rename(user, saved.id, "Local name");
@@ -100,7 +98,7 @@ public class LoadStudySetsTest {
   @Test public void openAlwaysReadsMemoryAndMissingOrDeletedSetHasFriendlyFailure() throws Exception {
     local.install(user, saved);
     LoadStudySetsInteractor load = new LoadStudySetsInteractor(local, owner -> {
-      throw new AssertionError("Open must never invoke the cloud, even for a missing set");
+      fail("Open must never invoke the cloud, even for a missing set"); return List.of();
     }, output);
     local.rename(user, saved.id, "Local name");
     local.getStudySetById(saved.id).getCardsList().addCard(new Flashcard("added", "Q3", "A3"));
@@ -117,8 +115,7 @@ public class LoadStudySetsTest {
   @Test public void repeatedListAfterSameAccountLoginPreservesWorkingCopiesPendingSavesAndDeletions() throws Exception {
     final int[] downloads = {0};
     LoadStudySetsInteractor load = new LoadStudySetsInteractor(local, owner -> {
-      downloads[0]++;
-      return new WorkspaceSnapshot(0, List.of(saved, new SetSnapshot("deleted", "Delete me", 2, List.of())));
+      downloads[0]++; return List.of(saved, new SetSnapshot("deleted", "Delete me", 2, List.of()));
     }, output);
     load.list(user);
     StudySet working = local.getStudySetById(saved.id);
@@ -138,7 +135,7 @@ public class LoadStudySetsTest {
     LoadStudySetsInteractor load = new LoadStudySetsInteractor(local, owner -> {
       assertNull(output.listed); assertNull(local.local(user, saved.id));
       if (++attempts[0] == 1) { throw new CloudException("late page failed"); }
-      return new WorkspaceSnapshot(0, List.of(saved, new SetSnapshot("empty", "Empty", 1, List.of())));
+      return List.of(saved, new SetSnapshot("empty", "Empty", 1, List.of()));
     }, output);
     load.list(user);
     assertFalse(local.hasWorkspace(user)); assertNull(output.listed);
@@ -169,7 +166,7 @@ public class LoadStudySetsTest {
             List.of(new SetSnapshot.Card("card", "Q", "A", 1)))),
         List.of(valid, new SetSnapshot("bad", "Bad text", 1,
             List.of(new SetSnapshot.Card("card", " ", "A", 0)))))) {
-      LoadStudySetsInteractor load = new LoadStudySetsInteractor(local, owner -> new WorkspaceSnapshot(0, invalid), output);
+      LoadStudySetsInteractor load = new LoadStudySetsInteractor(local, owner -> invalid, output);
       load.refresh(user);
       assertNotNull(output.error); assertNull(output.refreshed); assertNull(local.local(user, "fresh"));
       assertSame(working, local.getStudySetById(saved.id)); assertSame(draft, local.getStudySetById("draft"));
@@ -184,7 +181,7 @@ public class LoadStudySetsTest {
   @Test public void emptyWorkspaceSuccessIsRememberedAndRefreshRemovesAllLocalWork() {
     final int[] loads = {0};
     LoadStudySetsInteractor load = new LoadStudySetsInteractor(local, owner -> {
-      loads[0]++; return new WorkspaceSnapshot(0, List.of());
+      loads[0]++; return List.of();
     }, output);
     load.list(user); assertTrue(local.hasWorkspace(user)); assertTrue(output.listed.isEmpty());
     local.save(user, new StudySet("draft", "Draft")); load.list(user);

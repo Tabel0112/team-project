@@ -27,7 +27,6 @@ import org.junit.Test;
 import use_case.cloud.CloudException;
 import use_case.cloud.SetSnapshot;
 import use_case.cloud.SetSummary;
-import use_case.cloud.WorkspaceSnapshot;
 import use_case.load_study_sets.LoadStudySetsDataAccessInterface;
 import use_case.load_study_sets.LoadStudySetsInteractor;
 import view.UploadNotesPanel;
@@ -182,12 +181,12 @@ public class SessionViewsResetTest {
         Tasks worker = new Tasks(), ui = new Tasks(); final boolean[] offline = {true};
         final int[] lists = {0}, loads = {0};
         LoadStudySetsDataAccessInterface cloud = new LoadStudySetsDataAccessInterface() {
-          public WorkspaceSnapshot loadWorkspace(String userId) throws CloudException {
+          public List<SetSnapshot> loadWorkspace(String userId) throws CloudException {
             lists[0]++; assertSame(draft, dao.getStudySetById("draft"));
             if (offline[0]) { throw new CloudException("offline"); }
             loads[0]++;
-            return new WorkspaceSnapshot(0, List.of(new SetSnapshot("fresh", "Saved set", 4,
-                List.of(new SetSnapshot.Card("card", "Saved question", "Saved answer", 0)))));
+            return List.of(new SetSnapshot("fresh", "Saved set", 4,
+                List.of(new SetSnapshot.Card("card", "Saved question", "Saved answer", 0))));
           }
         };
         Method reset = AppBuilder.class.getDeclaredMethod("resetAfterRefresh"); reset.setAccessible(true);

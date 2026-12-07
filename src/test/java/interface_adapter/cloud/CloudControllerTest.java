@@ -18,7 +18,6 @@ import javax.swing.SwingUtilities;
 import org.junit.Test;
 import use_case.cloud.CloudException;
 import use_case.cloud.SetSummary;
-import use_case.cloud.WorkspaceSnapshot;
 import use_case.save_study_set.SaveAllStudySetsOutputData;
 import view.CloudPanel;
 import use_case.load_study_sets.LoadStudySetsInputBoundary;
@@ -84,8 +83,8 @@ public class CloudControllerTest {
     CloudController cloud = new CloudController(input -> fail(),
         new use_case.load_study_sets.LoadStudySetsInteractor(local, user -> {
           downloads[0]++;
-          return new WorkspaceSnapshot(0, List.of(new use_case.cloud.SetSnapshot("set", "Saved", 3,
-              List.of(new use_case.cloud.SetSnapshot.Card("card", "Q", "A", 0)))));
+          return List.of(new use_case.cloud.SetSnapshot("set", "Saved", 3,
+              List.of(new use_case.cloud.SetSnapshot.Card("card", "Q", "A", 0))));
         }, presenter), model, worker, ui);
     LoginController login = new LoginController(new LoginInteractor(auth, new LoginPresenter(model, ui)),
         auth, model, worker, ui, () -> fail("No clearing on reauthentication"), cloud::list);
@@ -145,17 +144,15 @@ public class CloudControllerTest {
     views.setActiveView("list");
     CloudPresenter presenter = new CloudPresenter(model, new CreateStudySetViewModel(), set, views, ui, () -> { });
     String previous = model.getMessage();
-    presenter.savedAll(new SaveAllStudySetsOutputData(2, 1, false, List.of("Delete: offline"), true));
+    presenter.savedAll(new SaveAllStudySetsOutputData(2, 1, List.of("Delete: offline"), true));
     assertEquals(previous, model.getMessage()); assertEquals(1, ui.tasks.size());
     ui.drain();
     assertTrue(model.getMessage().contains("Saved 2 study sets. Deleted 1 study set."));
     assertTrue(model.getMessage().contains("1 operation failed"));
     assertTrue(model.getMessage().contains("Pending work was kept"));
     assertEquals(model.getMessage(), set.getState().getMessage()); assertEquals("list", views.getActiveView());
-    presenter.savedAll(new SaveAllStudySetsOutputData(0, 0, false, List.of(), false)); ui.drain();
+    presenter.savedAll(new SaveAllStudySetsOutputData(0, 0, List.of(), false)); ui.drain();
     assertEquals("No unsaved study changes.", model.getMessage());
-    presenter.savedAll(new SaveAllStudySetsOutputData(0, 0, true, List.of(), false)); ui.drain();
-    assertEquals("Saved study set order.", model.getMessage());
   }
   @Test public void cancelledRefreshMarksBusyBeforePromptAndDoesNotChangeStatusOrQueueAnyRequest() {
     LoginViewModel model = new LoginViewModel(); model.setUser(new User("user", "email"));

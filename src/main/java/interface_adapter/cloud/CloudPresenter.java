@@ -44,17 +44,13 @@ public final class CloudPresenter implements LoadStudySetsOutputBoundary,
   @Override public void savedAll(SaveAllStudySetsOutputData output) {
     ui.execute(() -> {
       String message = "Saved " + studySets(output.savedCount) + ". Deleted " + studySets(output.deletedCount) + ".";
-      boolean changedSets = output.savedCount > 0 || output.deletedCount > 0;
-      if (output.orderSaved) {
-        message = changedSets ? message + " Saved study set order." : "Saved study set order.";
-      }
       if (!output.failures.isEmpty()) {
         message += " " + output.failures.size()
             + (output.failures.size() == 1 ? " operation failed. " : " operations failed. ") + output.failures.get(0)
             + " Pending work was kept. Click Save All to retry.";
       } else if (output.stillDirty) {
         message += " Newer local changes remain. Click Save All again.";
-      } else if (!changedSets && !output.orderSaved) {
+      } else if (output.savedCount == 0 && output.deletedCount == 0) {
         message = "No unsaved study changes.";
       }
       cloud.message(message);

@@ -4,10 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 import use_case.cloud.CloudException;
 import use_case.cloud.SaveRequest;
-import use_case.cloud.StudySetOrderRequest;
 import use_case.cloud.WorkingStudySets;
 
-/** UC6: save queued deletions, dirty sets, and the collection order, retaining failures for retry. */
+/** UC6: process deletions first, then dirty sets, preserving each failed operation for retry. */
 public final class SaveAllStudySetsInteractor implements SaveAllStudySetsInputBoundary {
   private final WorkingStudySets local;
   private final SaveAllStudySetsDataAccessInterface cloud;
@@ -44,14 +43,6 @@ public final class SaveAllStudySetsInteractor implements SaveAllStudySetsInputBo
         persistence.save(new SaveStudySetInputData(userId, id)); saved++;
       } catch (CloudException exception) { failures.add("Save: " + exception.getMessage()); }
     }
-    boolean orderSaved = false;
-    StudySetOrderRequest order = local.pendingOrCaptureOrder(userId);
-    if (order != null) {
-      try {
-        local.acknowledgeOrder(order, cloud.saveOrder(order));
-        orderSaved = true;
-      } catch (CloudException exception) { failures.add("Study set order: " + exception.getMessage()); }
-    }
-    output.savedAll(new SaveAllStudySetsOutputData(saved, deleted, orderSaved, failures, local.hasUnsaved(userId)));
+    output.savedAll(new SaveAllStudySetsOutputData(saved, deleted, failures, local.hasUnsaved(userId)));
   }
 }

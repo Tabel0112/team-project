@@ -9,8 +9,6 @@ public interface WorkingStudySets {
   boolean isDirty(String userId, String setId);
   boolean hasUnsaved(String userId);
   List<String> dirtySetIds(String userId);
-  StudySetOrderRequest pendingOrCaptureOrder(String userId);
-  void acknowledgeOrder(StudySetOrderRequest request, long revision);
   List<String> pendingDeletions(String userId);
   /** Exact unresolved first-save receipt of a queued deletion, or null. */
   SaveRequest pendingCreationForDeletion(String userId, String setId);
@@ -24,7 +22,7 @@ public interface WorkingStudySets {
   /** Validates and installs all working copies and baselines in one local operation.
    * Initial loads preserve existing drafts; explicit refresh discards this account's work.
    */
-  void installWorkspace(String userId, WorkspaceSnapshot workspace, boolean discardLocal) throws CloudException;
+  void installWorkspace(String userId, List<SetSnapshot> snapshots, boolean discardLocal) throws CloudException;
   List<SetSummary> summaries(String userId);
   SetSnapshot local(String userId, String setId);
   void clear();
