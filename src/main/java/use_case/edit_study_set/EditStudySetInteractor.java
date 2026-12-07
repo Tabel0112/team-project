@@ -119,7 +119,7 @@ public class EditStudySetInteractor implements EditStudySetInputBoundary {
       return "Please enter a name for your study set.";
     }
     for (StudySet other : studySets) {
-      if (!other.getId().equals(target.getId()) && other.getName().equalsIgnoreCase(newName)) {
+      if (!other.getId().equals(target.getId()) && other.getName().equalsIgnoreCase(newName)) {         // extension 4b
         return "You already have a study set named \"" + newName
             + "\". Please choose a different name.";
       }
