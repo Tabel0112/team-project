@@ -61,12 +61,11 @@ public final class SupabaseGateway implements LoginDataAccessInterface,
   }
   @Override public synchronized void forgetSession() { session = null; }
 
-  @Override public synchronized WorkspaceSnapshot loadWorkspace(String userId) throws CloudException {
+  @Override public synchronized List<SetSnapshot> loadWorkspace(String userId) throws CloudException {
     requireUser(userId);
     try {
       String owner = UUID.fromString(userId).toString();
       Map<String, SetSnapshot> before = readSets(owner);
-      OrderRow order = readOrder(owner);
       Map<String, List<SetSnapshot.Card>> cards = new LinkedHashMap<>();
       for (String id : before.keySet()) { cards.put(id, new ArrayList<>()); }
       Set<String> cardIds = new HashSet<>();
@@ -94,7 +93,7 @@ public final class SupabaseGateway implements LoginDataAccessInterface,
       }
       Map<String, SetSnapshot> after = readSets(owner);
       if (!before.keySet().equals(after.keySet())) { throw workspaceChanged(); }
-      Map<String, SetSnapshot> validated = new LinkedHashMap<>();
+      List<SetSnapshot> result = new ArrayList<>();
       for (SetSnapshot set : before.values()) {
         SetSnapshot checked = after.get(set.id);
         // Existing Save transactions increase revision for every card or name change.
@@ -104,52 +103,10 @@ public final class SupabaseGateway implements LoginDataAccessInterface,
         }
         List<SetSnapshot.Card> ordered = cards.get(set.id);
         ordered.sort(Comparator.comparingInt(card -> card.position));
-        validated.put(set.id, new SetSnapshot(set.id, set.name, set.revision, ordered));
+        result.add(new SetSnapshot(set.id, set.name, set.revision, ordered));
       }
-      OrderRow checkedOrder = readOrder(owner);
-      if (order.revision != checkedOrder.revision || !order.setIds.equals(checkedOrder.setIds)) {
-        throw workspaceChanged();
-      }
-      List<SetSnapshot> result = new ArrayList<>();
-      for (String id : order.setIds) {
-        SetSnapshot set = validated.remove(id);
-        if (set != null) { result.add(set); }
-      }
-      // Unranked sets follow the saved IDs in the deterministic order returned by readSets.
-      result.addAll(validated.values());
-      return new WorkspaceSnapshot(order.revision, result);
+      return WorkspaceSnapshots.validate(result);
     } catch (RuntimeException exception) { throw malformed(); }
-  }
-
-  private OrderRow readOrder(String owner) throws CloudException {
-    JsonArray rows = authorized(owner, "GET", "/rest/v1/uc5_study_set_orders"
-        + "?select=user_id,revision,set_ids&user_id=eq." + owner, null).getAsJsonArray();
-    if (rows.size() == 0) { return new OrderRow(0, List.of()); }
-    if (rows.size() != 1) { throw new IllegalArgumentException(); }
-    JsonObject row = rows.get(0).getAsJsonObject();
-    long revision = integer(row, "revision");
-    if (revision <= 0 || !owner.equals(uuid(row, "user_id"))) { throw new IllegalArgumentException(); }
-    List<String> ids = new ArrayList<>();
-    Set<String> seen = new HashSet<>();
-    for (JsonElement value : row.getAsJsonArray("set_ids")) {
-      if (!value.isJsonPrimitive() || !value.getAsJsonPrimitive().isString()) {
-        throw new IllegalArgumentException();
-      }
-      String id = canonicalUuid(value.getAsString());
-      if (!seen.add(id)) { throw new IllegalArgumentException(); }
-      ids.add(id);
-    }
-    return new OrderRow(revision, ids);
-  }
-
-  private static final class OrderRow {
-    final long revision;
-    final List<String> setIds;
-
-    OrderRow(long revision, List<String> setIds) {
-      this.revision = revision;
-      this.setIds = setIds;
-    }
   }
 
   private Map<String, SetSnapshot> readSets(String owner) throws CloudException {
@@ -183,9 +140,7 @@ public final class SupabaseGateway implements LoginDataAccessInterface,
     return value.getAsString();
   }
   private static long integer(JsonObject json, String field) {
-    return integer(json.get(field));
-  }
-  private static long integer(JsonElement value) {
+    JsonElement value = json.get(field);
     if (!value.isJsonPrimitive() || !value.getAsJsonPrimitive().isNumber()) {
       throw new IllegalArgumentException();
     }
@@ -203,18 +158,6 @@ public final class SupabaseGateway implements LoginDataAccessInterface,
     try {
       long revision = response.getAsLong();
       if (revision != request.expectedRevision + 1) { throw new IllegalArgumentException(); }
-      return revision;
-    } catch (RuntimeException exception) { throw malformed(); }
-  }
-  @Override public synchronized long saveOrder(StudySetOrderRequest request) throws CloudException {
-    JsonObject body = new JsonObject();
-    body.addProperty("p_operation_id", request.operationId);
-    body.addProperty("p_expected_revision", request.expectedRevision);
-    body.add("p_set_ids", gson.toJsonTree(request.setIds));
-    JsonElement response = authorized(request.userId, "POST", "/rest/v1/rpc/uc5_save_study_set_order", body);
-    try {
-      long revision = integer(response);
-      if (revision != Math.addExact(request.expectedRevision, 1)) { throw new IllegalArgumentException(); }
       return revision;
     } catch (RuntimeException exception) { throw malformed(); }
   }
@@ -312,9 +255,7 @@ public final class SupabaseGateway implements LoginDataAccessInterface,
   }
   private static String string(JsonObject json, String field) { return json.get(field).getAsString(); }
   private static String uuid(JsonObject json, String field) {
-    return canonicalUuid(requiredText(json, field));
-  }
-  private static String canonicalUuid(String value) {
+    String value = requiredText(json, field);
     String canonical = UUID.fromString(value).toString();
     if (!canonical.equalsIgnoreCase(value)) { throw new IllegalArgumentException(); }
     return canonical;
