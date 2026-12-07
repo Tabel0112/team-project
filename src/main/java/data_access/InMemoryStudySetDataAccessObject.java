@@ -37,10 +37,24 @@ public class InMemoryStudySetDataAccessObject implements CreateStudySetDataAcces
   private final Map<String, Set<String>> deletions = new LinkedHashMap<>();
   private final Map<String, SaveRequest> deletionCreates = new LinkedHashMap<>();
   private final Set<String> loadedWorkspaces = new LinkedHashSet<>();
+  private final Map<String, OrderState> orders = new LinkedHashMap<>();
 
   private final Map<String, MementoHistory<SetEdit>> histories = new LinkedHashMap<>();
 
   private enum Change { MEMBERSHIP, NAME, POSITION }
+
+  private static final class OrderState {
+    // New sets append to the expected order. Membership alone is handled by set saves/deletes.
+    private LinkedHashSet<String> baseline = new LinkedHashSet<>();
+    private long revision;
+    private StudySetOrderRequest pending;
+
+    private void prioritize(List<String> ids) {
+      LinkedHashSet<String> combined = new LinkedHashSet<>(ids);
+      combined.addAll(baseline);
+      baseline = combined;
+    }
+  }
 
   /** Only the affected entry is restored. Other sets keep their current cards and cloud state. */
   private static final class SetEdit {
@@ -132,6 +146,7 @@ public class InMemoryStudySetDataAccessObject implements CreateStudySetDataAcces
         deletionCreates.remove(key(user, edit.id));
         indexes.computeIfAbsent(user, ignored -> new LinkedHashMap<>())
             .put(edit.id, new SetSummary(edit.id, edit.name));
+        orderState(user).baseline.add(edit.id);
         if (edit.loaded != null) { register(user, edit.loaded); }
         if (stillQueued && edit.baseline != null) { baselines.put(key(user, edit.id), edit.baseline); }
         if (stillQueued && edit.pendingSave != null) { pending.put(key(user, edit.id), edit.pendingSave); }
@@ -171,6 +186,7 @@ public class InMemoryStudySetDataAccessObject implements CreateStudySetDataAcces
 
   private void register(String userId, StudySet set) {
     sets.computeIfAbsent(userId, ignored -> new LinkedHashMap<>()).put(set.getId(), set);
+    orderState(userId).baseline.add(set.getId());
   }
   /** Removes local state immediately and defers any remote deletion until Save All. */
   @Override public synchronized void delete(String userId, String studySetId) {
@@ -198,6 +214,7 @@ public class InMemoryStudySetDataAccessObject implements CreateStudySetDataAcces
     Map<String, SetSummary> index = indexes.get(userId);
     if (index != null) { index.remove(studySetId); }
     baselines.remove(key); pending.remove(key);
+    if (!queuedForDeletion(userId, studySetId)) { orderState(userId).baseline.remove(studySetId); }
   }
   private boolean queuedForDeletion(String userId, String studySetId) {
     return deletions.getOrDefault(userId, Set.of()).contains(studySetId);
@@ -218,6 +235,7 @@ public class InMemoryStudySetDataAccessObject implements CreateStudySetDataAcces
     Set<String> listed = cloudListedIds.get(userId);
     if (listed != null) { listed.remove(setId); }
     deletionCreates.remove(key(userId, setId));
+    orderState(userId).baseline.remove(setId);
   }
   @Override public synchronized List<StudySet> getStudySets(String userId) {
     List<StudySet> result = new ArrayList<>();
@@ -248,7 +266,9 @@ public class InMemoryStudySetDataAccessObject implements CreateStudySetDataAcces
         || pending.containsKey(key(user, id)));
   }
   @Override public synchronized boolean hasUnsaved(String user) {
-    return !pendingDeletions(user).isEmpty() || !dirtySetIds(user).isEmpty();
+    if (!pendingDeletions(user).isEmpty() || !dirtySetIds(user).isEmpty()) { return true; }
+    OrderState order = orders.get(user);
+    return order != null && (order.pending != null || changedOrder(user, order) != null);
   }
   @Override public synchronized List<String> dirtySetIds(String user) {
     List<String> dirty = new ArrayList<>();
@@ -278,6 +298,48 @@ public class InMemoryStudySetDataAccessObject implements CreateStudySetDataAcces
         revision, request.snapshot.cards));
     pending.remove(key);
   }
+
+  private OrderState orderState(String user) {
+    return orders.computeIfAbsent(user, ignored -> new OrderState());
+  }
+
+  private List<String> changedOrder(String user, OrderState order) {
+    List<String> visible = new ArrayList<>();
+    for (SetSummary summary : summaries(user)) { visible.add(summary.id); }
+    return matchesExpectedOrder(order, visible) ? null : visible;
+  }
+
+  private boolean matchesExpectedOrder(OrderState order, List<String> ids) {
+    List<String> expected = new ArrayList<>(order.baseline);
+    expected.retainAll(new LinkedHashSet<>(ids));
+    return ids.equals(expected);
+  }
+
+  @Override public synchronized StudySetOrderRequest pendingOrCaptureOrder(String user) {
+    OrderState order = orders.get(user);
+    if (order == null) { return null; }
+    if (order.pending != null) { return order.pending; }
+    List<String> changed = changedOrder(user, order);
+    if (changed == null) { return null; }
+    Set<String> listed = cloudListedIds.getOrDefault(user, Set.of());
+    // Save existing sets' relative order even when a separate draft's first save failed.
+    // The draft's own placement remains dirty until it can be included.
+    changed.removeIf(id -> !listed.contains(id) && !baselines.containsKey(key(user, id)));
+    if (matchesExpectedOrder(order, changed)) { return null; }
+    order.pending = new StudySetOrderRequest(user, order.revision, changed);
+    return order.pending;
+  }
+
+  @Override public synchronized void acknowledgeOrder(StudySetOrderRequest request, long revision) {
+    OrderState order = orders.get(request.userId);
+    if (order == null || order.pending != request) { return; }
+    if (revision >= order.revision) {
+      order.revision = revision;
+      order.prioritize(request.setIds);
+    }
+    order.pending = null;
+  }
+
   @Override public synchronized void install(String user, SetSnapshot snapshot) throws CloudException {
     if (queuedForDeletion(user, snapshot.id)) {
       throw new CloudException("This study set is queued for deletion. Click Save All to finish.");
@@ -295,19 +357,19 @@ public class InMemoryStudySetDataAccessObject implements CreateStudySetDataAcces
     }
     cloudListedIds.put(user, listed);
     indexes.put(user, replacement);
+    orderState(user).prioritize(new ArrayList<>(listed));
   }
   @Override public synchronized boolean hasWorkspace(String user) {
     return loadedWorkspaces.contains(user);
   }
-  @Override public synchronized void installWorkspace(String user, List<SetSnapshot> snapshots,
-      boolean discardLocal) throws CloudException {
-    // Validate and build everything before mutating any map or pending operation.
-    List<SetSnapshot> validated = WorkspaceSnapshots.validate(snapshots);
+  @Override public synchronized void installWorkspace(String user, WorkspaceSnapshot workspace,
+      boolean discardLocal) {
+    // The complete download was validated before this call.
     Map<String, StudySet> replacement = new LinkedHashMap<>();
     Map<String, SetSummary> index = new LinkedHashMap<>();
     Map<String, SetSnapshot> saved = new LinkedHashMap<>();
     Set<String> listed = new LinkedHashSet<>();
-    for (SetSnapshot snapshot : validated) {
+    for (SetSnapshot snapshot : workspace.sets) {
       listed.add(snapshot.id);
       if (discardLocal || !queuedForDeletion(user, snapshot.id)) {
         replacement.put(snapshot.id, snapshot.toEntity());
@@ -315,6 +377,9 @@ public class InMemoryStudySetDataAccessObject implements CreateStudySetDataAcces
         saved.put(key(user, snapshot.id), snapshot);
       }
     }
+    OrderState order = new OrderState();
+    order.revision = workspace.orderRevision;
+    order.baseline.addAll(listed);
     if (discardLocal) {
       histories.remove(user);
       String prefix = user + "/";
@@ -324,12 +389,23 @@ public class InMemoryStudySetDataAccessObject implements CreateStudySetDataAcces
       deletions.remove(user);
     } else {
       // A retry after an initial failure may encounter drafts created in the meantime.
-      for (StudySet working : sets.getOrDefault(user, Map.of()).values()) {
-        replacement.put(working.getId(), working);
-        saved.remove(key(user, working.getId()));
+      Map<String, StudySet> current = sets.getOrDefault(user, Map.of());
+      for (SetSummary summary : summaries(user)) {
+        StudySet working = current.get(summary.id);
+        if (working != null) {
+          replacement.put(summary.id, working);
+          index.putIfAbsent(summary.id, summary);
+          saved.remove(key(user, summary.id));
+        }
+      }
+      OrderState previous = orders.get(user);
+      if (previous != null) {
+        order.baseline.addAll(previous.baseline);
+        order.pending = previous.pending;
       }
     }
     sets.put(user, replacement); indexes.put(user, index);
+    orders.put(user, order);
     baselines.putAll(saved); cloudListedIds.put(user, listed);
     loadedWorkspaces.add(user);
   }
@@ -342,7 +418,7 @@ public class InMemoryStudySetDataAccessObject implements CreateStudySetDataAcces
     return List.copyOf(result.values());
   }
   @Override public synchronized void clear() {
-    histories.clear();
+    histories.clear(); orders.clear();
     sets.clear(); indexes.clear(); baselines.clear(); pending.clear();
     cloudListedIds.clear(); deletions.clear(); deletionCreates.clear(); loadedWorkspaces.clear();
   }
