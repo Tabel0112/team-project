@@ -6,12 +6,14 @@ import java.util.List;
 public final class SaveAllStudySetsOutputData {
   public final int savedCount;
   public final int deletedCount;
+  public final boolean orderSaved;
   public final List<String> failures;
   public final boolean stillDirty;
 
-  public SaveAllStudySetsOutputData(int savedCount, int deletedCount, List<String> failures,
+  public SaveAllStudySetsOutputData(int savedCount, int deletedCount, boolean orderSaved, List<String> failures,
       boolean stillDirty) {
     this.savedCount = savedCount; this.deletedCount = deletedCount;
+    this.orderSaved = orderSaved;
     this.failures = List.copyOf(failures); this.stillDirty = stillDirty;
   }
 }

@@ -234,11 +234,11 @@ public class SaveAllStudySetsTest {
     final List<SaveRequest> saves = new ArrayList<>();
     final Set<String> failedSaves = new HashSet<>(), failedDeletes = new HashSet<>();
     List<SetSummary> listed = List.of(); boolean failedList;
-    public List<SetSnapshot> loadWorkspace(String userId) throws CloudException {
+    public WorkspaceSnapshot loadWorkspace(String userId) throws CloudException {
       if (failedList) { throw new CloudException("offline"); }
       List<SetSnapshot> result = new ArrayList<>();
       for (SetSummary set : listed) { result.add(new SetSnapshot(set.id, set.name, 9, List.of())); }
-      return result;
+      return new WorkspaceSnapshot(0, result);
     }
     public long save(SaveRequest request) throws CloudException {
       calls.add("save:" + request.snapshot.id); saves.add(request);
@@ -248,6 +248,9 @@ public class SaveAllStudySetsTest {
     public void delete(String userId, String setId) throws CloudException {
       calls.add("delete:" + setId);
       if (failedDeletes.contains(setId)) { throw new CloudException("offline"); }
+    }
+    public long saveOrder(StudySetOrderRequest request) {
+      throw new AssertionError("No order change expected");
     }
   }
   private static final class Loads implements LoadStudySetsOutputBoundary {
