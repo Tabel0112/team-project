@@ -205,10 +205,14 @@ public class EditStudySetInteractorTest {
     edit(USER, "id-a", EditStudySetAction.DELETE, null);
     edit(USER, "id-b", EditStudySetAction.DELETE, null);
     moveBy(USER, "id-c", -1);
-    assertNotNull(presenter.error);
+    assertNull(presenter.success);
+    assertEquals("Invalid study set position.", presenter.error);
+    assertEquals(List.of("Gamma"), names(USER));
     presenter.reset();
     moveBy(USER, "id-c", 1);
-    assertNotNull(presenter.error);
+    assertNull(presenter.success);
+    assertEquals("Invalid study set position.", presenter.error);
+    assertEquals(List.of("Gamma"), names(USER));
   }
 
   // ---- general failures ----
