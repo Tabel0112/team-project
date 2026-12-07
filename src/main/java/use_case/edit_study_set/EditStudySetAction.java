@@ -6,7 +6,5 @@ package use_case.edit_study_set;
 public enum EditStudySetAction {
   DELETE,
   RENAME,
-  MOVE_UP,
   MOVE_BY,
-  MOVE_DOWN
 }
