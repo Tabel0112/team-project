@@ -3,6 +3,7 @@ package interface_adapter.text_zoom;
 import use_case.text_zoom.TextZoomOutputBoundary;
 import use_case.text_zoom.TextZoomOutputData;
 
+/** Formats the zoom percentage and updates the state of the zoom controls. */
 public final class TextZoomPresenter implements TextZoomOutputBoundary {
   private final TextZoomViewModel model;
 

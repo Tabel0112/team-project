@@ -416,19 +416,45 @@ classDiagram
     ViewFlashcardsDataAccessInterface <|.. InMemoryStudySetDataAccessObject
 ```
 
-Generate Flashcards from Lecture Notes (Use Case 2) depends on interfaces declared by its use case: `PdfTextReader` reads the PDF and `QuestionGenerator` generates the flashcards, implemented by PDFBox and Gemini. `AppBuilder` passes the accepted flashcards to the Create Study Set interactor.
+Generate Flashcards from Lecture Notes (Use Case 2) starts when the user selects a PDF. The controller wraps its path in `UploadNotesInputData`. The interactor validates the file, reads its text, and generates candidate flashcards. It sends either the candidates or an error message to the presenter through the output boundary.
 
 ```mermaid
 classDiagram
     UploadNotesPanel --> UploadNotesController
     UploadNotesController --> UploadNotesInputBoundary
+    UploadNotesController ..> UploadNotesInputData : creates
+    UploadNotesInputBoundary ..> UploadNotesInputData : accepts
+    <<interface>> UploadNotesInputBoundary
     UploadNotesInputBoundary <|.. UploadNotesInteractor
+
     UploadNotesInteractor --> PdfTextReader
+    <<interface>> PdfTextReader
     PdfTextReader <|.. PdfBoxTextReader
     UploadNotesInteractor --> QuestionGenerator
+    <<interface>> QuestionGenerator
     QuestionGenerator <|.. GeminiQuestions
-    AppBuilder --> UploadNotesPanel
-    AppBuilder --> CreateStudySetInteractor
+
+    UploadNotesInteractor --> UploadNotesOutputBoundary
+    UploadNotesInteractor ..> UploadNotesOutputData : creates on success
+    UploadNotesOutputBoundary ..> UploadNotesOutputData : accepts on success
+    <<interface>> UploadNotesOutputBoundary
+    UploadNotesOutputBoundary <|.. UploadNotesPresenter
+    UploadNotesPresenter ..> UploadNotesState : creates ready or failed state
+    UploadNotesPresenter --> UploadNotesViewModel : updates on UI thread
+    UploadNotesViewModel --> UploadNotesState : stores
+    UploadNotesPanel --> UploadNotesViewModel : observes
+```
+
+The panel displays the generated cards for review. Once the user confirms a nonempty selection, the panel invokes a callback supplied by `AppBuilder`. The callback passes the title and selected cards to `CreateStudySetController.createFromNotes` for the current session.
+
+```mermaid
+classDiagram
+    AppBuilder --> UploadNotesPanel : supplies confirmation callback
+    AppBuilder --> CreateStudySetController : calls createFromNotes
+    CreateStudySetController ..> CreateStudySetInputData : creates from selection
+    CreateStudySetController --> CreateStudySetInputBoundary
+    <<interface>> CreateStudySetInputBoundary
+    CreateStudySetInputBoundary <|.. CreateStudySetInteractor
     CreateStudySetInteractor --> CreateStudySetOutputBoundary
     CreateStudySetOutputBoundary <|.. CreateStudySetPresenter
     CreateStudySetInteractor --> CreateStudySetDataAccessInterface

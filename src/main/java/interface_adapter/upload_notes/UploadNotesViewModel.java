@@ -3,6 +3,7 @@ package interface_adapter.upload_notes;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 
+/** Stores the upload state and notifies listeners when it changes. */
 public final class UploadNotesViewModel {
     private final PropertyChangeSupport changes = new PropertyChangeSupport(this);
     private UploadNotesState state;

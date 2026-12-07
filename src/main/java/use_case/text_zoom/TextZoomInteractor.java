@@ -2,6 +2,7 @@ package use_case.text_zoom;
 
 import entity.ZoomLevel;
 
+/** Applies the requested zoom action and reports the resulting level and available actions. */
 public final class TextZoomInteractor implements TextZoomInputBoundary {
   private final TextZoomDataAccessInterface levels;
   private final TextZoomOutputBoundary output;
