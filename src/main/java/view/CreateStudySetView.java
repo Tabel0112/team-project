@@ -131,7 +131,6 @@ public class CreateStudySetView extends JPanel implements PropertyChangeListener
     final JPanel library = new JPanel(new BorderLayout(0, 8));
     library.add(StudyStyle.heading("Your Study Sets", 18), BorderLayout.NORTH);
     library.add(scrollPane, BorderLayout.CENTER);
-    // Swing mouse presses on passive containers do not normally transfer keyboard focus.
     form.addMouseListener(focusHome);
     buttons.addMouseListener(focusHome);
     itemsPanel.addMouseListener(focusHome);
@@ -148,7 +147,6 @@ public class CreateStudySetView extends JPanel implements PropertyChangeListener
     add(library, BorderLayout.CENTER);
     create.addActionListener(e -> {
       controller.execute(currentUserId.get(), nameField.getText());
-      // The controller runs synchronously, so the state already holds the result.
       final CreateStudySetState state = viewModel.getState();
       if (state.getCreatedStudySetId() != null && state.getErrorMessage() == null) {
         clearInput();
@@ -178,18 +176,6 @@ public class CreateStudySetView extends JPanel implements PropertyChangeListener
    */
   public void setEditHandler(Consumer<CreateStudySetState.Item> onEdit) {
     this.onEdit = onEdit;
-  }
-
-  /**
-   * Sets what happens when the user clicks the up or down arrow beside a study set.
-   *
-   * @param onMoveUp   called with the study set's entry when its up arrow is clicked
-   * @param onMoveDown called with the study set's entry when its down arrow is clicked
-   */
-  public void setMoveHandlers(Consumer<CreateStudySetState.Item> onMoveUp,
-                              Consumer<CreateStudySetState.Item> onMoveDown) {
-    this.onMoveUp = onMoveUp;
-    this.onMoveDown = onMoveDown;
   }
 
   /**

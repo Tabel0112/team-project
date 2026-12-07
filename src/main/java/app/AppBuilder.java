@@ -657,7 +657,7 @@ public class AppBuilder {
         name -> JOptionPane.showConfirmDialog(cardPanel,
             "Remove \"" + name + "\"? Save All applies the deletion if this set is already saved."
                 + "\nRefresh discards all unsaved changes and reloads what is saved in your account.",
-            "Delete study set", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION,
+            "Delete study set", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION, // extension 4a
         () -> viewManagerModel.setActiveView(CreateStudySetView.VIEW_NAME),
         () -> viewManagerModel.setActiveView(CreateStudySetView.VIEW_NAME));
     cardPanel.add(editStudySetView, EditStudySetView.VIEW_NAME);
