@@ -16,38 +16,43 @@ public final class UploadNotesInteractor implements UploadNotesInputBoundary {
     private final PdfTextReader reader;
     private final QuestionGenerator generator;
 
-    /**
-     * Creates an interactor that can read PDFs but not generate flashcards.
-     *
-     * @param reader extracts the text from a PDF
-     */
-    public UploadNotesInteractor(PdfTextReader reader) {
-        this(reader, notes -> {
-            throw new IOException("Generating flashcards is not available.");
-        });
-    }
+    private final UploadNotesOutputBoundary output;
 
     /**
      * Creates the interactor.
      *
      * @param reader    extracts the text from a PDF
      * @param generator generates flashcards from the text
+     * @param output    presents the results of the use case
      */
-    public UploadNotesInteractor(PdfTextReader reader, QuestionGenerator generator) {
+    public UploadNotesInteractor(PdfTextReader reader, QuestionGenerator generator,
+                                UploadNotesOutputBoundary output) {
         this.reader = reader;
         this.generator = generator;
+        this.output = output;
+    }
+
+    @Override
+    public void generate(UploadNotesInputData input) {
+        try {
+            output.prepareSuccessView(new UploadNotesOutputData(generate(input.getFile())));
+        } catch (IOException | InterruptedException failure) {
+            if (failure instanceof InterruptedException) {
+                Thread.currentThread().interrupt();
+            }
+            output.prepareFailView(failure.getMessage());
+        }
     }
 
     /**
      * Reads a PDF of lecture notes and generates flashcards from its text.
      *
-     * @param file the PDF the user chose
+     * @param file the selected PDF
      * @return the generated flashcards, for the user to review
      * @throws IOException          if the file cannot be read or flashcards cannot be generated
      * @throws InterruptedException if generating is interrupted
      */
-    @Override
-    public List<Flashcard> generate(Path file) throws IOException, InterruptedException {
+    private List<Flashcard> generate(Path file) throws IOException, InterruptedException {
         return generator.generate(execute(file));                     // steps 3-4
     }
 

@@ -16,7 +16,7 @@ import static org.junit.Assert.*;
 
 public class UploadNotesTest {
     @Rule public TemporaryFolder folder = new TemporaryFolder();
-    private final UploadNotesInteractor upload = new UploadNotesInteractor(new PdfBoxTextReader());
+    private final UploadNotesInteractor upload = UploadNotesInteractorTest.forReading(new PdfBoxTextReader());
 
     @Test public void extractsBothPagesInOrder() throws IOException {
         File file = folder.newFile("lecture.PDF");

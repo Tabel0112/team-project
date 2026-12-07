@@ -1,28 +1,32 @@
 package use_case.text_zoom;
 
-/** Maintains the discrete zoom steps for one window. */
-public final class TextZoomInteractor implements TextZoomInputBoundary {
-  private static final int[] LEVELS = {50, 67, 75, 90, 100, 110, 125, 150, 175, 200};
-  private final TextZoomOutputBoundary output;
-  private int level = 4;
+import entity.ZoomLevel;
 
-  public TextZoomInteractor(TextZoomOutputBoundary output) {
+public final class TextZoomInteractor implements TextZoomInputBoundary {
+  private final TextZoomDataAccessInterface levels;
+  private final TextZoomOutputBoundary output;
+
+  public TextZoomInteractor(TextZoomDataAccessInterface levels, TextZoomOutputBoundary output) {
+    this.levels = levels;
     this.output = output;
   }
 
-  public void presentCurrentLevel() {
-    output.present(LEVELS[level], level > 0, level < LEVELS.length - 1);
-  }
-
   @Override
-  public void zoomIn() {
-    level = Math.min(level + 1, LEVELS.length - 1);
-    presentCurrentLevel();
-  }
-
-  @Override
-  public void zoomOut() {
-    level = Math.max(level - 1, 0);
-    presentCurrentLevel();
+  public void execute(TextZoomInputData request) {
+    ZoomLevel level = levels.getLevel();
+    switch (request) {
+      case INCREASE:
+        level = level.larger();
+        levels.setLevel(level);
+        break;
+      case DECREASE:
+        level = level.smaller();
+        levels.setLevel(level);
+        break;
+      case SHOW_CURRENT:
+        break;
+    }
+    output.present(new TextZoomOutputData(level.percent(), level.smaller() != level,
+        level.larger() != level));
   }
 }

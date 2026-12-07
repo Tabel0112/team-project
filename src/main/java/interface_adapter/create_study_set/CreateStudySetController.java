@@ -1,5 +1,7 @@
 package interface_adapter.create_study_set;
 
+import entity.Flashcard;
+import java.util.List;
 import use_case.create_study_set.CreateStudySetInputBoundary;
 import use_case.create_study_set.CreateStudySetInputData;
 
@@ -26,5 +28,8 @@ public class CreateStudySetController {
    */
   public void execute(String userId, String name) {
     interactor.execute(new CreateStudySetInputData(userId, name));
+  }
+  public void createFromNotes(String userId, String title, List<Flashcard> selectedCards) {
+    interactor.execute(CreateStudySetInputData.fromNotes(userId, title, selectedCards));
   }
 }

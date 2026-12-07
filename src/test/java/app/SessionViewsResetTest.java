@@ -24,7 +24,6 @@ import java.util.function.BiConsumer;
 import javax.swing.SwingUtilities;
 import javax.swing.JTabbedPane;
 import org.junit.Test;
-import use_case.upload_notes.UploadNotesInteractor;
 import use_case.cloud.CloudException;
 import use_case.cloud.SetSnapshot;
 import use_case.cloud.SetSummary;
@@ -46,7 +45,7 @@ public class SessionViewsResetTest {
         AppBuilder builder = new AppBuilder().addCreateStudySetView().addStudySetView()
             .addAddFlashcardView().addViewFlashcardsView().addEditFlashcardView()
             .addCreateStudySetUseCase().addViewFlashcardsUseCase();
-        builder.buildPages(new UploadNotesInteractor(path -> "fixture"));
+        builder.buildPages(path -> "fixture", notes -> java.util.List.of());
         LoginViewModel login = field(builder, "loginModel", LoginViewModel.class);
         login.setUser(new User("account-a", "a@example.test"));
         UploadNotesPanel oldPanel = field(builder, "uploadNotesPanel", UploadNotesPanel.class);
@@ -91,7 +90,7 @@ public class SessionViewsResetTest {
         AppBuilder builder = new AppBuilder().addCreateStudySetView().addStudySetView()
             .addAddFlashcardView().addViewFlashcardsView().addEditFlashcardView()
             .addCreateStudySetUseCase().addViewFlashcardsUseCase();
-        builder.buildPages(new UploadNotesInteractor(path -> "fixture"));
+        builder.buildPages(path -> "fixture", notes -> java.util.List.of());
         field(builder, "loginModel", LoginViewModel.class).setUser(new User("uid", "a@example.test"));
         CreateStudySetView view = field(builder, "createStudySetView", CreateStudySetView.class);
         JTextField name = field(view, "nameField", JTextField.class);
@@ -112,7 +111,7 @@ public class SessionViewsResetTest {
         AppBuilder builder = new AppBuilder().addCreateStudySetView().addStudySetView()
             .addAddFlashcardView().addViewFlashcardsView().addEditFlashcardView()
             .addCreateStudySetUseCase().addViewFlashcardsUseCase();
-        builder.buildPages(new UploadNotesInteractor(path -> "fixture"));
+        builder.buildPages(path -> "fixture", notes -> java.util.List.of());
         LoginViewModel model = field(builder, "loginModel", LoginViewModel.class);
         model.setUser(new User("uid", "a@example.test"));
         InMemoryStudySetDataAccessObject dao = field(builder, "studySetDao", InMemoryStudySetDataAccessObject.class);
@@ -134,7 +133,7 @@ public class SessionViewsResetTest {
         AppBuilder builder = new AppBuilder().addCreateStudySetView().addStudySetView()
             .addAddFlashcardView().addViewFlashcardsView().addEditFlashcardView()
             .addCreateStudySetUseCase().addViewFlashcardsUseCase();
-        builder.buildPages(new UploadNotesInteractor(path -> "fixture"));
+        builder.buildPages(path -> "fixture", notes -> java.util.List.of());
         field(builder, "loginModel", LoginViewModel.class).setUser(new User("uid", "a@example.test"));
         InMemoryStudySetDataAccessObject dao = field(builder, "studySetDao", InMemoryStudySetDataAccessObject.class);
         entity.StudySet set = new entity.StudySet("id", "Saved"); dao.save("uid", set);
@@ -154,7 +153,7 @@ public class SessionViewsResetTest {
         AppBuilder builder = new AppBuilder().addCreateStudySetView().addStudySetView()
             .addAddFlashcardView().addViewFlashcardsView().addEditFlashcardView()
             .addCreateStudySetUseCase().addViewFlashcardsUseCase().addReviewViews();
-        JTabbedPane pages = builder.buildPages(new UploadNotesInteractor(path -> "fixture"));
+        JTabbedPane pages = builder.buildPages(path -> "fixture", notes -> java.util.List.of());
         LoginViewModel login = field(builder, "loginModel", LoginViewModel.class);
         User user = new User("uid", "a@example.test"); login.setUser(user); String scope = login.scope();
         InMemoryStudySetDataAccessObject dao = field(builder, "studySetDao", InMemoryStudySetDataAccessObject.class);
