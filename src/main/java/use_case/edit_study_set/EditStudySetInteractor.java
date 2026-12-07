@@ -69,9 +69,15 @@ public class EditStudySetInteractor implements EditStudySetInputBoundary {
         resultName = newName;
         break;
       }
-      case MOVE_BY:
-        dataAccess.move(userId, target.getId(), index + inputData.getDelta());
+      case MOVE_BY: {
+        int newIndex = index + inputData.getDelta();
+        if (newIndex < 0 || newIndex >= studySets.size()) {
+          presenter.prepareFailView("Invalid study set position.");
+          return;
+        }
+        dataAccess.move(userId, target.getId(), newIndex);
         break;
+      }
       default:
         presenter.prepareFailView("Please choose an editing option.");
         return;

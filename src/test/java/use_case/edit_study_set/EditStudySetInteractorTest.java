@@ -37,6 +37,10 @@ public class EditStudySetInteractorTest {
     interactor.execute(new EditStudySetInputData(userId, id, action, newName));
   }
 
+  private void moveBy(String userId, String id, int delta) {
+    interactor.execute(new EditStudySetInputData(userId, id, delta));
+  }
+
   private List<String> names(String userId) {
     final List<String> names = new ArrayList<>();
     for (StudySet studySet : dataAccess.getStudySets(userId)) {
@@ -157,8 +161,8 @@ public class EditStudySetInteractorTest {
 
   /** Moving up swaps a study set with the one above it. */
   @Test
-  public void moveUpMovesOnePlaceUp() {
-    edit(USER, "id-c", EditStudySetAction.MOVE_UP, null);
+  public void moveByNegativeOneMovesOnePlaceUp() {
+    moveBy(USER, "id-c", -1);
 
     assertNull(presenter.error);
     assertEquals(List.of("Alpha", "Gamma", "Beta"), names(USER));
@@ -167,8 +171,8 @@ public class EditStudySetInteractorTest {
 
   /** Moving down swaps a study set with the one below it. */
   @Test
-  public void moveDownMovesOnePlaceDown() {
-    edit(USER, "id-a", EditStudySetAction.MOVE_DOWN, null);
+  public void moveByPositiveOneMovesOnePlaceDown() {
+    moveBy(USER, "id-a", 1);
 
     assertNull(presenter.error);
     assertEquals(List.of("Beta", "Alpha", "Gamma"), names(USER));
@@ -177,21 +181,21 @@ public class EditStudySetInteractorTest {
 
   /** A study set already at the top cannot be moved up. */
   @Test
-  public void moveUpAtTopFails() {
-    edit(USER, "id-a", EditStudySetAction.MOVE_UP, null);
+  public void moveByNegativeOneAtTopFails() {
+    moveBy(USER, "id-a", -1);
 
     assertNull(presenter.success);
-    assertEquals("This study set is already at the top of the list.", presenter.error);
+    assertEquals("Invalid study set position.", presenter.error);
     assertEquals(List.of("Alpha", "Beta", "Gamma"), names(USER));
   }
 
   /** A study set already at the bottom cannot be moved down. */
   @Test
-  public void moveDownAtBottomFails() {
-    edit(USER, "id-c", EditStudySetAction.MOVE_DOWN, null);
+  public void moveByPositiveOneAtBottomFails() {
+    moveBy(USER, "id-c", 1);
 
     assertNull(presenter.success);
-    assertEquals("This study set is already at the bottom of the list.", presenter.error);
+    assertEquals("Invalid study set position.", presenter.error);
     assertEquals(List.of("Alpha", "Beta", "Gamma"), names(USER));
   }
 
