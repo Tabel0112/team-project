@@ -1,4 +1,4 @@
-package interface_adapter.view_flashcards;
+package interface_adapter.show_cards;
 
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
@@ -6,23 +6,23 @@ import java.beans.PropertyChangeSupport;
 /**
  * The View Model for the View Flashcards use case.
  */
-public class ViewFlashcardsViewModel {
+public class ShowCardsViewModel {
   public static final String STATE_PROPERTY = "state";
 
   private final PropertyChangeSupport support = new PropertyChangeSupport(this);
-  private final ViewFlashcardsState state = new ViewFlashcardsState();
+  private final ShowCardsState state = new ShowCardsState();
 
   /**
    * Creates a view model with no flashcards.
    */
-  public ViewFlashcardsViewModel() { }
+  public ShowCardsViewModel() { }
 
   /**
    * Returns the current state.
    *
    * @return the current state
    */
-  public ViewFlashcardsState getState() { return state; }
+  public ShowCardsState getState() { return state; }
 
   /**
    * Notifies all listeners that the state has changed.

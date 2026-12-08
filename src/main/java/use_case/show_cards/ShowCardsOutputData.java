@@ -1,4 +1,4 @@
-package use_case.view_flashcards;
+package use_case.show_cards;
 
 import java.util.List;
 
@@ -6,7 +6,7 @@ import java.util.List;
  * The Output Data for the View Flashcards use case. It holds plain copies of the
  * flashcards' text, so outer layers never see the entities themselves.
  */
-public class ViewFlashcardsOutputData {
+public class ShowCardsOutputData {
   private final String studySetName;
   private final List<Card> cards;
 
@@ -16,7 +16,7 @@ public class ViewFlashcardsOutputData {
    * @param studySetName the name of the study set
    * @param cards        the study set's flashcards, in order
    */
-  public ViewFlashcardsOutputData(String studySetName, List<Card> cards) {
+  public ShowCardsOutputData(String studySetName, List<Card> cards) {
     this.studySetName = studySetName;
     this.cards = List.copyOf(cards);
   }

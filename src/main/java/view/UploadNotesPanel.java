@@ -1,6 +1,5 @@
 package view;
 
-import entity.Flashcard;
 import interface_adapter.upload_notes.UploadNotesController;
 import interface_adapter.upload_notes.UploadNotesViewModel;
 import interface_adapter.upload_notes.UploadNotesState;
@@ -25,7 +24,7 @@ public final class UploadNotesPanel extends JPanel {
     private final JTextArea preview = new JTextArea();
 
 
-    private final BiConsumer<String, List<Flashcard>> onGenerated;
+    private final BiConsumer<String, List<UploadNotesState.Card>> onGenerated;
 
     /**
      * Builds the panel.
@@ -35,7 +34,7 @@ public final class UploadNotesPanel extends JPanel {
      * @param onGenerated receives the study set title and the flashcards the user picked
      */
     public UploadNotesPanel(UploadNotesController controller, UploadNotesViewModel model,
-                            BiConsumer<String, List<Flashcard>> onGenerated) {
+                            BiConsumer<String, List<UploadNotesState.Card>> onGenerated) {
         super(new BorderLayout(0, 14));
         setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
         this.onGenerated = onGenerated;
@@ -61,13 +60,13 @@ public final class UploadNotesPanel extends JPanel {
         });
     }
 
-    private List<Flashcard> reviewQuestions(List<Flashcard> cards) {
+    private List<UploadNotesState.Card> reviewQuestions(List<UploadNotesState.Card> cards) {
         JPanel questions = new JPanel();
         questions.setLayout(new BoxLayout(questions, BoxLayout.Y_AXIS));
         List<JCheckBox> choices = new ArrayList<>();
         JButton create = new JButton("Create study set");
         create.setEnabled(false);
-        for (Flashcard card : cards) {
+        for (UploadNotesState.Card card : cards) {
             String question = card.getQuestion().replace("&", "&amp;")
                     .replace("<", "&lt;").replace(">", "&gt;");
             JCheckBox choice = new JCheckBox("<html><body width='320'>" + question + "</body></html>");
@@ -86,7 +85,7 @@ public final class UploadNotesPanel extends JPanel {
         dialog.setVisible(true);
         dialog.dispose();
 
-        List<Flashcard> selected = new ArrayList<>();
+        List<UploadNotesState.Card> selected = new ArrayList<>();
         if (pane.getValue() == create) {
             for (int i = 0; i < choices.size(); i++) {
                 if (choices.get(i).isSelected()) {
@@ -132,13 +131,13 @@ public final class UploadNotesPanel extends JPanel {
                 status.setText(state.getError());
                 return;
             }
-            List<Flashcard> cards = state.getCards();
+            List<UploadNotesState.Card> cards = state.getCards();
             if (cards.isEmpty() || !isDisplayable()) {
                 status.setText("No questions available to review.");
                 return;
             }
             status.setText("Choose questions to include in your study set.");
-            List<Flashcard> selected = reviewQuestions(cards);
+            List<UploadNotesState.Card> selected = reviewQuestions(cards);
             if (selected.isEmpty()) {
                 status.setText("Import cancelled. No study set was created.");
                 return;

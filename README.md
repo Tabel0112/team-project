@@ -408,13 +408,13 @@ classDiagram
     AddFlashcardOutputBoundary <|.. AddFlashcardPresenter
     AddFlashcardInteractor --> AddFlashcardDataAccessInterface
     AddFlashcardDataAccessInterface <|.. InMemoryStudySetDataAccessObject
-    StudySetView --> ViewFlashcardsController
-    ViewFlashcardsController --> ViewFlashcardsInputBoundary
-    ViewFlashcardsInputBoundary <|.. ViewFlashcardsInteractor
-    ViewFlashcardsInteractor --> ViewFlashcardsOutputBoundary
-    ViewFlashcardsOutputBoundary <|.. ViewFlashcardsPresenter
-    ViewFlashcardsInteractor --> ViewFlashcardsDataAccessInterface
-    ViewFlashcardsDataAccessInterface <|.. InMemoryStudySetDataAccessObject
+    StudySetView --> ShowCardsController
+    ShowCardsController --> ShowCardsInputBoundary
+    ShowCardsInputBoundary <|.. ShowCardsInteractor
+    ShowCardsInteractor --> ShowCardsOutputBoundary
+    ShowCardsOutputBoundary <|.. ShowCardsPresenter
+    ShowCardsInteractor --> ShowCardsDataAccessInterface
+    ShowCardsDataAccessInterface <|.. InMemoryStudySetDataAccessObject
 ```
 
 Generate Flashcards from Lecture Notes (Use Case 2) starts when the user selects a PDF. The controller wraps its path in `UploadNotesInputData`. The interactor validates the file, reads its text, and generates candidate flashcards. It sends either the candidates or an error message to the presenter through the output boundary.
@@ -481,7 +481,7 @@ classDiagram
     DeleteFlashcardOutputBoundary <|.. DeleteFlashcardPresenter
     DeleteFlashcardInteractor --> DeleteFlashcardDataAccessInterface
     DeleteFlashcardDataAccessInterface <|.. InMemoryStudySetDataAccessObject
-    ViewFlashcardsView --> ReorderFlashcardsController
+    ShowCardsView --> ReorderFlashcardsController
     ReorderFlashcardsController --> ReorderFlashcardsInputBoundary
     ReorderFlashcardsInputBoundary <|.. ReorderFlashcardsInteractor
     ReorderFlashcardsInteractor --> ReorderFlashcardsOutputBoundary

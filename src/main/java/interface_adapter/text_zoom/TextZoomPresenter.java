@@ -13,7 +13,7 @@ public final class TextZoomPresenter implements TextZoomOutputBoundary {
 
   @Override
   public void present(TextZoomOutputData result) {
-    model.setState(new TextZoomState(result.percent, result.percent + "%",
+    model.setState(new ZoomState(result.percent, result.percent + "%",
         result.canZoomOut, result.canZoomIn));
   }
 }

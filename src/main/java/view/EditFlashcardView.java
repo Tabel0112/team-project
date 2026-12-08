@@ -2,7 +2,7 @@ package view;
 
 import interface_adapter.delete_flashcard.DeleteFlashcardController;
 import interface_adapter.edit_flashcard.EditFlashcardController;
-import interface_adapter.edit_flashcard.EditFlashcardState;
+import interface_adapter.edit_flashcard.EditCardState;
 import interface_adapter.edit_flashcard.EditFlashcardViewModel;
 
 import javax.swing.JButton;
@@ -56,7 +56,7 @@ public class EditFlashcardView extends JPanel implements PropertyChangeListener 
     form.actions(errorLabel, save, cancel, delete);
 
     save.addActionListener(e -> {
-      final EditFlashcardState state = viewModel.getState();
+      final EditCardState state = viewModel.getState();
       state.setQuestion(questionArea.getText());
       state.setAnswer(answerArea.getText());
       controller.execute(currentStudySetId.get(), state.getCardIndex(),
@@ -102,7 +102,7 @@ public class EditFlashcardView extends JPanel implements PropertyChangeListener 
    */
   @Override
   public void propertyChange(PropertyChangeEvent evt) {
-    final EditFlashcardState state = viewModel.getState();
+    final EditCardState state = viewModel.getState();
     if (state.getErrorMessage() == null) {
       questionArea.setText(state.getQuestion());
       answerArea.setText(state.getAnswer());

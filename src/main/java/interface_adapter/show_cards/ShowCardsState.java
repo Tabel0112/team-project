@@ -1,11 +1,11 @@
-package interface_adapter.view_flashcards;
+package interface_adapter.show_cards;
 
 import java.util.List;
 
 /**
  * The data shown by the flashcard list.
  */
-public class ViewFlashcardsState {
+public class ShowCardsState {
   private String studySetName = "";
   private List<Item> cards = List.of();
   private String errorMessage = null;
@@ -14,7 +14,7 @@ public class ViewFlashcardsState {
   /**
    * Creates an empty state.
    */
-  public ViewFlashcardsState() { }
+  public ShowCardsState() { }
 
   /**
    * Returns the study set's name.

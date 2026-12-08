@@ -2,7 +2,7 @@ package view;
 
 import interface_adapter.study_set.OpenSetState;
 import interface_adapter.study_set.StudySetViewModel;
-import interface_adapter.view_flashcards.ViewFlashcardsController;
+import interface_adapter.show_cards.ShowCardsController;
 
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
@@ -35,7 +35,7 @@ public class StudySetView extends JPanel implements PropertyChangeListener {
     navigation.add(controls);
   }
 
-  private ViewFlashcardsController viewFlashcardsController;
+  private ShowCardsController viewFlashcardsController;
 
   /**
    * Builds the view.
@@ -113,7 +113,7 @@ public class StudySetView extends JPanel implements PropertyChangeListener {
    *
    * @param viewFlashcardsController the controller to call when the user clicks View Flashcards
    */
-  public void setViewFlashcardsController(ViewFlashcardsController viewFlashcardsController) {
+  public void setViewFlashcardsController(ShowCardsController viewFlashcardsController) {
     this.viewFlashcardsController = viewFlashcardsController;
   }
 

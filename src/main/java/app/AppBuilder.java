@@ -21,7 +21,6 @@ import interface_adapter.cloud.CloudPresenter;
 import use_case.save_study_set.SaveAllStudySetsInteractor;
 import use_case.save_study_set.SaveStudySetInteractor;
 import use_case.load_study_sets.LoadStudySetsInteractor;
-import entity.Flashcard;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JOptionPane;
@@ -55,10 +54,10 @@ import interface_adapter.practice_study_set.PracticeStudySetViewModel;
 import interface_adapter.reorder_flashcards.ReorderFlashcardsController;
 import interface_adapter.reorder_flashcards.ReorderFlashcardsPresenter;
 import interface_adapter.study_set.StudySetViewModel;
-import interface_adapter.view_flashcards.ViewFlashcardsController;
-import interface_adapter.view_flashcards.ViewFlashcardsPresenter;
-import interface_adapter.view_flashcards.ViewFlashcardsState;
-import interface_adapter.view_flashcards.ViewFlashcardsViewModel;
+import interface_adapter.show_cards.ShowCardsController;
+import interface_adapter.show_cards.ShowCardsPresenter;
+import interface_adapter.show_cards.ShowCardsState;
+import interface_adapter.show_cards.ShowCardsViewModel;
 import interface_adapter.edit_study_set.EditStudySetController;
 import interface_adapter.edit_study_set.EditStudySetPresenter;
 import interface_adapter.edit_study_set.EditStudySetViewModel;
@@ -73,6 +72,7 @@ import interface_adapter.upload_notes.UploadNotesController;
 import use_case.upload_notes.PdfTextReader;
 import use_case.upload_notes.QuestionGenerator;
 import interface_adapter.upload_notes.UploadNotesPresenter;
+import interface_adapter.upload_notes.UploadNotesState;
 import interface_adapter.upload_notes.UploadNotesViewModel;
 import use_case.upload_notes.UploadNotesInteractor;
 import interface_adapter.card_history.CardHistoryPresenter;
@@ -88,8 +88,8 @@ import view.PracticeSummaryView;
 import view.ReviewStudySetsView;
 import view.StudySetView;
 import view.UploadNotesPanel;
-import use_case.view_flashcards.ViewFlashcardsInteractor;
-import view.ViewFlashcardsView;
+import use_case.show_cards.ShowCardsInteractor;
+import view.ShowCardsView;
 import view.ViewManager;
 
 import javax.swing.JFrame;
@@ -118,7 +118,7 @@ public class AppBuilder {
   private ExecutorService loginWorker;
   private CardHistoryController cardHistory;
   private CardHistoryButtons setHistoryButtons;
-  private ViewFlashcardsView viewFlashcardsView;
+  private ShowCardsView viewFlashcardsView;
   private UploadNotesPanel uploadNotesPanel;
   private PdfTextReader pdfReader;
   private QuestionGenerator questionGenerator;
@@ -135,7 +135,7 @@ public class AppBuilder {
   private StudySetView studySetView;
   private AddFlashcardViewModel addFlashcardViewModel;
   private AddFlashcardView addFlashcardView;
-  private ViewFlashcardsViewModel viewFlashcardsViewModel;
+  private ShowCardsViewModel viewFlashcardsViewModel;
   private EditFlashcardViewModel editFlashcardViewModel;
   private EditFlashcardView editFlashcardView;
 
@@ -305,8 +305,8 @@ public class AppBuilder {
    * @return this builder, for chaining
    */
   public AppBuilder addViewFlashcardsView() {
-    viewFlashcardsViewModel = new ViewFlashcardsViewModel();
-    viewFlashcardsView = new ViewFlashcardsView(viewFlashcardsViewModel, studySetView,
+    viewFlashcardsViewModel = new ShowCardsViewModel();
+    viewFlashcardsView = new ShowCardsView(viewFlashcardsViewModel, studySetView,
             this::openEditFlashcardForm, () -> studySetViewModel.getState().getStudySetId());
     return this;
   }
@@ -318,7 +318,7 @@ public class AppBuilder {
    * @param card      the flashcard the user chose to edit
    * @param cardIndex the flashcard's position in the open study set
    */
-  private void openEditFlashcardForm(ViewFlashcardsState.Item card, int cardIndex) {
+  private void openEditFlashcardForm(ShowCardsState.Item card, int cardIndex) {
     studySetViewModel.getState().setMessage("");
     studySetViewModel.firePropertyChanged();
     editFlashcardViewModel.getState().open(cardIndex, card.getQuestion(), card.getAnswer());
@@ -401,9 +401,9 @@ public class AppBuilder {
    * @return this builder, for chaining
    */
   public AppBuilder addViewFlashcardsUseCase() {
-    final ViewFlashcardsPresenter presenter = new ViewFlashcardsPresenter(viewFlashcardsViewModel);
-    final ViewFlashcardsInteractor interactor = new ViewFlashcardsInteractor(studySetDao, presenter);
-    final ViewFlashcardsController controller = new ViewFlashcardsController(interactor);
+    final ShowCardsPresenter presenter = new ShowCardsPresenter(viewFlashcardsViewModel);
+    final ShowCardsInteractor interactor = new ShowCardsInteractor(studySetDao, presenter);
+    final ShowCardsController controller = new ShowCardsController(interactor);
     studySetView.setViewFlashcardsController(controller);
     viewFlashcardsView.setHistoryButtons(new CardHistoryButtons(cardHistory,
             () -> studySetViewModel.getState().getStudySetId(),
@@ -621,19 +621,19 @@ public class AppBuilder {
     setTreeEnabled(uploadNotesPanel, loginModel.getUser() != null && !loginModel.isBusy());
   }
 
-  private void acceptGenerated(long generation, String title, List<Flashcard> cards) {
+  private void acceptGenerated(long generation, String title, List<UploadNotesState.Card> cards) {
     if (generation != sessionGeneration || currentUserId() == null) { return; }
     // Cloud requests capture immutable snapshots on the serial worker. Delay a PDF
     // result until that worker's operation finishes, so it cannot mutate the repo
     // while a snapshot/list/load is being captured or installed.
     if (loginModel.isBusy()) {
-      final List<Flashcard> captured = List.copyOf(cards);
+      final List<UploadNotesState.Card> captured = List.copyOf(cards);
       deferredGenerated.add(() -> acceptGenerated(generation, title, captured));
       return;
     }
     final List<String> questions = new ArrayList<>();
     final List<String> answers = new ArrayList<>();
-    for (Flashcard card : cards) {
+    for (UploadNotesState.Card card : cards) {
       questions.add(card.getQuestion());
       answers.add(card.getAnswer());
     }

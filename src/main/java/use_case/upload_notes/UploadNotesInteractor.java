@@ -5,6 +5,7 @@ import entity.Flashcard;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -35,7 +36,11 @@ public final class UploadNotesInteractor implements UploadNotesInputBoundary {
     @Override
     public void generate(UploadNotesInputData input) {
         try {
-            output.prepareSuccessView(new UploadNotesOutputData(generate(input.getFile())));
+            final List<UploadNotesOutputData.Card> cards = new ArrayList<>();
+            for (Flashcard card : generate(input.getFile())) {
+                cards.add(new UploadNotesOutputData.Card(card.getQuestion(), card.getAnswer()));
+            }
+            output.prepareSuccessView(new UploadNotesOutputData(cards));
         } catch (IOException | InterruptedException failure) {
             if (failure instanceof InterruptedException) {
                 Thread.currentThread().interrupt();
