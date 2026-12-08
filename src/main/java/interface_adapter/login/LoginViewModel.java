@@ -15,11 +15,29 @@ public final class LoginViewModel {
   public String getMessage() { return message; }
   public String scope() { return user == null ? null : user.getId() + ":" + generation; }
   public void setUser(Account user) {
-    // Reauthentication still invalidates callbacks started in the earlier session.
-    this.user = user; generation++; fire();
+    changeAccount(user);
+    fire();
   }
   public void setBusy(boolean busy) { this.busy = busy; fire(); }
   public void message(String message) { this.message = message; fire(); }
+
+  void updateAuthentication(boolean busy, String message) {
+    this.busy = busy;
+    this.message = message;
+    fire();
+  }
+
+  void finishAccountChange(Account user, String message) {
+    changeAccount(user);
+    updateAuthentication(false, message);
+  }
+
+  private void changeAccount(Account user) {
+    this.user = user;
+    // Reauthentication still invalidates callbacks started in the earlier session.
+    generation++;
+  }
+
   private void fire() { changes.firePropertyChange("state", null, this); }
   public void addPropertyChangeListener(PropertyChangeListener listener) {
     changes.addPropertyChangeListener(listener);

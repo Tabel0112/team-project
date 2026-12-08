@@ -509,10 +509,15 @@ Login (Use Case 5) and Save and Load Study Sets (Use Case 6) depend on interface
 ```mermaid
 classDiagram
     LoginPanel --> LoginController
+    LoginPanel --> LoginViewModel
     LoginController --> LoginInputBoundary
+    LoginController --> LoginInteraction
+    LoginInteraction <|.. LoginPresenter
     LoginInputBoundary <|.. LoginInteractor
     LoginInteractor --> LoginOutputBoundary
     LoginOutputBoundary <|.. LoginPresenter
+    LoginPresenter --> LoginViewModel
+    LoginInteractor --> LoginWorkspace
     LoginInteractor --> LoginDataAccessInterface
     LoginDataAccessInterface <|.. SupabaseGateway
     CloudPanel --> CloudController
