@@ -106,8 +106,8 @@ public class ZoomLayoutTest {
   @Test
   public void extraFlashcardsScrollInsideListAndKeepDetailsInPlace() throws Exception {
     SwingUtilities.invokeAndWait(() -> {
-      ViewFlashcardsView view = new ViewFlashcardsView(
-          new interface_adapter.view_flashcards.ViewFlashcardsViewModel(), new JPanel(),
+      ShowCardsView view = new ShowCardsView(
+          new interface_adapter.show_cards.ShowCardsViewModel(), new JPanel(),
           (item, index) -> { }, () -> "set");
       java.awt.BorderLayout layout = (java.awt.BorderLayout) view.getLayout();
       JScrollPane listScroll = (JScrollPane) layout.getLayoutComponent(java.awt.BorderLayout.CENTER);

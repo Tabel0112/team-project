@@ -1,13 +1,13 @@
-package use_case.view_flashcards;
+package use_case.show_cards;
 
 /**
  * The input boundary for the View Flashcards use case.
  */
-public interface ViewFlashcardsInputBoundary {
+public interface ShowCardsInputBoundary {
   /**
    * Executes the use case.
    *
    * @param inputData the id of the study set whose flashcards to show
    */
-  void execute(ViewFlashcardsInputData inputData);
+  void execute(ShowCardsInputData inputData);
 }

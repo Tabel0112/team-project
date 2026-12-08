@@ -1,4 +1,4 @@
-package use_case.view_flashcards;
+package use_case.show_cards;
 
 import data_access.InMemoryStudySetDataAccessObject;
 import entity.Flashcard;
@@ -13,10 +13,10 @@ import static org.junit.Assert.*;
 /**
  * Tests for the View Flashcards part of Use Case 1.
  */
-public class ViewFlashcardsInteractorTest {
+public class ShowCardsInteractorTest {
     private final InMemoryStudySetDataAccessObject dao = new InMemoryStudySetDataAccessObject();
     private final RecordingPresenter presenter = new RecordingPresenter();
-    private final ViewFlashcardsInteractor interactor = new ViewFlashcardsInteractor(dao, presenter);
+    private final ShowCardsInteractor interactor = new ShowCardsInteractor(dao, presenter);
     private StudySet studySet;
 
     @Before public void setUp() {
@@ -30,7 +30,7 @@ public class ViewFlashcardsInteractorTest {
         view("set-1");
         assertNull(presenter.error);
         assertEquals("Biology", presenter.output.getStudySetName());
-        final List<ViewFlashcardsOutputData.Card> cards = presenter.output.getCards();
+        final List<ShowCardsOutputData.Card> cards = presenter.output.getCards();
         assertEquals(2, cards.size());
         assertCard(cards.get(0), "What is DNA?", "A molecule");
         assertCard(cards.get(1), "What is RNA?", "Another molecule");
@@ -64,19 +64,19 @@ public class ViewFlashcardsInteractorTest {
     }
 
     private void view(String studySetId) {
-        interactor.execute(new ViewFlashcardsInputData(studySetId));
+        interactor.execute(new ShowCardsInputData(studySetId));
     }
 
-    private static void assertCard(ViewFlashcardsOutputData.Card card, String question, String answer) {
+    private static void assertCard(ShowCardsOutputData.Card card, String question, String answer) {
         assertEquals(question, card.getQuestion());
         assertEquals(answer, card.getAnswer());
     }
 
-    private static class RecordingPresenter implements ViewFlashcardsOutputBoundary {
-        ViewFlashcardsOutputData output;
+    private static class RecordingPresenter implements ShowCardsOutputBoundary {
+        ShowCardsOutputData output;
         String error;
 
-        @Override public void prepareSuccessView(ViewFlashcardsOutputData outputData) {
+        @Override public void prepareSuccessView(ShowCardsOutputData outputData) {
             output = outputData;
         }
 

@@ -23,7 +23,7 @@ public class TextZoomTest {
     }
   }
 
-  private void assertState(TextZoomState state, int percent) {
+  private void assertState(ZoomState state, int percent) {
     assertEquals(percent, state.percent);
     assertEquals(percent + "%", state.label);
     assertEquals(percent > 50, state.canZoomOut);

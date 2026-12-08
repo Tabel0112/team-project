@@ -1,8 +1,8 @@
 package view;
 
 import interface_adapter.reorder_flashcards.ReorderFlashcardsController;
-import interface_adapter.view_flashcards.ViewFlashcardsState;
-import interface_adapter.view_flashcards.ViewFlashcardsViewModel;
+import interface_adapter.show_cards.ShowCardsState;
+import interface_adapter.show_cards.ShowCardsViewModel;
 
 import javax.swing.BorderFactory;
 import javax.swing.DefaultListCellRenderer;
@@ -32,16 +32,16 @@ import java.util.function.Supplier;
  * question shows that flashcard's question and answer, and Edit opens it for editing.
  * Dragging a question changes its position in the study set.
  */
-public class ViewFlashcardsView extends JPanel implements PropertyChangeListener {
-  private final ViewFlashcardsViewModel viewModel;
+public class ShowCardsView extends JPanel implements PropertyChangeListener {
+  private final ShowCardsViewModel viewModel;
   private final Component parent;
-  private final DefaultListModel<ViewFlashcardsState.Item> listModel = new DefaultListModel<>();
-  private final JList<ViewFlashcardsState.Item> questionList = new JList<>(listModel);
+  private final DefaultListModel<ShowCardsState.Item> listModel = new DefaultListModel<>();
+  private final JList<ShowCardsState.Item> questionList = new JList<>(listModel);
   private final JLabel hintLabel = new JLabel(" ");
   private final JTextArea questionArea = createCardArea();
   private final JTextArea answerArea = createCardArea();
   private final JButton editButton = new JButton("Edit");
-  private final DragToReorder<ViewFlashcardsState.Item> drag;
+  private final DragToReorder<ShowCardsState.Item> drag;
   private ReorderFlashcardsController reorderController;
   private JDialog dialog;
   private final JPanel buttons = new JPanel();
@@ -55,8 +55,8 @@ public class ViewFlashcardsView extends JPanel implements PropertyChangeListener
    * @param onEdit    run with the selected flashcard and its position when the user clicks Edit
    * @param currentStudySetId supplies the id of the open study set
    */
-  public ViewFlashcardsView(ViewFlashcardsViewModel viewModel, Component parent,
-                            ObjIntConsumer<ViewFlashcardsState.Item> onEdit,
+  public ShowCardsView(ShowCardsViewModel viewModel, Component parent,
+                            ObjIntConsumer<ShowCardsState.Item> onEdit,
                             Supplier<String> currentStudySetId) {
     this.viewModel = viewModel;
     this.parent = parent;
@@ -80,7 +80,7 @@ public class ViewFlashcardsView extends JPanel implements PropertyChangeListener
     });
 
     editButton.addActionListener(e -> {
-      final ViewFlashcardsState.Item selected = questionList.getSelectedValue();
+      final ShowCardsState.Item selected = questionList.getSelectedValue();
       final int index = questionList.getSelectedIndex();
       dialog.setVisible(false);
       onEdit.accept(selected, index);
@@ -136,7 +136,7 @@ public class ViewFlashcardsView extends JPanel implements PropertyChangeListener
    */
   @Override
   public void propertyChange(PropertyChangeEvent evt) {
-    final ViewFlashcardsState state = viewModel.getState();
+    final ShowCardsState state = viewModel.getState();
     if (state.getErrorMessage() != null) {
       JOptionPane.showMessageDialog(parent, state.getErrorMessage(), "Error",
           JOptionPane.ERROR_MESSAGE);
@@ -166,9 +166,9 @@ public class ViewFlashcardsView extends JPanel implements PropertyChangeListener
    *
    * @param state the state holding the flashcards to list
    */
-  private void showCards(ViewFlashcardsState state) {
+  private void showCards(ShowCardsState state) {
     listModel.clear();
-    for (ViewFlashcardsState.Item item : state.getCards()) {
+    for (ShowCardsState.Item item : state.getCards()) {
       listModel.addElement(item);
     }
   }
@@ -179,7 +179,7 @@ public class ViewFlashcardsView extends JPanel implements PropertyChangeListener
    */
   private void showSelectedCard() {
     if (historyButtons != null) { historyButtons.refresh(); }
-    final ViewFlashcardsState.Item selected = questionList.getSelectedValue();
+    final ShowCardsState.Item selected = questionList.getSelectedValue();
     questionArea.setText(selected == null ? "" : selected.getQuestion());
     answerArea.setText(selected == null ? "" : selected.getAnswer());
     editButton.setEnabled(selected != null);

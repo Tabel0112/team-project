@@ -1,15 +1,15 @@
-package use_case.view_flashcards;
+package use_case.show_cards;
 
 /**
  * The output boundary for the View Flashcards use case.
  */
-public interface ViewFlashcardsOutputBoundary {
+public interface ShowCardsOutputBoundary {
   /**
    * Prepares the success view for the use case.
    *
    * @param outputData the study set's name and its flashcards
    */
-  void prepareSuccessView(ViewFlashcardsOutputData outputData);
+  void prepareSuccessView(ShowCardsOutputData outputData);
 
   /**
    * Prepares the fail view for the use case.

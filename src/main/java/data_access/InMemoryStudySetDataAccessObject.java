@@ -12,7 +12,7 @@ import use_case.delete_flashcard.DeleteFlashcardDataAccessInterface;
 import use_case.edit_flashcard.EditFlashcardDataAccessInterface;
 import use_case.practice_study_set.PracticeStudySetDataAccessInterface;
 import use_case.reorder_flashcards.ReorderFlashcardsDataAccessInterface;
-import use_case.view_flashcards.ViewFlashcardsDataAccessInterface;
+import use_case.show_cards.ShowCardsDataAccessInterface;
 import use_case.cloud.*;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -23,7 +23,7 @@ import java.util.Set;
 
 /** Shared local working repository. Its legacy save method registers a draft, never a cloud write. */
 public class InMemoryStudySetDataAccessObject implements CreateStudySetDataAccessInterface,
-    AddFlashcardDataAccessInterface, ViewFlashcardsDataAccessInterface,
+    AddFlashcardDataAccessInterface, ShowCardsDataAccessInterface,
     EditFlashcardDataAccessInterface, DeleteFlashcardDataAccessInterface,
     PracticeStudySetDataAccessInterface, ReorderFlashcardsDataAccessInterface,
     EditStudySetDataAccessInterface, LocalHistory, WorkingStudySets, CardHistoryDataAccessInterface {

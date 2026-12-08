@@ -7,7 +7,7 @@ import use_case.save_study_set.*;
 import use_case.load_study_sets.*;
 import use_case.create_study_set.*;
 import use_case.add_flashcard.*;
-import use_case.view_flashcards.*;
+import use_case.show_cards.*;
 import use_case.edit_flashcard.*;
 import use_case.delete_flashcard.*;
 import java.util.*;
@@ -116,10 +116,10 @@ public class SaveStudySetTest {
       public void prepareSuccessView(AddFlashcardOutputData data) { assertEquals(2, data.getCardCount()); }
       public void prepareFailView(String error) { fail(error); }
     }).execute(new AddFlashcardInputData(created[0], "manual", "answer"));
-    new ViewFlashcardsInteractor(local, new ViewFlashcardsOutputBoundary() {
-      public void prepareSuccessView(ViewFlashcardsOutputData data) { assertEquals(2, data.getCards().size()); }
+    new ShowCardsInteractor(local, new ShowCardsOutputBoundary() {
+      public void prepareSuccessView(ShowCardsOutputData data) { assertEquals(2, data.getCards().size()); }
       public void prepareFailView(String error) { fail(error); }
-    }).execute(new ViewFlashcardsInputData(created[0]));
+    }).execute(new ShowCardsInputData(created[0]));
     assertEquals(2, local.pendingOrCapture(user, created[0]).upserts.size());
     assertTrue(local.hasUnsaved(user));
   }

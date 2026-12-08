@@ -1,11 +1,11 @@
-package use_case.view_flashcards;
+package use_case.show_cards;
 
 import entity.StudySet;
 
 /**
  * The storage operations the View Flashcards use case needs.
  */
-public interface ViewFlashcardsDataAccessInterface {
+public interface ShowCardsDataAccessInterface {
   /**
    * Finds a study set by its id.
    *

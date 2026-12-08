@@ -1,9 +1,9 @@
-package use_case.view_flashcards;
+package use_case.show_cards;
 
 /**
  * The data the View Flashcards use case needs to run.
  */
-public class ViewFlashcardsInputData {
+public class ShowCardsInputData {
   private final String studySetId;
 
   /**
@@ -11,7 +11,7 @@ public class ViewFlashcardsInputData {
    *
    * @param studySetId the id of the study set whose flashcards to show
    */
-  public ViewFlashcardsInputData(String studySetId) {
+  public ShowCardsInputData(String studySetId) {
     this.studySetId = studySetId;
   }
 

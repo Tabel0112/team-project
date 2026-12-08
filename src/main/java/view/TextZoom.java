@@ -13,7 +13,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.KeyStroke;
 import interface_adapter.text_zoom.TextZoomController;
-import interface_adapter.text_zoom.TextZoomState;
+import interface_adapter.text_zoom.ZoomState;
 import interface_adapter.text_zoom.TextZoomViewModel;
 
 /** Window-wide text zoom with shared keyboard and button actions. */
@@ -65,7 +65,7 @@ public final class TextZoom extends JPanel {
     root.getActionMap().put(action, action);
   }
 
-  private void display(TextZoomState state) {
+  private void display(ZoomState state) {
     currentPercent = state.percent;
     percentage.setText(state.label);
     smaller.setEnabled(state.canZoomOut);

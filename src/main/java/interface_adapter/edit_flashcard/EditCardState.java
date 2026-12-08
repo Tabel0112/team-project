@@ -3,7 +3,7 @@ package interface_adapter.edit_flashcard;
 /**
  * The data shown by the Edit Flashcard view.
  */
-public class EditFlashcardState {
+public class EditCardState {
   private int cardIndex = -1;
   private String question = "";
   private String answer = "";
@@ -12,7 +12,7 @@ public class EditFlashcardState {
   /**
    * Creates a state with no flashcard being edited.
    */
-  public EditFlashcardState() { }
+  public EditCardState() { }
 
   /**
    * Starts editing a flashcard, filling the form with its current text.

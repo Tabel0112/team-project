@@ -1,4 +1,4 @@
-package use_case.view_flashcards;
+package use_case.show_cards;
 
 import entity.Flashcard;
 import entity.StudySet;
@@ -9,9 +9,9 @@ import java.util.List;
 /**
  * The Interactor for the View Flashcards use case.
  */
-public class ViewFlashcardsInteractor implements ViewFlashcardsInputBoundary {
-  private final ViewFlashcardsDataAccessInterface dataAccess;
-  private final ViewFlashcardsOutputBoundary presenter;
+public class ShowCardsInteractor implements ShowCardsInputBoundary {
+  private final ShowCardsDataAccessInterface dataAccess;
+  private final ShowCardsOutputBoundary presenter;
 
   /**
    * Creates the interactor.
@@ -19,8 +19,8 @@ public class ViewFlashcardsInteractor implements ViewFlashcardsInputBoundary {
    * @param dataAccess storage for study sets
    * @param presenter  receives the success or failure result
    */
-  public ViewFlashcardsInteractor(ViewFlashcardsDataAccessInterface dataAccess,
-                                  ViewFlashcardsOutputBoundary presenter) {
+  public ShowCardsInteractor(ShowCardsDataAccessInterface dataAccess,
+                                  ShowCardsOutputBoundary presenter) {
     this.dataAccess = dataAccess;
     this.presenter = presenter;
   }
@@ -32,17 +32,17 @@ public class ViewFlashcardsInteractor implements ViewFlashcardsInputBoundary {
    * @param inputData the id of the study set whose flashcards to show
    */
   @Override
-  public void execute(ViewFlashcardsInputData inputData) {
+  public void execute(ShowCardsInputData inputData) {
     final StudySet studySet = dataAccess.getStudySetById(inputData.getStudySetId());
     if (studySet == null) {
       presenter.prepareFailView("Could not find the study set. Please open it and try again.");
       return;
     }
 
-    final List<ViewFlashcardsOutputData.Card> cards = new ArrayList<>();
+    final List<ShowCardsOutputData.Card> cards = new ArrayList<>();
     for (Flashcard flashcard : studySet.getCardsList().getCards()) {
-      cards.add(new ViewFlashcardsOutputData.Card(flashcard.getQuestion(), flashcard.getAnswer()));
+      cards.add(new ShowCardsOutputData.Card(flashcard.getQuestion(), flashcard.getAnswer()));
     }
-    presenter.prepareSuccessView(new ViewFlashcardsOutputData(studySet.getName(), cards));
+    presenter.prepareSuccessView(new ShowCardsOutputData(studySet.getName(), cards));
   }
 }

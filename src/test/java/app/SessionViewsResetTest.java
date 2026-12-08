@@ -6,6 +6,7 @@ import entity.User;
 import interface_adapter.create_study_set.CreateStudySetViewModel;
 import interface_adapter.edit_flashcard.EditFlashcardViewModel;
 import interface_adapter.login.LoginViewModel;
+import interface_adapter.upload_notes.UploadNotesState;
 import interface_adapter.ViewManagerModel;
 import interface_adapter.add_flashcard.AddFlashcardViewModel;
 import interface_adapter.cloud.CloudController;
@@ -13,7 +14,7 @@ import interface_adapter.cloud.CloudPresenter;
 import interface_adapter.create_study_set.CreateSetState;
 import interface_adapter.practice_study_set.PracticeStudySetViewModel;
 import interface_adapter.study_set.StudySetViewModel;
-import interface_adapter.view_flashcards.ViewFlashcardsViewModel;
+import interface_adapter.show_cards.ShowCardsViewModel;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.List;
@@ -51,20 +52,20 @@ public class SessionViewsResetTest {
         login.setUser(new User("account-a", "a@example.test"));
         UploadNotesPanel oldPanel = field(builder, "uploadNotesPanel", UploadNotesPanel.class);
         @SuppressWarnings("unchecked")
-        BiConsumer<String, List<Flashcard>> result = field(oldPanel, "onGenerated", BiConsumer.class);
-        result.accept("Account A notes", List.of(new Flashcard("Private Q", "Private A")));
+        BiConsumer<String, List<UploadNotesState.Card>> result = field(oldPanel, "onGenerated", BiConsumer.class);
+        result.accept("Account A notes", List.of(new UploadNotesState.Card("Private Q", "Private A")));
         InMemoryStudySetDataAccessObject dao = field(builder, "studySetDao", InMemoryStudySetDataAccessObject.class);
         assertEquals(1, dao.getStudySets("account-a").size());
         EditFlashcardViewModel edit = field(builder, "editFlashcardViewModel", EditFlashcardViewModel.class);
         edit.getState().open(0, "Private Q", "Private A"); edit.firePropertyChanged();
-        ViewFlashcardsViewModel oldPreview = field(builder, "viewFlashcardsViewModel", ViewFlashcardsViewModel.class);
+        ShowCardsViewModel oldPreview = field(builder, "viewFlashcardsViewModel", ShowCardsViewModel.class);
         oldPreview.getState().setStudySetName("Account A notes");
         dao.clear(); login.setUser(null);
         Method reset = AppBuilder.class.getDeclaredMethod("clearSessionViews");
         reset.setAccessible(true); reset.invoke(builder);
         assertNotSame(oldPanel, field(builder, "uploadNotesPanel", UploadNotesPanel.class));
-        assertNotSame(oldPreview, field(builder, "viewFlashcardsViewModel", ViewFlashcardsViewModel.class));
-        view.ViewFlashcardsView rebuilt = field(builder, "viewFlashcardsView", view.ViewFlashcardsView.class);
+        assertNotSame(oldPreview, field(builder, "viewFlashcardsViewModel", ShowCardsViewModel.class));
+        view.ShowCardsView rebuilt = field(builder, "viewFlashcardsView", view.ShowCardsView.class);
         assertNotNull(field(rebuilt, "reorderController",
             interface_adapter.reorder_flashcards.ReorderFlashcardsController.class));
         assertEquals("", oldPreview.getState().getStudySetName());
@@ -73,13 +74,13 @@ public class SessionViewsResetTest {
         assertTrue(field(builder, "createStudySetViewModel", CreateStudySetViewModel.class)
             .getState().getStudySets().isEmpty());
         login.setUser(new User("account-b", "b@example.test"));
-        result.accept("Stale account A notes", List.of(new Flashcard("Old Q", "Old A")));
+        result.accept("Stale account A notes", List.of(new UploadNotesState.Card("Old Q", "Old A")));
         assertFalse(dao.hasStudySets());
         assertTrue(dao.getStudySets("account-b").isEmpty());
         UploadNotesPanel currentPanel = field(builder, "uploadNotesPanel", UploadNotesPanel.class);
         @SuppressWarnings("unchecked")
-        BiConsumer<String, List<Flashcard>> current = field(currentPanel, "onGenerated", BiConsumer.class);
-        current.accept("Account B notes", List.of(new Flashcard("New Q", "New A")));
+        BiConsumer<String, List<UploadNotesState.Card>> current = field(currentPanel, "onGenerated", BiConsumer.class);
+        current.accept("Account B notes", List.of(new UploadNotesState.Card("New Q", "New A")));
         assertEquals(1, dao.getStudySets("account-b").size());
         assertTrue(dao.getStudySets("account-a").isEmpty());
       } catch (ReflectiveOperationException exception) { throw new AssertionError(exception); }
@@ -119,8 +120,8 @@ public class SessionViewsResetTest {
         model.setBusy(true);
         UploadNotesPanel panel = field(builder, "uploadNotesPanel", UploadNotesPanel.class);
         @SuppressWarnings("unchecked")
-        BiConsumer<String, List<Flashcard>> result = field(panel, "onGenerated", BiConsumer.class);
-        result.accept("Deferred PDF", List.of(new Flashcard("Q", "A")));
+        BiConsumer<String, List<UploadNotesState.Card>> result = field(panel, "onGenerated", BiConsumer.class);
+        result.accept("Deferred PDF", List.of(new UploadNotesState.Card("Q", "A")));
         assertTrue(dao.getStudySets("uid").isEmpty());
         model.setBusy(false);
         assertEquals(1, dao.getStudySets("uid").size());
@@ -176,9 +177,9 @@ public class SessionViewsResetTest {
         ViewManagerModel review = field(builder, "reviewViewManagerModel", ViewManagerModel.class);
         review.setActiveView(PracticeStudySetView.VIEW_NAME);
         UploadNotesPanel oldPanel = field(builder, "uploadNotesPanel", UploadNotesPanel.class);
-        ViewFlashcardsViewModel oldPreview = field(builder, "viewFlashcardsViewModel", ViewFlashcardsViewModel.class);
+        ShowCardsViewModel oldPreview = field(builder, "viewFlashcardsViewModel", ShowCardsViewModel.class);
         @SuppressWarnings("unchecked")
-        BiConsumer<String, List<Flashcard>> pdf = field(oldPanel, "onGenerated", BiConsumer.class);
+        BiConsumer<String, List<UploadNotesState.Card>> pdf = field(oldPanel, "onGenerated", BiConsumer.class);
         Tasks worker = new Tasks(), ui = new Tasks(); final boolean[] offline = {true};
         final int[] lists = {0}, loads = {0};
         LoadStudySetsDataAccessInterface cloud = new LoadStudySetsDataAccessInterface() {
@@ -206,7 +207,7 @@ public class SessionViewsResetTest {
         assertEquals(EditFlashcardView.VIEW_NAME, views.getActiveView()); assertEquals(2, pages.getSelectedIndex());
         assertEquals("Typed edit", edit.getState().getQuestion()); assertEquals("Typed name", name.getText());
         offline[0] = false;
-        controller.refresh(() -> { pdf.accept("During prompt", List.of(new Flashcard("Q", "A"))); return true; });
+        controller.refresh(() -> { pdf.accept("During prompt", List.of(new UploadNotesState.Card("Q", "A"))); return true; });
         assertEquals(1, field(builder, "deferredGenerated", List.class).size());
         worker.drain(); assertEquals(EditFlashcardView.VIEW_NAME, views.getActiveView());
         ui.drain();
@@ -215,10 +216,10 @@ public class SessionViewsResetTest {
         assertEquals(ReviewStudySetsView.VIEW_NAME, review.getActiveView()); assertEquals(0, practice.getState().getCardCount());
         assertEquals("", set.getState().getStudySetId()); assertEquals("", edit.getState().getQuestion());
         assertEquals("", add.getState().getQuestion()); assertEquals("", name.getText());
-        assertNotSame(oldPreview, field(builder, "viewFlashcardsViewModel", ViewFlashcardsViewModel.class));
+        assertNotSame(oldPreview, field(builder, "viewFlashcardsViewModel", ShowCardsViewModel.class));
         assertNotSame(oldPanel, field(builder, "uploadNotesPanel", UploadNotesPanel.class));
         assertTrue(field(builder, "deferredGenerated", List.class).isEmpty());
-        pdf.accept("Late result", List.of(new Flashcard("Old", "A")));
+        pdf.accept("Late result", List.of(new UploadNotesState.Card("Old", "A")));
         assertFalse(dao.hasUnsaved("uid")); assertEquals(1, list.getState().getStudySets().size());
         assertEquals("fresh", list.getState().getStudySets().get(0).getId());
         assertEquals(1, list.getState().getStudySets().get(0).getCardCount()); assertEquals(1, loads[0]);

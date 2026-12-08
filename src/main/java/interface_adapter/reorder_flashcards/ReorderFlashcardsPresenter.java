@@ -1,7 +1,7 @@
 package interface_adapter.reorder_flashcards;
 
-import interface_adapter.view_flashcards.ViewFlashcardsState;
-import interface_adapter.view_flashcards.ViewFlashcardsViewModel;
+import interface_adapter.show_cards.ShowCardsState;
+import interface_adapter.show_cards.ShowCardsViewModel;
 import use_case.reorder_flashcards.ReorderFlashcardsOutputBoundary;
 import use_case.reorder_flashcards.ReorderFlashcardsOutputData;
 
@@ -13,14 +13,14 @@ import java.util.List;
  * list's view model, so the open pop-up shows the new order straight away.
  */
 public class ReorderFlashcardsPresenter implements ReorderFlashcardsOutputBoundary {
-  private final ViewFlashcardsViewModel viewModel;
+  private final ShowCardsViewModel viewModel;
 
   /**
    * Creates the presenter.
    *
    * @param viewModel the flashcard list's view model
    */
-  public ReorderFlashcardsPresenter(ViewFlashcardsViewModel viewModel) {
+  public ReorderFlashcardsPresenter(ShowCardsViewModel viewModel) {
     this.viewModel = viewModel;
   }
 
@@ -31,12 +31,12 @@ public class ReorderFlashcardsPresenter implements ReorderFlashcardsOutputBounda
    */
   @Override
   public void prepareSuccessView(ReorderFlashcardsOutputData outputData) {
-    final List<ViewFlashcardsState.Item> items = new ArrayList<>();
+    final List<ShowCardsState.Item> items = new ArrayList<>();
     for (ReorderFlashcardsOutputData.Card card : outputData.getCards()) {
-      items.add(new ViewFlashcardsState.Item(card.getQuestion(), card.getAnswer()));
+      items.add(new ShowCardsState.Item(card.getQuestion(), card.getAnswer()));
     }
 
-    final ViewFlashcardsState state = viewModel.getState();
+    final ShowCardsState state = viewModel.getState();
     state.setCards(items);
     state.setSelectedIndex(outputData.getMovedIndex());
     state.setErrorMessage(null);

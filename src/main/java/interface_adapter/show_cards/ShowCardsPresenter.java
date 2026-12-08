@@ -1,7 +1,7 @@
-package interface_adapter.view_flashcards;
+package interface_adapter.show_cards;
 
-import use_case.view_flashcards.ViewFlashcardsOutputBoundary;
-import use_case.view_flashcards.ViewFlashcardsOutputData;
+import use_case.show_cards.ShowCardsOutputBoundary;
+import use_case.show_cards.ShowCardsOutputData;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -9,15 +9,15 @@ import java.util.List;
 /**
  * Turns the View Flashcards use case's results into updates to the view model.
  */
-public class ViewFlashcardsPresenter implements ViewFlashcardsOutputBoundary {
-  private final ViewFlashcardsViewModel viewModel;
+public class ShowCardsPresenter implements ShowCardsOutputBoundary {
+  private final ShowCardsViewModel viewModel;
 
   /**
    * Creates the presenter.
    *
    * @param viewModel the flashcard list's view model
    */
-  public ViewFlashcardsPresenter(ViewFlashcardsViewModel viewModel) {
+  public ShowCardsPresenter(ShowCardsViewModel viewModel) {
     this.viewModel = viewModel;
   }
 
@@ -27,13 +27,13 @@ public class ViewFlashcardsPresenter implements ViewFlashcardsOutputBoundary {
    * @param outputData the study set's name and its flashcards
    */
   @Override
-  public void prepareSuccessView(ViewFlashcardsOutputData outputData) {
-    final List<ViewFlashcardsState.Item> items = new ArrayList<>();
-    for (ViewFlashcardsOutputData.Card card : outputData.getCards()) {
-      items.add(new ViewFlashcardsState.Item(card.getQuestion(), card.getAnswer()));
+  public void prepareSuccessView(ShowCardsOutputData outputData) {
+    final List<ShowCardsState.Item> items = new ArrayList<>();
+    for (ShowCardsOutputData.Card card : outputData.getCards()) {
+      items.add(new ShowCardsState.Item(card.getQuestion(), card.getAnswer()));
     }
 
-    final ViewFlashcardsState state = viewModel.getState();
+    final ShowCardsState state = viewModel.getState();
     state.setStudySetName(outputData.getStudySetName());
     state.setCards(items);
     state.setSelectedIndex(-1);

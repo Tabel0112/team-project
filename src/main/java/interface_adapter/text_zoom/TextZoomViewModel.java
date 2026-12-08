@@ -6,12 +6,12 @@ import java.beans.PropertyChangeSupport;
 /** Stores the zoom control state and notifies listeners when it changes. */
 public final class TextZoomViewModel {
     private final PropertyChangeSupport changes = new PropertyChangeSupport(this);
-    private TextZoomState state;
+    private ZoomState state;
 
-    public TextZoomState getState() { return state; }
+    public ZoomState getState() { return state; }
 
-    public void setState(TextZoomState next) {
-        TextZoomState previous = state;
+    public void setState(ZoomState next) {
+        ZoomState previous = state;
         state = next;
         changes.firePropertyChange("state", previous, next);
     }
