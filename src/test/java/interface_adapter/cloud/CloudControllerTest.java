@@ -23,18 +23,20 @@ import use_case.save_study_set.SaveAllStudySetsOutputData;
 import view.CloudPanel;
 import use_case.load_study_sets.LoadStudySetsInputBoundary;
 import use_case.login.LoginDataAccessInterface;
+import use_case.login.LoginInputBoundary;
+import use_case.login.LoginInputData;
 import use_case.login.LoginInteractor;
 import static org.junit.Assert.*;
 
 public class CloudControllerTest {
   @Test public void asyncCloudRequestBlocksDuplicateSaveLogoutAndAuthOnSharedModel() {
-    LoginViewModel model = new LoginViewModel(); model.setUser(new User("user", "email"));
+    LoginViewModel model = new LoginViewModel(); model.setUser(new LoginViewModel.Account("user", "email"));
     Tasks worker = new Tasks(), ui = new Tasks();
     InMemoryStudySetDataAccessObject local = new InMemoryStudySetDataAccessObject();
     local.save("user", new StudySet("set", "Course"));
     final int[] calls = {0}; Auth auth = new Auth();
     CloudController controller = new CloudController(input -> { calls[0]++; }, new LoadStub(), model, worker, ui);
-    LoginController login = new LoginController(input -> fail(), auth, model, worker, ui, local::clear);
+    LoginController login = new LoginController(logoutOnly(auth), model, worker, ui, local::clear);
     controller.save("set");
     assertTrue(model.isBusy()); assertEquals(0, calls[0]);
     controller.save("different"); login.logout();
@@ -57,7 +59,7 @@ public class CloudControllerTest {
     CloudController cloud = new CloudController(input -> { },
         new LoadStub() { @Override public void list(String user) { lists[0]++; } }, model, worker, ui);
     LoginController controller = new LoginController(new LoginInteractor(auth, new LoginPresenter(model, ui)),
-        auth, model, worker, ui, () -> { }, cloud::list);
+        model, worker, ui, () -> { }, cloud::list);
     controller.login("student@example.test", "example".toCharArray(), false);
     cloud.list(); assertEquals(1, worker.tasks.size());
     worker.drain(); assertNull(model.getUser()); ui.drain();
@@ -88,7 +90,7 @@ public class CloudControllerTest {
               List.of(new use_case.cloud.SetSnapshot.Card("card", "Q", "A", 0)))));
         }, presenter), model, worker, ui);
     LoginController login = new LoginController(new LoginInteractor(auth, new LoginPresenter(model, ui)),
-        auth, model, worker, ui, () -> fail("No clearing on reauthentication"), cloud::list);
+        model, worker, ui, () -> fail("No clearing on reauthentication"), cloud::list);
     login.login("student@example.test", "fixture".toCharArray(), false);
     worker.drain(); ui.drain();
     assertTrue(model.isBusy()); assertTrue(list.getState().getStudySets().isEmpty());
@@ -109,7 +111,7 @@ public class CloudControllerTest {
   }
   @Test public void saveAllButtonNeedsNoOpenSetAndBusyWorkerGuardsQueuedDeletionUntilExplicitLogout() throws Exception {
     SwingUtilities.invokeAndWait(() -> {
-      LoginViewModel model = new LoginViewModel(); model.setUser(new User("user", "email"));
+      LoginViewModel model = new LoginViewModel(); model.setUser(new LoginViewModel.Account("user", "email"));
       Tasks worker = new Tasks(), ui = new Tasks();
       InMemoryStudySetDataAccessObject local = new InMemoryStudySetDataAccessObject();
       local.mergeSummaries("user", List.of(new SetSummary("remote", "Remote")));
@@ -119,7 +121,7 @@ public class CloudControllerTest {
       CloudController controller = new CloudController(input -> fail("No single-set save"), user -> {
         assertEquals("user", user); batches[0]++;
       }, new LoadStub(), model, worker, ui);
-      LoginController login = new LoginController(input -> fail(), new Auth(), model, worker, ui, local::clear);
+      LoginController login = new LoginController(logoutOnly(new Auth()), model, worker, ui, local::clear);
       CloudPanel panel = new CloudPanel(model, controller, () -> true);
       JButton saveAll = null;
       for (java.awt.Component child : panel.getComponents()) {
@@ -158,7 +160,7 @@ public class CloudControllerTest {
     assertEquals("Saved study set order.", model.getMessage());
   }
   @Test public void cancelledRefreshMarksBusyBeforePromptAndDoesNotChangeStatusOrQueueAnyRequest() {
-    LoginViewModel model = new LoginViewModel(); model.setUser(new User("user", "email"));
+    LoginViewModel model = new LoginViewModel(); model.setUser(new LoginViewModel.Account("user", "email"));
     Tasks worker = new Tasks(), ui = new Tasks(); String previous = model.getMessage();
     CloudController controller = new CloudController(input -> fail(), new LoadStub() {
       @Override public void list(String user) { fail("No list on cancellation"); }
@@ -175,7 +177,7 @@ public class CloudControllerTest {
     assertEquals("user", model.getUser().getId());
   }
   @Test public void acceptedRefreshUsesSeparateBackgroundBoundaryUntilUiResultsFinish() {
-    LoginViewModel model = new LoginViewModel(); model.setUser(new User("user", "email"));
+    LoginViewModel model = new LoginViewModel(); model.setUser(new LoginViewModel.Account("user", "email"));
     Tasks worker = new Tasks(), ui = new Tasks(); final int[] refreshes = {0};
     CloudController controller = new CloudController(input -> fail(), new LoadStub() {
       @Override public void list(String user) { fail("Explicit refresh must reset through its own boundary"); }
@@ -201,5 +203,11 @@ public class CloudControllerTest {
     public User login(String email, char[] password, String required) throws CloudException { return null; }
     public void signup(String email, char[] password) { }
     public void forgetSession() { }
+  }
+  private static LoginInputBoundary logoutOnly(LoginDataAccessInterface auth) {
+    return new LoginInputBoundary() {
+      @Override public void execute(LoginInputData input) { fail("No login expected"); }
+      @Override public void logout() { auth.forgetSession(); }
+    };
   }
 }

@@ -2,7 +2,6 @@ package app;
 
 import data_access.InMemoryStudySetDataAccessObject;
 import entity.Flashcard;
-import entity.User;
 import interface_adapter.create_study_set.CreateStudySetViewModel;
 import interface_adapter.edit_flashcard.EditFlashcardViewModel;
 import interface_adapter.login.LoginViewModel;
@@ -49,7 +48,7 @@ public class SessionViewsResetTest {
             .addCreateStudySetUseCase().addViewFlashcardsUseCase();
         builder.buildPages(path -> "fixture", notes -> java.util.List.of());
         LoginViewModel login = field(builder, "loginModel", LoginViewModel.class);
-        login.setUser(new User("account-a", "a@example.test"));
+        login.setUser(new LoginViewModel.Account("account-a", "a@example.test"));
         UploadNotesPanel oldPanel = field(builder, "uploadNotesPanel", UploadNotesPanel.class);
         @SuppressWarnings("unchecked")
         BiConsumer<String, List<UploadNotesState.Card>> result = field(oldPanel, "onGenerated", BiConsumer.class);
@@ -73,7 +72,7 @@ public class SessionViewsResetTest {
         assertEquals("", edit.getState().getQuestion());
         assertTrue(field(builder, "createStudySetViewModel", CreateStudySetViewModel.class)
             .getState().getStudySets().isEmpty());
-        login.setUser(new User("account-b", "b@example.test"));
+        login.setUser(new LoginViewModel.Account("account-b", "b@example.test"));
         result.accept("Stale account A notes", List.of(new UploadNotesState.Card("Old Q", "Old A")));
         assertFalse(dao.hasStudySets());
         assertTrue(dao.getStudySets("account-b").isEmpty());
@@ -93,7 +92,7 @@ public class SessionViewsResetTest {
             .addAddFlashcardView().addViewFlashcardsView().addEditFlashcardView()
             .addCreateStudySetUseCase().addViewFlashcardsUseCase();
         builder.buildPages(path -> "fixture", notes -> java.util.List.of());
-        field(builder, "loginModel", LoginViewModel.class).setUser(new User("uid", "a@example.test"));
+        field(builder, "loginModel", LoginViewModel.class).setUser(new LoginViewModel.Account("uid", "a@example.test"));
         CreateStudySetView view = field(builder, "createStudySetView", CreateStudySetView.class);
         JTextField name = field(view, "nameField", JTextField.class);
         name.setText("Unsubmitted name");
@@ -115,7 +114,7 @@ public class SessionViewsResetTest {
             .addCreateStudySetUseCase().addViewFlashcardsUseCase();
         builder.buildPages(path -> "fixture", notes -> java.util.List.of());
         LoginViewModel model = field(builder, "loginModel", LoginViewModel.class);
-        model.setUser(new User("uid", "a@example.test"));
+        model.setUser(new LoginViewModel.Account("uid", "a@example.test"));
         InMemoryStudySetDataAccessObject dao = field(builder, "studySetDao", InMemoryStudySetDataAccessObject.class);
         model.setBusy(true);
         UploadNotesPanel panel = field(builder, "uploadNotesPanel", UploadNotesPanel.class);
@@ -136,7 +135,7 @@ public class SessionViewsResetTest {
             .addAddFlashcardView().addViewFlashcardsView().addEditFlashcardView()
             .addCreateStudySetUseCase().addViewFlashcardsUseCase();
         builder.buildPages(path -> "fixture", notes -> java.util.List.of());
-        field(builder, "loginModel", LoginViewModel.class).setUser(new User("uid", "a@example.test"));
+        field(builder, "loginModel", LoginViewModel.class).setUser(new LoginViewModel.Account("uid", "a@example.test"));
         InMemoryStudySetDataAccessObject dao = field(builder, "studySetDao", InMemoryStudySetDataAccessObject.class);
         entity.StudySet set = new entity.StudySet("id", "Saved"); dao.save("uid", set);
         dao.acknowledge(dao.pendingOrCapture("uid", "id"), 1);
@@ -157,7 +156,7 @@ public class SessionViewsResetTest {
             .addCreateStudySetUseCase().addViewFlashcardsUseCase().addReviewViews();
         JTabbedPane pages = builder.buildPages(path -> "fixture", notes -> java.util.List.of());
         LoginViewModel login = field(builder, "loginModel", LoginViewModel.class);
-        User user = new User("uid", "a@example.test"); login.setUser(user); String scope = login.scope();
+        LoginViewModel.Account user = new LoginViewModel.Account("uid", "a@example.test"); login.setUser(user); String scope = login.scope();
         InMemoryStudySetDataAccessObject dao = field(builder, "studySetDao", InMemoryStudySetDataAccessObject.class);
         entity.StudySet draft = new entity.StudySet("draft", "Local draft"); dao.save("uid", draft);
         CreateStudySetViewModel list = field(builder, "createStudySetViewModel", CreateStudySetViewModel.class);

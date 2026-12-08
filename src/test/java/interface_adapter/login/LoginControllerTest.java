@@ -6,6 +6,8 @@ import java.util.Queue;
 import java.util.concurrent.Executor;
 import org.junit.Test;
 import use_case.login.LoginDataAccessInterface;
+import use_case.login.LoginInputBoundary;
+import use_case.login.LoginInputData;
 import use_case.login.LoginInteractor;
 import static org.junit.Assert.*;
 
@@ -15,7 +17,7 @@ public class LoginControllerTest {
     LoginViewModel model = new LoginViewModel();
     Auth auth = new Auth();
     LoginController controller = new LoginController(new LoginInteractor(auth, new LoginPresenter(model, ui)),
-        auth, model, worker, ui, () -> { });
+        model, worker, ui, () -> { });
     char[] password = "fixture".toCharArray();
     controller.login("a@example.test", password, false);
     assertTrue(model.isBusy()); assertEquals(0, auth.attempts); assertNull(model.getUser());
@@ -31,13 +33,13 @@ public class LoginControllerTest {
     worker.next(); assertEquals("uid", auth.required); ui.drain();
   }
   @Test public void logoutForgetsSessionAndClearsLocalWorkBeforePublishingAnonymousState() {
-    LoginViewModel model = new LoginViewModel(); model.setUser(new User("uid", "a@example.test"));
+    LoginViewModel model = new LoginViewModel(); model.setUser(new LoginViewModel.Account("uid", "a@example.test"));
     String oldScope = model.scope(); Auth auth = new Auth(); boolean[] cleared = {false};
-    LoginController controller = new LoginController(input -> { }, auth, model,
+    LoginController controller = new LoginController(logoutOnly(auth), model,
         Runnable::run, Runnable::run, () -> { assertNotNull(model.getUser()); cleared[0] = true; });
     controller.logout();
     assertTrue(auth.forgot); assertTrue(cleared[0]); assertNull(model.getUser()); assertNull(model.scope());
-    model.setUser(new User("uid", "a@example.test")); assertNotEquals(oldScope, model.scope());
+    model.setUser(new LoginViewModel.Account("uid", "a@example.test")); assertNotEquals(oldScope, model.scope());
   }
   private static class Auth implements LoginDataAccessInterface {
     int attempts; String required; boolean forgot;
@@ -52,5 +54,11 @@ public class LoginControllerTest {
     public void execute(Runnable task) { tasks.add(task); }
     void next() { tasks.remove().run(); }
     void drain() { while (!tasks.isEmpty()) { next(); } }
+  }
+  private static LoginInputBoundary logoutOnly(LoginDataAccessInterface auth) {
+    return new LoginInputBoundary() {
+      @Override public void execute(LoginInputData input) { fail("No login expected"); }
+      @Override public void logout() { auth.forgetSession(); }
+    };
   }
 }

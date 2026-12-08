@@ -1,6 +1,5 @@
 package interface_adapter.login;
 
-import entity.User;
 import java.util.concurrent.Executor;
 import use_case.login.LoginOutputBoundary;
 import use_case.login.LoginOutputData;
@@ -16,7 +15,7 @@ public final class LoginPresenter implements LoginOutputBoundary {
   }
   @Override public void loggedIn(LoginOutputData output) {
     ui.execute(() -> {
-      model.setUser(new User(output.userId, output.email));
+      model.setUser(new LoginViewModel.Account(output.userId, output.email));
       model.message("Logged in. Preparing your study sets and flashcards...");
     });
   }

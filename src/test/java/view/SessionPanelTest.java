@@ -1,6 +1,5 @@
 package view;
 
-import entity.User;
 import interface_adapter.login.LoginViewModel;
 import javax.swing.*;
 import org.junit.Test;
@@ -21,7 +20,7 @@ public class SessionPanelTest {
       model.setBusy(true);
       model.message("Logging in...");
       assertTrue(login.isVisible());
-      model.setUser(new User("id", "student@example.com"));
+      model.setUser(new LoginViewModel.Account("id", "student@example.com"));
       assertTrue(workspace.isVisible());
       assertFalse(login.isVisible());
       model.setBusy(false);
