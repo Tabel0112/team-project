@@ -1,13 +1,14 @@
 package use_case.load_study_sets;
 
-import use_case.cloud.*;
+import use_case.cloud.CloudException;
+import use_case.cloud.SetSnapshot;
 
 /** Loads complete working copies once; only confirmed Refresh discards local work. */
 public final class LoadStudySetsInteractor implements LoadStudySetsInputBoundary {
-  private final WorkingStudySets local;
+  private final LoadStudySetsWorkspace local;
   private final LoadStudySetsDataAccessInterface cloud;
   private final LoadStudySetsOutputBoundary output;
-  public LoadStudySetsInteractor(WorkingStudySets local, LoadStudySetsDataAccessInterface cloud,
+  public LoadStudySetsInteractor(LoadStudySetsWorkspace local, LoadStudySetsDataAccessInterface cloud,
                                 LoadStudySetsOutputBoundary output) {
     this.local = local; this.cloud = cloud; this.output = output;
   }

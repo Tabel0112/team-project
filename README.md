@@ -504,7 +504,7 @@ classDiagram
     CreateStudySetInteractor --> StudySetFactory
 ```
 
-Login (Use Case 5) and Save and Load Study Sets (Use Case 6) depend on interfaces declared by their use cases. All of their data access interfaces are implemented by the Supabase gateway, and `AppBuilder` connects them to Swing.
+Login (Use Case 5) and Save and Load Study Sets (Use Case 6) depend on interfaces declared by their use cases. The Supabase gateway implements their data access interfaces. `AppBuilder` connects them to Swing and shares a single worker and busy state across login, save, and load.
 
 ```mermaid
 classDiagram
@@ -520,14 +520,19 @@ classDiagram
     LoginInteractor --> LoginWorkspace
     LoginInteractor --> LoginDataAccessInterface
     LoginDataAccessInterface <|.. SupabaseGateway
-    CloudPanel --> CloudController
-    CloudController --> SaveStudySetInputBoundary
+    CloudPanel --> SaveStudySetController
+    CloudPanel --> LoadStudySetsController
+    SaveStudySetController --> SessionRequests
+    LoadStudySetsController --> SessionRequests
+    SaveStudySetController --> SaveStudySetInputBoundary
     SaveStudySetInputBoundary <|.. SaveStudySetInteractor
-    CloudController --> SaveAllStudySetsInputBoundary
+    SaveStudySetController --> SaveAllStudySetsInputBoundary
     SaveAllStudySetsInputBoundary <|.. SaveAllStudySetsInteractor
-    CloudController --> LoadStudySetsInputBoundary
+    LoadStudySetsController --> LoadStudySetsInputBoundary
     LoadStudySetsInputBoundary <|.. LoadStudySetsInteractor
     SaveStudySetInteractor --> SaveStudySetDataAccessInterface
+    LoadStudySetsInteractor --> LoadStudySetsWorkspace
+    LoadStudySetsWorkspace <|.. InMemoryStudySetDataAccessObject
     LoadStudySetsInteractor --> LoadStudySetsDataAccessInterface
     SaveStudySetDataAccessInterface <|.. SupabaseGateway
     SaveAllStudySetsInteractor --> SaveAllStudySetsDataAccessInterface
@@ -536,10 +541,10 @@ classDiagram
     LoadStudySetsDataAccessInterface <|.. SupabaseGateway
     SaveStudySetInteractor --> SaveStudySetOutputBoundary
     LoadStudySetsInteractor --> LoadStudySetsOutputBoundary
-    SaveStudySetOutputBoundary <|.. CloudPresenter
+    SaveStudySetOutputBoundary <|.. SaveStudySetPresenter
     SaveAllStudySetsInteractor --> SaveAllStudySetsOutputBoundary
-    SaveAllStudySetsOutputBoundary <|.. CloudPresenter
-    LoadStudySetsOutputBoundary <|.. CloudPresenter
+    SaveAllStudySetsOutputBoundary <|.. SaveStudySetPresenter
+    LoadStudySetsOutputBoundary <|.. LoadStudySetsPresenter
 ```
 
 ### Sequence Diagrams
@@ -548,14 +553,16 @@ classDiagram
 sequenceDiagram
     actor Student
     participant UI as Swing UI
-    participant Controller as CloudController
+    participant Controller as SaveStudySetController
+    participant Requests as SessionRequests
     participant Save as SaveAllStudySetsInteractor
     participant Store as WorkingStudySets
     participant Cloud as SupabaseGateway
-    participant Presenter as CloudPresenter
+    participant Presenter as SaveStudySetPresenter
     Student->>UI: Click Save All
     UI->>Controller: saveAll()
-    Controller->>Save: execute(userId)
+    Controller->>Requests: Submit save for the current account
+    Requests->>Save: execute(userId) on the session worker
     loop Queued deletions first
         Save->>Cloud: Resolve any pending first-save receipt, then delete exact set ID
         alt Deletion confirmed
@@ -585,7 +592,7 @@ sequenceDiagram
         end
     end
     Save->>Presenter: savedAll(batch outcome)
-    Presenter-->>UI: Show counts and any partial failure
+    Presenter-->>UI: Show counts and any partial failure on the event thread
 ```
 
 ---

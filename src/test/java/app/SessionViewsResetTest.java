@@ -8,8 +8,9 @@ import interface_adapter.login.LoginViewModel;
 import interface_adapter.upload_notes.UploadNotesState;
 import interface_adapter.ViewManagerModel;
 import interface_adapter.add_flashcard.AddFlashcardViewModel;
-import interface_adapter.cloud.CloudController;
-import interface_adapter.cloud.CloudPresenter;
+import interface_adapter.SessionRequests;
+import interface_adapter.load_study_sets.LoadStudySetsController;
+import interface_adapter.load_study_sets.LoadStudySetsPresenter;
 import interface_adapter.create_study_set.CreateSetState;
 import interface_adapter.practice_study_set.PracticeStudySetViewModel;
 import interface_adapter.study_set.StudySetViewModel;
@@ -191,12 +192,14 @@ public class SessionViewsResetTest {
           }
         };
         Method reset = AppBuilder.class.getDeclaredMethod("resetAfterRefresh"); reset.setAccessible(true);
-        CloudPresenter presenter = new CloudPresenter(login, list, set, views, ui, () -> {
+        LoadStudySetsPresenter presenter = new LoadStudySetsPresenter(login::message, list, set, views, ui, () -> {
           assertTrue(SwingUtilities.isEventDispatchThread()); assertTrue(login.isBusy());
           try { reset.invoke(builder); } catch (ReflectiveOperationException exception) { throw new AssertionError(exception); }
         });
-        CloudController controller = new CloudController(input -> fail(),
-            new LoadStudySetsInteractor(dao, cloud, presenter), login, worker, ui);
+        SessionRequests requests = new SessionRequests(() -> login.getUser().getId(), login::isBusy,
+            login::setBusy, login::message, worker, ui);
+        LoadStudySetsController controller = new LoadStudySetsController(
+            new LoadStudySetsInteractor(dao, cloud, presenter), requests);
         controller.refresh(() -> false);
         assertTrue(worker.tasks.isEmpty()); assertEquals(0, lists[0]);
         assertSame(draft, dao.getStudySetById("draft")); assertEquals("Typed name", name.getText());
