@@ -472,7 +472,7 @@ public class AppBuilder {
         new SaveAllStudySetsInteractor(studySetDao, gateway, cloudPresenter),
         new LoadStudySetsInteractor(studySetDao, gateway, cloudPresenter), loginModel,
         loginWorker, SwingUtilities::invokeLater);
-    loginController = new LoginController(new LoginInteractor(gateway, presenter), gateway,
+    loginController = new LoginController(new LoginInteractor(gateway, presenter),
         loginModel, loginWorker, SwingUtilities::invokeLater, studySetDao::clear, () -> {
           cloudController.list();
           focusHomeAfterLogin = true;

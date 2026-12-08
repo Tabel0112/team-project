@@ -2,30 +2,27 @@ package interface_adapter.login;
 
 import java.util.Arrays;
 import java.util.concurrent.Executor;
-import use_case.login.LoginDataAccessInterface;
 import use_case.login.LoginInputBoundary;
 import use_case.login.LoginInputData;
 
 /** Captures login input on the UI thread and runs authentication on a serial worker. */
 public final class LoginController {
   private final LoginInputBoundary login;
-  private final LoginDataAccessInterface auth;
   private final LoginViewModel model;
   private final Executor worker;
   private final Executor ui;
   private final Runnable clearLocal;
   private final Runnable authenticated;
 
-  public LoginController(LoginInputBoundary login, LoginDataAccessInterface auth,
+  public LoginController(LoginInputBoundary login,
       LoginViewModel model, Executor worker, Executor ui, Runnable clearLocal) {
-    this(login, auth, model, worker, ui, clearLocal, () -> { });
+    this(login, model, worker, ui, clearLocal, () -> { });
   }
 
-  public LoginController(LoginInputBoundary login, LoginDataAccessInterface auth,
+  public LoginController(LoginInputBoundary login,
       LoginViewModel model, Executor worker, Executor ui, Runnable clearLocal, Runnable authenticated) {
     this.authenticated = authenticated;
     this.login = login;
-    this.auth = auth;
     this.model = model;
     this.worker = worker;
     this.ui = ui;
@@ -67,7 +64,7 @@ public final class LoginController {
   /** Called only after the application has confirmed discarding local work. */
   public void logout() {
     if (model.isBusy()) { return; }
-    auth.forgetSession();
+    login.logout();
     clearLocal.run();
     model.setUser(null);
     model.message("Logged out. Log in to load your saved study sets.");

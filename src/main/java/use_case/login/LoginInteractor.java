@@ -27,4 +27,5 @@ public final class LoginInteractor implements LoginInputBoundary {
       if (input.password != null) { Arrays.fill(input.password, '\0'); }
     }
   }
+  @Override public void logout() { auth.forgetSession(); }
 }
