@@ -10,6 +10,7 @@ import use_case.create_study_set.CreateStudySetDataAccessInterface;
 import use_case.edit_study_set.EditStudySetDataAccessInterface;
 import use_case.delete_flashcard.DeleteFlashcardDataAccessInterface;
 import use_case.edit_flashcard.EditFlashcardDataAccessInterface;
+import use_case.load_study_sets.LoadStudySetsWorkspace;
 import use_case.practice_study_set.PracticeStudySetDataAccessInterface;
 import use_case.reorder_flashcards.ReorderFlashcardsDataAccessInterface;
 import use_case.show_cards.ShowCardsDataAccessInterface;
@@ -26,7 +27,8 @@ public class InMemoryStudySetDataAccessObject implements CreateStudySetDataAcces
     AddFlashcardDataAccessInterface, ShowCardsDataAccessInterface,
     EditFlashcardDataAccessInterface, DeleteFlashcardDataAccessInterface,
     PracticeStudySetDataAccessInterface, ReorderFlashcardsDataAccessInterface,
-    EditStudySetDataAccessInterface, LocalHistory, WorkingStudySets, CardHistoryDataAccessInterface {
+    EditStudySetDataAccessInterface, LocalHistory, WorkingStudySets, LoadStudySetsWorkspace,
+    CardHistoryDataAccessInterface {
   private final Map<String, Map<String, StudySet>> sets = new LinkedHashMap<>();
   private final Map<String, Map<String, SetSummary>> indexes = new LinkedHashMap<>();
   private final Map<String, SetSnapshot> baselines = new LinkedHashMap<>();

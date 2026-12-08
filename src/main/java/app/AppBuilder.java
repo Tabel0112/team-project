@@ -16,8 +16,11 @@ import interface_adapter.text_zoom.TextZoomPresenter;
 import interface_adapter.text_zoom.TextZoomViewModel;
 import use_case.text_zoom.TextZoomInteractor;
 import view.CloudPanel;
-import interface_adapter.cloud.CloudController;
-import interface_adapter.cloud.CloudPresenter;
+import interface_adapter.SessionRequests;
+import interface_adapter.load_study_sets.LoadStudySetsController;
+import interface_adapter.load_study_sets.LoadStudySetsPresenter;
+import interface_adapter.save_study_set.SaveStudySetController;
+import interface_adapter.save_study_set.SaveStudySetPresenter;
 import use_case.save_study_set.SaveAllStudySetsInteractor;
 import use_case.save_study_set.SaveStudySetInteractor;
 import use_case.load_study_sets.LoadStudySetsInteractor;
@@ -113,7 +116,7 @@ public class AppBuilder {
 
   private final LoginViewModel loginModel = new LoginViewModel();
   private LoginController loginController;
-  private CloudController cloudController;
+  private LoadStudySetsController loadStudySetsController;
   private final List<Runnable> deferredGenerated = new ArrayList<>();
   private ExecutorService loginWorker;
   private CardHistoryController cardHistory;
@@ -188,7 +191,7 @@ public class AppBuilder {
    * @param item the study set that was clicked
    */
   private void openStudySet(CreateSetState.Item item) {
-    if (cloudController != null) { cloudController.open(item.getId()); }
+    if (loadStudySetsController != null) { loadStudySetsController.open(item.getId()); }
   }
 
   /**
@@ -464,16 +467,14 @@ public class AppBuilder {
     loginWorker = Executors.newSingleThreadExecutor(task -> {
       Thread thread = new Thread(task, "authentication-worker"); thread.setDaemon(true); return thread;
     });
-    final CloudPresenter cloudPresenter = new CloudPresenter(loginModel, createStudySetViewModel,
-        studySetViewModel, viewManagerModel, SwingUtilities::invokeLater, this::resetAfterRefresh);
+    final SessionRequests requests = new SessionRequests(this::currentUserId, loginModel::isBusy,
+        loginModel::setBusy, loginModel::message, loginWorker, SwingUtilities::invokeLater);
+    final SaveStudySetController saveStudySetController = createSaveStudySetController(gateway, requests);
+    loadStudySetsController = createLoadStudySetsController(gateway, requests);
     addPracticeStudySetUseCase();
-    cloudController = new CloudController(new SaveStudySetInteractor(studySetDao, gateway, cloudPresenter),
-        new SaveAllStudySetsInteractor(studySetDao, gateway, cloudPresenter),
-        new LoadStudySetsInteractor(studySetDao, gateway, cloudPresenter), loginModel,
-        loginWorker, SwingUtilities::invokeLater);
     loginController = createLoginController(gateway);
     JTabbedPane pages = buildPages(new PdfBoxTextReader(), new GeminiQuestions());
-    JPanel cloudActions = new CloudPanel(loginModel, cloudController,
+    JPanel cloudActions = new CloudPanel(loginModel, saveStudySetController, loadStudySetsController,
         () -> JOptionPane.showConfirmDialog(frame,
             "Discard all unsaved changes and reload from your account?", "Refresh study sets",
             JOptionPane.OK_CANCEL_OPTION, JOptionPane.WARNING_MESSAGE) == JOptionPane.OK_OPTION);
@@ -508,6 +509,21 @@ public class AppBuilder {
     return frame;
   }
 
+  private SaveStudySetController createSaveStudySetController(SupabaseGateway gateway, SessionRequests requests) {
+    final SaveStudySetPresenter presenter = new SaveStudySetPresenter(
+        loginModel::message, studySetViewModel, SwingUtilities::invokeLater);
+    return new SaveStudySetController(
+        new SaveStudySetInteractor(studySetDao, gateway, presenter),
+        new SaveAllStudySetsInteractor(studySetDao, gateway, presenter), requests);
+  }
+
+  private LoadStudySetsController createLoadStudySetsController(SupabaseGateway gateway, SessionRequests requests) {
+    final LoadStudySetsPresenter presenter = new LoadStudySetsPresenter(loginModel::message,
+        createStudySetViewModel, studySetViewModel, viewManagerModel, SwingUtilities::invokeLater,
+        this::resetAfterRefresh);
+    return new LoadStudySetsController(new LoadStudySetsInteractor(studySetDao, gateway, presenter), requests);
+  }
+
   private LoginController createLoginController(SupabaseGateway gateway) {
     final LoginPresenter presenter = new LoginPresenter(loginModel, task -> {
       if (SwingUtilities.isEventDispatchThread()) {
@@ -517,7 +533,7 @@ public class AppBuilder {
         SwingUtilities.invokeLater(task);
       }
     }, () -> {
-      cloudController.list();
+      loadStudySetsController.list();
       focusHomeAfterLogin = true;
       focusHomeWhenReady();
     });

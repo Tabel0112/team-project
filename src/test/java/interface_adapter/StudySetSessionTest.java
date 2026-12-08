@@ -1,4 +1,4 @@
-package interface_adapter.cloud;
+package interface_adapter;
 
 import data_access.InMemoryStudySetDataAccessObject;
 import entity.StudySet;
@@ -6,8 +6,11 @@ import entity.User;
 import interface_adapter.login.LoginController;
 import interface_adapter.login.LoginPresenter;
 import interface_adapter.login.LoginViewModel;
-import interface_adapter.ViewManagerModel;
 import interface_adapter.create_study_set.CreateStudySetViewModel;
+import interface_adapter.load_study_sets.LoadStudySetsController;
+import interface_adapter.load_study_sets.LoadStudySetsPresenter;
+import interface_adapter.save_study_set.SaveStudySetController;
+import interface_adapter.save_study_set.SaveStudySetPresenter;
 import interface_adapter.study_set.StudySetViewModel;
 import java.util.ArrayDeque;
 import java.util.Queue;
@@ -26,17 +29,21 @@ import use_case.login.LoginDataAccessInterface;
 import use_case.login.LoginInteractor;
 import static org.junit.Assert.*;
 
-public class CloudControllerTest {
+public class StudySetSessionTest {
   @Test public void asyncCloudRequestBlocksDuplicateSaveLogoutAndAuthOnSharedModel() {
     LoginViewModel model = new LoginViewModel(); model.setUser(new LoginViewModel.Account("user", "email"));
     Tasks worker = new Tasks(), ui = new Tasks();
     InMemoryStudySetDataAccessObject local = new InMemoryStudySetDataAccessObject();
     local.save("user", new StudySet("set", "Course"));
     final int[] calls = {0}; Auth auth = new Auth();
-    CloudController controller = new CloudController(input -> { calls[0]++; }, new LoadStub(), model, worker, ui);
-    LoginPresenter loginPresenter = new LoginPresenter(model, ui, () -> fail("No login expected"));
-    LoginController login = new LoginController(new LoginInteractor(auth, local::clear, loginPresenter),
-        loginPresenter, worker);
+    SaveStudySetController controller = new SaveStudySetController(input -> {
+      assertEquals("user", input.userId);
+      assertEquals("set", input.setId);
+      calls[0]++;
+    }, user -> fail("No batch save expected"), requests(model, worker, ui));
+    LoginPresenter presenter = new LoginPresenter(model, ui, () -> fail("No login expected"));
+    LoginController login = new LoginController(new LoginInteractor(auth, local::clear, presenter),
+        presenter, worker);
     controller.save("set");
     assertTrue(model.isBusy()); assertEquals(0, calls[0]);
     controller.save("different"); login.logout();
@@ -56,13 +63,14 @@ public class CloudControllerTest {
         return new User("user", email);
       }
     };
-    CloudController cloud = new CloudController(input -> { },
-        new LoadStub() { @Override public void list(String user) { lists[0]++; } }, model, worker, ui);
-    LoginPresenter loginPresenter = new LoginPresenter(model, ui, cloud::list);
-    LoginController controller = new LoginController(new LoginInteractor(auth, () -> { }, loginPresenter),
+    LoadStudySetsController load = new LoadStudySetsController(
+        new LoadStub() { @Override public void list(String user) { lists[0]++; } }, requests(model, worker, ui));
+    LoginPresenter loginPresenter = new LoginPresenter(model, ui, load::list);
+    LoginController controller = new LoginController(
+        new LoginInteractor(auth, () -> fail("Login must keep the workspace"), loginPresenter),
         loginPresenter, worker);
     controller.login("student@example.test", "example".toCharArray(), false);
-    cloud.list(); assertEquals(1, worker.tasks.size());
+    load.list(); assertEquals(1, worker.tasks.size());
     worker.drain(); assertNull(model.getUser()); ui.drain();
     assertEquals("user", model.getUser().getId()); assertTrue(model.isBusy());
     worker.drain(); ui.drain(); assertEquals(1, lists[0]); assertFalse(model.isBusy());
@@ -75,6 +83,7 @@ public class CloudControllerTest {
     LoginViewModel model = new LoginViewModel(); Tasks worker = new Tasks(), ui = new Tasks();
     InMemoryStudySetDataAccessObject local = new InMemoryStudySetDataAccessObject();
     final int[] downloads = {0};
+    final int[] completedLogins = {0};
     Auth auth = new Auth() {
       @Override public User login(String email, char[] password, String required) {
         if (required != null) { assertEquals("user", required); }
@@ -82,15 +91,20 @@ public class CloudControllerTest {
       }
     };
     CreateStudySetViewModel list = new CreateStudySetViewModel();
-    CloudPresenter presenter = new CloudPresenter(model, list, new StudySetViewModel(),
+    LoadStudySetsPresenter presenter = new LoadStudySetsPresenter(model::message, list, new StudySetViewModel(),
         new ViewManagerModel(), ui, () -> fail("Reauthentication must not reset views"));
-    CloudController cloud = new CloudController(input -> fail(),
+    LoadStudySetsController load = new LoadStudySetsController(
         new use_case.load_study_sets.LoadStudySetsInteractor(local, user -> {
           downloads[0]++;
           return new WorkspaceSnapshot(0, List.of(new use_case.cloud.SetSnapshot("set", "Saved", 3,
               List.of(new use_case.cloud.SetSnapshot.Card("card", "Q", "A", 0)))));
-        }, presenter), model, worker, ui);
-    LoginPresenter loginPresenter = new LoginPresenter(model, ui, cloud::list);
+        }, presenter), requests(model, worker, ui));
+    LoginPresenter loginPresenter = new LoginPresenter(model, ui, () -> {
+      assertEquals("user", model.getUser().getId());
+      assertFalse(model.isBusy());
+      completedLogins[0]++;
+      load.list();
+    });
     LoginController login = new LoginController(
         new LoginInteractor(auth, () -> fail("No clearing on reauthentication"), loginPresenter),
         loginPresenter, worker);
@@ -107,6 +121,7 @@ public class CloudControllerTest {
     login.login("student@example.test", "fixture".toCharArray(), false);
     worker.drain(); ui.drain(); worker.drain(); ui.drain();
     assertNotEquals(oldScope, model.scope()); assertEquals(1, downloads[0]);
+    assertEquals(2, completedLogins[0]);
     assertSame(working, local.getStudySetById("set")); assertSame(pending, local.pendingOrCapture("user", "set"));
     assertTrue(local.hasUnsaved("user")); assertFalse(model.isBusy());
     assertEquals("Keep rename", list.getState().getStudySets().get(0).getName());
@@ -121,13 +136,15 @@ public class CloudControllerTest {
       local.delete("user", "remote");
       assertTrue(local.hasUnsaved("user")); assertTrue(local.summaries("user").isEmpty());
       final int[] batches = {0};
-      CloudController controller = new CloudController(input -> fail("No single-set save"), user -> {
+      SessionRequests requests = requests(model, worker, ui);
+      SaveStudySetController controller = new SaveStudySetController(input -> fail("No single-set save"), user -> {
         assertEquals("user", user); batches[0]++;
-      }, new LoadStub(), model, worker, ui);
-      LoginPresenter loginPresenter = new LoginPresenter(model, Runnable::run, () -> fail("No login expected"));
-      LoginController login = new LoginController(new LoginInteractor(new Auth(), local::clear, loginPresenter),
-          loginPresenter, worker);
-      CloudPanel panel = new CloudPanel(model, controller, () -> true);
+      }, requests);
+      LoadStudySetsController load = new LoadStudySetsController(new LoadStub(), requests);
+      LoginPresenter presenter = new LoginPresenter(model, Runnable::run, () -> fail("No login expected"));
+      LoginController login = new LoginController(new LoginInteractor(new Auth(), local::clear, presenter),
+          presenter, worker);
+      CloudPanel panel = new CloudPanel(model, controller, load, () -> true);
       JButton saveAll = null;
       for (java.awt.Component child : panel.getComponents()) {
         if (child instanceof JButton && "Save All".equals(((JButton) child).getText())) {
@@ -146,11 +163,10 @@ public class CloudControllerTest {
       assertTrue(local.pendingDeletions("user").isEmpty());
     });
   }
-  @Test public void batchPresenterReportsPartialCountsOnceOnUiWithoutNavigation() {
+  @Test public void batchPresenterReportsPartialCountsOnceOnUi() {
     LoginViewModel model = new LoginViewModel(); Tasks ui = new Tasks();
-    StudySetViewModel set = new StudySetViewModel(); ViewManagerModel views = new ViewManagerModel();
-    views.setActiveView("list");
-    CloudPresenter presenter = new CloudPresenter(model, new CreateStudySetViewModel(), set, views, ui, () -> { });
+    StudySetViewModel set = new StudySetViewModel();
+    SaveStudySetPresenter presenter = new SaveStudySetPresenter(model::message, set, ui);
     String previous = model.getMessage();
     presenter.savedAll(new SaveAllStudySetsOutputData(2, 1, false, List.of("Delete: offline"), true));
     assertEquals(previous, model.getMessage()); assertEquals(1, ui.tasks.size());
@@ -158,7 +174,7 @@ public class CloudControllerTest {
     assertTrue(model.getMessage().contains("Saved 2 study sets. Deleted 1 study set."));
     assertTrue(model.getMessage().contains("1 operation failed"));
     assertTrue(model.getMessage().contains("Pending work was kept"));
-    assertEquals(model.getMessage(), set.getState().getMessage()); assertEquals("list", views.getActiveView());
+    assertEquals(model.getMessage(), set.getState().getMessage());
     presenter.savedAll(new SaveAllStudySetsOutputData(0, 0, false, List.of(), false)); ui.drain();
     assertEquals("No unsaved study changes.", model.getMessage());
     presenter.savedAll(new SaveAllStudySetsOutputData(0, 0, true, List.of(), false)); ui.drain();
@@ -167,13 +183,16 @@ public class CloudControllerTest {
   @Test public void cancelledRefreshMarksBusyBeforePromptAndDoesNotChangeStatusOrQueueAnyRequest() {
     LoginViewModel model = new LoginViewModel(); model.setUser(new LoginViewModel.Account("user", "email"));
     Tasks worker = new Tasks(), ui = new Tasks(); String previous = model.getMessage();
-    CloudController controller = new CloudController(input -> fail(), new LoadStub() {
+    SessionRequests requests = requests(model, worker, ui);
+    LoadStudySetsController controller = new LoadStudySetsController(new LoadStub() {
       @Override public void list(String user) { fail("No list on cancellation"); }
       @Override public void refresh(String user) { fail("No refresh on cancellation"); }
-    }, model, worker, ui);
+    }, requests);
+    SaveStudySetController save = new SaveStudySetController(input -> fail("No single-set save"),
+        user -> fail("No batch save on cancellation"), requests);
     controller.refresh(() -> {
       assertTrue(model.isBusy());
-      controller.list(); controller.saveAll();
+      controller.list(); save.saveAll();
       controller.refresh(() -> { fail("No nested confirmation while busy"); return true; });
       return false;
     });
@@ -184,15 +203,19 @@ public class CloudControllerTest {
   @Test public void acceptedRefreshUsesSeparateBackgroundBoundaryUntilUiResultsFinish() {
     LoginViewModel model = new LoginViewModel(); model.setUser(new LoginViewModel.Account("user", "email"));
     Tasks worker = new Tasks(), ui = new Tasks(); final int[] refreshes = {0};
-    CloudController controller = new CloudController(input -> fail(), new LoadStub() {
+    LoadStudySetsController controller = new LoadStudySetsController(new LoadStub() {
       @Override public void list(String user) { fail("Explicit refresh must reset through its own boundary"); }
       @Override public void refresh(String user) { assertEquals("user", user); refreshes[0]++; }
-    }, model, worker, ui);
+    }, requests(model, worker, ui));
     controller.refresh(() -> true); assertTrue(model.isBusy()); assertEquals(0, refreshes[0]);
     controller.refresh(() -> { fail("No duplicate prompt"); return true; });
     assertEquals(1, worker.tasks.size()); worker.drain();
     assertTrue(model.isBusy()); assertEquals(1, refreshes[0]);
     ui.drain(); assertFalse(model.isBusy()); assertEquals("user", model.getUser().getId());
+  }
+  private static SessionRequests requests(LoginViewModel model, Executor worker, Executor ui) {
+    return new SessionRequests(() -> model.getUser() == null ? null : model.getUser().getId(),
+        model::isBusy, model::setBusy, model::message, worker, ui);
   }
   private static class Tasks implements Executor {
     final Queue<Runnable> tasks = new ArrayDeque<>();
