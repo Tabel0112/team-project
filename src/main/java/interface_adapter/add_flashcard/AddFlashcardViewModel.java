@@ -11,7 +11,7 @@ public class AddFlashcardViewModel {
   public static final String STATE_PROPERTY = "state";
 
   private final PropertyChangeSupport support = new PropertyChangeSupport(this);
-  private final AddFlashcardState state = new AddFlashcardState();
+  private final AddCardState state = new AddCardState();
 
   /**
    * Creates a view model with an empty form.
@@ -23,7 +23,7 @@ public class AddFlashcardViewModel {
    *
    * @return the current state
    */
-  public AddFlashcardState getState() { return state; }
+  public AddCardState getState() { return state; }
 
   /**
    * Notifies all listeners that the state has changed.

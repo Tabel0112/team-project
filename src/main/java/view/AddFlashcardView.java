@@ -1,7 +1,7 @@
 package view;
 
 import interface_adapter.add_flashcard.AddFlashcardController;
-import interface_adapter.add_flashcard.AddFlashcardState;
+import interface_adapter.add_flashcard.AddCardState;
 import interface_adapter.add_flashcard.AddFlashcardViewModel;
 
 import javax.swing.JButton;
@@ -50,7 +50,7 @@ public class AddFlashcardView extends JPanel implements PropertyChangeListener {
     form.actions(errorLabel, add, cancel);
 
     add.addActionListener(e -> {
-      final AddFlashcardState state = viewModel.getState();
+      final AddCardState state = viewModel.getState();
       state.setQuestion(questionArea.getText());
       state.setAnswer(answerArea.getText());
       controller.execute(currentStudySetId.get(), state.getQuestion(), state.getAnswer());
@@ -78,7 +78,7 @@ public class AddFlashcardView extends JPanel implements PropertyChangeListener {
    */
   @Override
   public void propertyChange(PropertyChangeEvent evt) {
-    final AddFlashcardState state = viewModel.getState();
+    final AddCardState state = viewModel.getState();
     if (state.getErrorMessage() == null) {
       questionArea.setText(state.getQuestion());
       answerArea.setText(state.getAnswer());

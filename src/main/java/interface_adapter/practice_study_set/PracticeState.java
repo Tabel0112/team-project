@@ -4,7 +4,7 @@ package interface_adapter.practice_study_set;
  * The data shown while practising a study set: the current flashcard and its
  * place in the session, which side of it is up, and the end-of-session summary.
  */
-public class PracticeStudySetState {
+public class PracticeState {
   private String studySetName = "";
   private String question = "";
   private String answer = "";
@@ -23,7 +23,7 @@ public class PracticeStudySetState {
   /**
    * Creates an empty state.
    */
-  public PracticeStudySetState() { }
+  public PracticeState() { }
 
   /**
    * Shows a flashcard with its question side up.

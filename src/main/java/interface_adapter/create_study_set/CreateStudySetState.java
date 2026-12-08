@@ -74,6 +74,25 @@ public class CreateStudySetState {
   public void setStudySets(List<Item> studySets) { this.studySets = studySets; }
 
   /**
+   * Changes the card count shown for one study set, keeping the others as they are.
+   *
+   * @param studySetId the id of the study set to update
+   * @param cardCount  its new number of flashcards
+   */
+  public void updateCardCount(String studySetId, int cardCount) {
+    final List<Item> updated = new ArrayList<>();
+    for (Item item : studySets) {
+      if (item.getId().equals(studySetId)) {
+        updated.add(new Item(item.getId(), item.getName(), cardCount));
+      }
+      else {
+        updated.add(item);
+      }
+    }
+    studySets = updated;
+  }
+
+  /**
    * One entry in the study set panel: a study set's id, name and card count.
    */
   public static class Item {

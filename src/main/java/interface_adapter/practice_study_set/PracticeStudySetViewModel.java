@@ -12,7 +12,7 @@ public class PracticeStudySetViewModel {
   public static final String STATE_PROPERTY = "state";
 
   private final PropertyChangeSupport support = new PropertyChangeSupport(this);
-  private final PracticeStudySetState state = new PracticeStudySetState();
+  private final PracticeState state = new PracticeState();
 
   /**
    * Creates a view model with no session started.
@@ -24,7 +24,7 @@ public class PracticeStudySetViewModel {
    *
    * @return the current state
    */
-  public PracticeStudySetState getState() { return state; }
+  public PracticeState getState() { return state; }
 
   /**
    * Notifies all listeners that the state has changed.
