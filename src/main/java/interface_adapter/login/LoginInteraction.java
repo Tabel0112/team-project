@@ -4,17 +4,11 @@ package interface_adapter.login;
 public interface LoginInteraction {
   boolean isBusy();
 
-  String sessionScope();
-
   String requiredUserId();
 
   void authenticationStarted(boolean signup);
 
-  void authenticationFinished();
-
   void authenticationFailedToStart();
 
   void authenticationFailedToFinish();
-
-  void signedOut();
 }

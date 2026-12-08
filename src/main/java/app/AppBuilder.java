@@ -461,7 +461,6 @@ public class AppBuilder {
     final JFrame frame = new JFrame("Snipqet");
     applicationFrame = frame;
     final SupabaseGateway gateway = new SupabaseGateway(SupabaseConfig.load());
-    final LoginPresenter presenter = new LoginPresenter(loginModel, SwingUtilities::invokeLater);
     loginWorker = Executors.newSingleThreadExecutor(task -> {
       Thread thread = new Thread(task, "authentication-worker"); thread.setDaemon(true); return thread;
     });
@@ -472,12 +471,7 @@ public class AppBuilder {
         new SaveAllStudySetsInteractor(studySetDao, gateway, cloudPresenter),
         new LoadStudySetsInteractor(studySetDao, gateway, cloudPresenter), loginModel,
         loginWorker, SwingUtilities::invokeLater);
-    loginController = new LoginController(new LoginInteractor(gateway, presenter),
-        presenter, loginWorker, SwingUtilities::invokeLater, studySetDao::clear, () -> {
-          cloudController.list();
-          focusHomeAfterLogin = true;
-          focusHomeWhenReady();
-        });
+    loginController = createLoginController(gateway);
     JTabbedPane pages = buildPages(new PdfBoxTextReader(), new GeminiQuestions());
     JPanel cloudActions = new CloudPanel(loginModel, cloudController,
         () -> JOptionPane.showConfirmDialog(frame,
@@ -512,6 +506,22 @@ public class AppBuilder {
     java.awt.Rectangle screen = java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
     frame.setSize(Math.min(1250, screen.width), Math.min(760, screen.height));
     return frame;
+  }
+
+  private LoginController createLoginController(SupabaseGateway gateway) {
+    final LoginPresenter presenter = new LoginPresenter(loginModel, task -> {
+      if (SwingUtilities.isEventDispatchThread()) {
+        // Confirmed logout updates the account before the caller resets the workspace views.
+        task.run();
+      } else {
+        SwingUtilities.invokeLater(task);
+      }
+    }, () -> {
+      cloudController.list();
+      focusHomeAfterLogin = true;
+      focusHomeWhenReady();
+    });
+    return new LoginController(new LoginInteractor(gateway, studySetDao::clear, presenter), presenter, loginWorker);
   }
 
   /**

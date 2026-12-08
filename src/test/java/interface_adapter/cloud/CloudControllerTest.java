@@ -23,8 +23,6 @@ import use_case.save_study_set.SaveAllStudySetsOutputData;
 import view.CloudPanel;
 import use_case.load_study_sets.LoadStudySetsInputBoundary;
 import use_case.login.LoginDataAccessInterface;
-import use_case.login.LoginInputBoundary;
-import use_case.login.LoginInputData;
 import use_case.login.LoginInteractor;
 import static org.junit.Assert.*;
 
@@ -36,8 +34,9 @@ public class CloudControllerTest {
     local.save("user", new StudySet("set", "Course"));
     final int[] calls = {0}; Auth auth = new Auth();
     CloudController controller = new CloudController(input -> { calls[0]++; }, new LoadStub(), model, worker, ui);
-    LoginController login = new LoginController(logoutOnly(auth), new LoginPresenter(model, ui),
-        worker, ui, local::clear);
+    LoginPresenter loginPresenter = new LoginPresenter(model, ui, () -> fail("No login expected"));
+    LoginController login = new LoginController(new LoginInteractor(auth, local::clear, loginPresenter),
+        loginPresenter, worker);
     controller.save("set");
     assertTrue(model.isBusy()); assertEquals(0, calls[0]);
     controller.save("different"); login.logout();
@@ -59,9 +58,9 @@ public class CloudControllerTest {
     };
     CloudController cloud = new CloudController(input -> { },
         new LoadStub() { @Override public void list(String user) { lists[0]++; } }, model, worker, ui);
-    LoginPresenter loginPresenter = new LoginPresenter(model, ui);
-    LoginController controller = new LoginController(new LoginInteractor(auth, loginPresenter),
-        loginPresenter, worker, ui, () -> { }, cloud::list);
+    LoginPresenter loginPresenter = new LoginPresenter(model, ui, cloud::list);
+    LoginController controller = new LoginController(new LoginInteractor(auth, () -> { }, loginPresenter),
+        loginPresenter, worker);
     controller.login("student@example.test", "example".toCharArray(), false);
     cloud.list(); assertEquals(1, worker.tasks.size());
     worker.drain(); assertNull(model.getUser()); ui.drain();
@@ -91,9 +90,10 @@ public class CloudControllerTest {
           return new WorkspaceSnapshot(0, List.of(new use_case.cloud.SetSnapshot("set", "Saved", 3,
               List.of(new use_case.cloud.SetSnapshot.Card("card", "Q", "A", 0)))));
         }, presenter), model, worker, ui);
-    LoginPresenter loginPresenter = new LoginPresenter(model, ui);
-    LoginController login = new LoginController(new LoginInteractor(auth, loginPresenter),
-        loginPresenter, worker, ui, () -> fail("No clearing on reauthentication"), cloud::list);
+    LoginPresenter loginPresenter = new LoginPresenter(model, ui, cloud::list);
+    LoginController login = new LoginController(
+        new LoginInteractor(auth, () -> fail("No clearing on reauthentication"), loginPresenter),
+        loginPresenter, worker);
     login.login("student@example.test", "fixture".toCharArray(), false);
     worker.drain(); ui.drain();
     assertTrue(model.isBusy()); assertTrue(list.getState().getStudySets().isEmpty());
@@ -124,8 +124,9 @@ public class CloudControllerTest {
       CloudController controller = new CloudController(input -> fail("No single-set save"), user -> {
         assertEquals("user", user); batches[0]++;
       }, new LoadStub(), model, worker, ui);
-      LoginController login = new LoginController(logoutOnly(new Auth()), new LoginPresenter(model, ui),
-          worker, ui, local::clear);
+      LoginPresenter loginPresenter = new LoginPresenter(model, Runnable::run, () -> fail("No login expected"));
+      LoginController login = new LoginController(new LoginInteractor(new Auth(), local::clear, loginPresenter),
+          loginPresenter, worker);
       CloudPanel panel = new CloudPanel(model, controller, () -> true);
       JButton saveAll = null;
       for (java.awt.Component child : panel.getComponents()) {
@@ -207,11 +208,5 @@ public class CloudControllerTest {
     public User login(String email, char[] password, String required) throws CloudException { return null; }
     public void signup(String email, char[] password) { }
     public void forgetSession() { }
-  }
-  private static LoginInputBoundary logoutOnly(LoginDataAccessInterface auth) {
-    return new LoginInputBoundary() {
-      @Override public void execute(LoginInputData input) { fail("No login expected"); }
-      @Override public void logout() { auth.forgetSession(); }
-    };
   }
 }
