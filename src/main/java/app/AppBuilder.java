@@ -16,8 +16,11 @@ import interface_adapter.text_zoom.TextZoomPresenter;
 import interface_adapter.text_zoom.TextZoomViewModel;
 import use_case.text_zoom.TextZoomInteractor;
 import view.CloudPanel;
-import interface_adapter.cloud.CloudController;
-import interface_adapter.cloud.CloudPresenter;
+import interface_adapter.SessionRequests;
+import interface_adapter.load_study_sets.LoadStudySetsController;
+import interface_adapter.load_study_sets.LoadStudySetsPresenter;
+import interface_adapter.save_study_set.SaveStudySetController;
+import interface_adapter.save_study_set.SaveStudySetPresenter;
 import use_case.save_study_set.SaveAllStudySetsInteractor;
 import use_case.save_study_set.SaveStudySetInteractor;
 import use_case.load_study_sets.LoadStudySetsInteractor;
@@ -113,7 +116,8 @@ public class AppBuilder {
 
   private final LoginViewModel loginModel = new LoginViewModel();
   private LoginController loginController;
-  private CloudController cloudController;
+  private LoadStudySetsController loadStudySetsController;
+  private SaveStudySetController saveStudySetController;
   private final List<Runnable> deferredGenerated = new ArrayList<>();
   private ExecutorService loginWorker;
   private CardHistoryController cardHistory;
@@ -188,7 +192,7 @@ public class AppBuilder {
    * @param item the study set that was clicked
    */
   private void openStudySet(CreateSetState.Item item) {
-    if (cloudController != null) { cloudController.open(item.getId()); }
+    if (loadStudySetsController != null) { loadStudySetsController.open(item.getId()); }
   }
 
   /**
@@ -465,21 +469,25 @@ public class AppBuilder {
     loginWorker = Executors.newSingleThreadExecutor(task -> {
       Thread thread = new Thread(task, "authentication-worker"); thread.setDaemon(true); return thread;
     });
-    final CloudPresenter cloudPresenter = new CloudPresenter(loginModel, createStudySetViewModel,
+    final LoadStudySetsPresenter loadPresenter = new LoadStudySetsPresenter(loginModel, createStudySetViewModel,
         studySetViewModel, viewManagerModel, SwingUtilities::invokeLater, this::resetAfterRefresh);
+    final SaveStudySetPresenter savePresenter = new SaveStudySetPresenter(loginModel, studySetViewModel,
+        SwingUtilities::invokeLater);
+    final SessionRequests requests = new SessionRequests(loginModel, loginWorker, SwingUtilities::invokeLater);
     addPracticeStudySetUseCase();
-    cloudController = new CloudController(new SaveStudySetInteractor(studySetDao, gateway, cloudPresenter),
-        new SaveAllStudySetsInteractor(studySetDao, gateway, cloudPresenter),
-        new LoadStudySetsInteractor(studySetDao, gateway, cloudPresenter), loginModel,
-        loginWorker, SwingUtilities::invokeLater);
+    saveStudySetController = new SaveStudySetController(
+        new SaveStudySetInteractor(studySetDao, gateway, savePresenter),
+        new SaveAllStudySetsInteractor(studySetDao, gateway, savePresenter), requests);
+    loadStudySetsController = new LoadStudySetsController(
+        new LoadStudySetsInteractor(studySetDao, gateway, loadPresenter), requests);
     loginController = new LoginController(new LoginInteractor(gateway, presenter),
         loginModel, loginWorker, SwingUtilities::invokeLater, studySetDao::clear, () -> {
-          cloudController.list();
+          loadStudySetsController.list();
           focusHomeAfterLogin = true;
           focusHomeWhenReady();
         });
     JTabbedPane pages = buildPages(new PdfBoxTextReader(), new GeminiQuestions());
-    JPanel cloudActions = new CloudPanel(loginModel, cloudController,
+    JPanel cloudActions = new CloudPanel(loginModel, loadStudySetsController, saveStudySetController,
         () -> JOptionPane.showConfirmDialog(frame,
             "Discard all unsaved changes and reload from your account?", "Refresh study sets",
             JOptionPane.OK_CANCEL_OPTION, JOptionPane.WARNING_MESSAGE) == JOptionPane.OK_OPTION);

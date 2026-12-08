@@ -1,5 +1,6 @@
 package interface_adapter.login;
 
+import interface_adapter.AccountSession;
 import java.util.Arrays;
 import java.util.concurrent.Executor;
 import use_case.login.LoginInputBoundary;
@@ -8,19 +9,19 @@ import use_case.login.LoginInputData;
 /** Captures login input on the UI thread and runs authentication on a serial worker. */
 public final class LoginController {
   private final LoginInputBoundary login;
-  private final LoginViewModel model;
+  private final AccountSession model;
   private final Executor worker;
   private final Executor ui;
   private final Runnable clearLocal;
   private final Runnable authenticated;
 
   public LoginController(LoginInputBoundary login,
-      LoginViewModel model, Executor worker, Executor ui, Runnable clearLocal) {
+      AccountSession model, Executor worker, Executor ui, Runnable clearLocal) {
     this(login, model, worker, ui, clearLocal, () -> { });
   }
 
   public LoginController(LoginInputBoundary login,
-      LoginViewModel model, Executor worker, Executor ui, Runnable clearLocal, Runnable authenticated) {
+      AccountSession model, Executor worker, Executor ui, Runnable clearLocal, Runnable authenticated) {
     this.authenticated = authenticated;
     this.login = login;
     this.model = model;
@@ -35,7 +36,7 @@ public final class LoginController {
       return;
     }
     String previousScope = model.scope();
-    String requiredUserId = model.getUser() == null ? null : model.getUser().getId();
+    String requiredUserId = model.currentUserId();
     LoginInputData input = new LoginInputData(email, password, signup, requiredUserId);
     model.message(signup ? "Submitting signup..." : "Logging in...");
     model.setBusy(true);
@@ -66,7 +67,6 @@ public final class LoginController {
     if (model.isBusy()) { return; }
     login.logout();
     clearLocal.run();
-    model.setUser(null);
-    model.message("Logged out. Log in to load your saved study sets.");
+    model.signOut("Logged out. Log in to load your saved study sets.");
   }
 }
