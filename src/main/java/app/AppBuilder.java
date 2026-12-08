@@ -42,7 +42,7 @@ import interface_adapter.add_flashcard.AddFlashcardPresenter;
 import interface_adapter.add_flashcard.AddFlashcardViewModel;
 import interface_adapter.create_study_set.CreateStudySetController;
 import interface_adapter.create_study_set.CreateStudySetPresenter;
-import interface_adapter.create_study_set.CreateStudySetState;
+import interface_adapter.create_study_set.CreateSetState;
 import interface_adapter.create_study_set.CreateStudySetViewModel;
 import interface_adapter.delete_flashcard.DeleteFlashcardController;
 import interface_adapter.delete_flashcard.DeleteFlashcardPresenter;
@@ -187,7 +187,7 @@ public class AppBuilder {
    *
    * @param item the study set that was clicked
    */
-  private void openStudySet(CreateStudySetState.Item item) {
+  private void openStudySet(CreateSetState.Item item) {
     if (cloudController != null) { cloudController.open(item.getId()); }
   }
 
@@ -210,17 +210,17 @@ public class AppBuilder {
   }
 
   private void refreshCollectionAfterHistory() {
-    List<CreateStudySetState.Item> items = new ArrayList<>();
+    List<CreateSetState.Item> items = new ArrayList<>();
     for (entity.StudySet set : studySetDao.getStudySets(currentUserId())) {
-      items.add(new CreateStudySetState.Item(set.getId(), set.getName(), set.getCardsList().size()));
+      items.add(new CreateSetState.Item(set.getId(), set.getName(), set.getCardsList().size()));
     }
-    CreateStudySetState state = createStudySetViewModel.getState();
+    CreateSetState state = createStudySetViewModel.getState();
     state.setStudySets(items);
     state.setErrorMessage(null);
     state.setCreatedStudySetId(null);
     createStudySetViewModel.firePropertyChanged();
     String openId = studySetViewModel.getState().getStudySetId();
-    for (CreateStudySetState.Item item : items) {
+    for (CreateSetState.Item item : items) {
       if (item.getId().equals(openId)) {
         studySetViewModel.getState().open(openId, item.getName(), item.getCardCount());
         studySetViewModel.firePropertyChanged();
@@ -631,7 +631,13 @@ public class AppBuilder {
       deferredGenerated.add(() -> acceptGenerated(generation, title, captured));
       return;
     }
-    createStudySetController.createFromNotes(currentUserId(), title, cards);
+    final List<String> questions = new ArrayList<>();
+    final List<String> answers = new ArrayList<>();
+    for (Flashcard card : cards) {
+      questions.add(card.getQuestion());
+      answers.add(card.getAnswer());
+    }
+    createStudySetController.createFromNotes(currentUserId(), title, questions, answers);
     viewManagerModel.setActiveView(CreateStudySetView.VIEW_NAME);
     pages.setSelectedComponent(cardPanel);
   }
@@ -649,7 +655,7 @@ public class AppBuilder {
    *
    * @param item the study set whose Edit button was clicked
    */
-  private void editStudySet(CreateStudySetState.Item item) {
+  private void editStudySet(CreateSetState.Item item) {
     editStudySetViewModel.getState().select(item.getId(), item.getName());
     editStudySetViewModel.firePropertyChanged();
     viewManagerModel.setActiveView(EditStudySetView.VIEW_NAME);

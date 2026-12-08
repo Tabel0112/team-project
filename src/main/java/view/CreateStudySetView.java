@@ -1,7 +1,7 @@
 package view;
 
 import interface_adapter.create_study_set.CreateStudySetController;
-import interface_adapter.create_study_set.CreateStudySetState;
+import interface_adapter.create_study_set.CreateSetState;
 import interface_adapter.create_study_set.CreateStudySetViewModel;
 
 import javax.swing.BorderFactory;
@@ -74,12 +74,12 @@ public class CreateStudySetView extends JPanel implements PropertyChangeListener
   private final JPanel itemsPanel = new StudySetListPanel();
   private final StudySetRows listRows = new StudySetRows(itemsPanel, "No study sets yet.");
   private final DragToReorderRows rowDrag = new DragToReorderRows(itemsPanel, this::dropStudySet);
-  private List<CreateStudySetState.Item> shownStudySets = List.of();
-  private final Consumer<CreateStudySetState.Item> onOpen;
-  private Consumer<CreateStudySetState.Item> onEdit = item -> { };
-  private Consumer<CreateStudySetState.Item> onMoveUp = item -> { };
-  private Consumer<CreateStudySetState.Item> onMoveDown = item -> { };
-  private BiConsumer<CreateStudySetState.Item, Integer> onMove = (item, delta) -> { };
+  private List<CreateSetState.Item> shownStudySets = List.of();
+  private final Consumer<CreateSetState.Item> onOpen;
+  private Consumer<CreateSetState.Item> onEdit = item -> { };
+  private Consumer<CreateSetState.Item> onMoveUp = item -> { };
+  private Consumer<CreateSetState.Item> onMoveDown = item -> { };
+  private BiConsumer<CreateSetState.Item, Integer> onMove = (item, delta) -> { };
   private CreateStudySetController controller;
 
   /**
@@ -93,7 +93,7 @@ public class CreateStudySetView extends JPanel implements PropertyChangeListener
    */
   public CreateStudySetView(CreateStudySetViewModel viewModel,
                             Supplier<String> currentUserId,
-                            Consumer<CreateStudySetState.Item> onOpen) {
+                            Consumer<CreateSetState.Item> onOpen) {
     this.viewModel = viewModel;
     this.onOpen = onOpen;
     viewModel.addPropertyChangeListener(this);
@@ -147,7 +147,7 @@ public class CreateStudySetView extends JPanel implements PropertyChangeListener
     add(library, BorderLayout.CENTER);
     create.addActionListener(e -> {
       controller.execute(currentUserId.get(), nameField.getText());
-      final CreateStudySetState state = viewModel.getState();
+      final CreateSetState state = viewModel.getState();
       if (state.getCreatedStudySetId() != null && state.getErrorMessage() == null) {
         clearInput();
       }
@@ -174,7 +174,7 @@ public class CreateStudySetView extends JPanel implements PropertyChangeListener
    *
    * @param onEdit called with the study set's entry when its Edit button is clicked
    */
-  public void setEditHandler(Consumer<CreateStudySetState.Item> onEdit) {
+  public void setEditHandler(Consumer<CreateSetState.Item> onEdit) {
     this.onEdit = onEdit;
   }
 
@@ -184,7 +184,7 @@ public class CreateStudySetView extends JPanel implements PropertyChangeListener
    * @param onMove called with the study set's entry and how many places to move it
    *               (negative is up, positive is down)
    */
-  public void setMoveHandler(BiConsumer<CreateStudySetState.Item, Integer> onMove) {
+  public void setMoveHandler(BiConsumer<CreateSetState.Item, Integer> onMove) {
     this.onMove = onMove;
   }
 
@@ -211,7 +211,7 @@ public class CreateStudySetView extends JPanel implements PropertyChangeListener
    */
   @Override
   public void propertyChange(PropertyChangeEvent evt) {
-    final CreateStudySetState state = viewModel.getState();
+    final CreateSetState state = viewModel.getState();
     errorLabel.setText(state.getErrorMessage() == null ? " " : state.getErrorMessage());
     refreshList();
     refreshHistory();
@@ -225,7 +225,7 @@ public class CreateStudySetView extends JPanel implements PropertyChangeListener
     listRows.update(shownStudySets, this::createRow);
   }
 
-  private JPanel createRow(CreateStudySetState.Item item) {
+  private JPanel createRow(CreateSetState.Item item) {
       final JLabel handle = new JLabel("\u2630");
       handle.setBorder(BorderFactory.createEmptyBorder(0, 8, 0, 8));
       handle.setCursor(Cursor.getPredefinedCursor(Cursor.MOVE_CURSOR));

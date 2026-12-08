@@ -4,14 +4,14 @@ import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 
 /**
- * Holds the {@link StudySetState} and notifies the study set view when it changes.
+ * Holds the {@link OpenSetState} and notifies the study set view when it changes.
  */
 public class StudySetViewModel {
   public static final String VIEW_NAME = "study set";
   public static final String STATE_PROPERTY = "state";
 
   private final PropertyChangeSupport support = new PropertyChangeSupport(this);
-  private final StudySetState state = new StudySetState();
+  private final OpenSetState state = new OpenSetState();
 
   /**
    * Creates a view model with no study set open.
@@ -23,7 +23,7 @@ public class StudySetViewModel {
    *
    * @return the current state
    */
-  public StudySetState getState() { return state; }
+  public OpenSetState getState() { return state; }
 
   /**
    * Notifies all listeners that the state has changed.

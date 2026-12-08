@@ -1,7 +1,7 @@
 package interface_adapter.edit_flashcard;
 
 import interface_adapter.ViewManagerModel;
-import interface_adapter.study_set.StudySetState;
+import interface_adapter.study_set.OpenSetState;
 import interface_adapter.study_set.StudySetViewModel;
 import use_case.edit_flashcard.EditFlashcardOutputBoundary;
 import use_case.edit_flashcard.EditFlashcardOutputData;
@@ -41,7 +41,7 @@ public class EditFlashcardPresenter implements EditFlashcardOutputBoundary {
     viewModel.getState().clear();
     viewModel.firePropertyChanged();
 
-    final StudySetState studySetState = studySetViewModel.getState();
+    final OpenSetState studySetState = studySetViewModel.getState();
     studySetState.setMessage("Flashcard updated: " + outputData.getQuestion());
     studySetViewModel.firePropertyChanged();
 

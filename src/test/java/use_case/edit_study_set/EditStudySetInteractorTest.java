@@ -33,7 +33,7 @@ public class EditStudySetInteractorTest {
     interactor = new EditStudySetInteractor(dataAccess, presenter);
   }
 
-  private void edit(String userId, String id, EditStudySetAction action, String newName) {
+  private void edit(String userId, String id, EditSetAction action, String newName) {
     interactor.execute(new EditStudySetInputData(userId, id, action, newName));
   }
 
@@ -62,10 +62,10 @@ public class EditStudySetInteractorTest {
   /** Renaming changes the name, keeps the position, and reports the updated list. */
   @Test
   public void renameChangesNameAndKeepsPosition() {
-    edit(USER, "id-b", EditStudySetAction.RENAME, "Delta");
+    edit(USER, "id-b", EditSetAction.RENAME, "Delta");
 
     assertNull(presenter.error);
-    assertEquals(EditStudySetAction.RENAME, presenter.success.getAction());
+    assertEquals(EditSetAction.RENAME, presenter.success.getAction());
     assertEquals("id-b", presenter.success.getStudySetId());
     assertEquals("Delta", presenter.success.getName());
     assertEquals(List.of("Alpha", "Delta", "Gamma"), names(USER));
@@ -75,7 +75,7 @@ public class EditStudySetInteractorTest {
   /** Renaming trims the new name. */
   @Test
   public void renameTrimsTheName() {
-    edit(USER, "id-b", EditStudySetAction.RENAME, "  Delta  ");
+    edit(USER, "id-b", EditSetAction.RENAME, "  Delta  ");
 
     assertEquals("Delta", presenter.success.getName());
     assertEquals(List.of("Alpha", "Delta", "Gamma"), names(USER));
@@ -88,7 +88,7 @@ public class EditStudySetInteractorTest {
     withCards.getCardsList().addCard(new Flashcard("Q", "A"));
     dataAccess.save(USER, withCards);
 
-    edit(USER, "id-d", EditStudySetAction.RENAME, "Epsilon");
+    edit(USER, "id-d", EditSetAction.RENAME, "Epsilon");
 
     final StudySet renamed = dataAccess.getStudySets(USER).get(3);
     assertEquals("id-d", renamed.getId());
@@ -100,7 +100,7 @@ public class EditStudySetInteractorTest {
   /** A study set can be renamed to a different capitalisation of its own name. */
   @Test
   public void renameToOwnNameWithDifferentCaseIsAllowed() {
-    edit(USER, "id-a", EditStudySetAction.RENAME, "ALPHA");
+    edit(USER, "id-a", EditSetAction.RENAME, "ALPHA");
 
     assertNull(presenter.error);
     assertEquals(List.of("ALPHA", "Beta", "Gamma"), names(USER));
@@ -112,7 +112,7 @@ public class EditStudySetInteractorTest {
     for (String bad : new String[] {"", "   ", null}) {
       presenter.reset();
 
-      edit(USER, "id-a", EditStudySetAction.RENAME, bad);
+      edit(USER, "id-a", EditSetAction.RENAME, bad);
 
       assertNull(presenter.success);
       assertEquals("Please enter a name for your study set.", presenter.error);
@@ -123,7 +123,7 @@ public class EditStudySetInteractorTest {
   /** A name already used by another of the user's study sets is rejected. */
   @Test
   public void renameToAnotherSetsNameFails() {
-    edit(USER, "id-a", EditStudySetAction.RENAME, "beta ");
+    edit(USER, "id-a", EditSetAction.RENAME, "beta ");
 
     assertNull(presenter.success);
     assertEquals("You already have a study set named \"beta\". Please choose a different name.",
@@ -136,10 +136,10 @@ public class EditStudySetInteractorTest {
   /** Deleting removes the study set and reports the remaining list. */
   @Test
   public void deleteRemovesTheStudySet() {
-    edit(USER, "id-b", EditStudySetAction.DELETE, null);
+    edit(USER, "id-b", EditSetAction.DELETE, null);
 
     assertNull(presenter.error);
-    assertEquals(EditStudySetAction.DELETE, presenter.success.getAction());
+    assertEquals(EditSetAction.DELETE, presenter.success.getAction());
     assertEquals("id-b", presenter.success.getStudySetId());
     assertEquals("Beta", presenter.success.getName());
     assertEquals(List.of("Alpha", "Gamma"), names(USER));
@@ -149,9 +149,9 @@ public class EditStudySetInteractorTest {
   /** Deleting the last remaining study set leaves an empty list. */
   @Test
   public void deletingEverythingLeavesEmptyList() {
-    edit(USER, "id-a", EditStudySetAction.DELETE, null);
-    edit(USER, "id-b", EditStudySetAction.DELETE, null);
-    edit(USER, "id-c", EditStudySetAction.DELETE, null);
+    edit(USER, "id-a", EditSetAction.DELETE, null);
+    edit(USER, "id-b", EditSetAction.DELETE, null);
+    edit(USER, "id-c", EditSetAction.DELETE, null);
 
     assertTrue(presenter.success.getStudySets().isEmpty());
     assertTrue(dataAccess.getStudySets(USER).isEmpty());
@@ -202,8 +202,8 @@ public class EditStudySetInteractorTest {
   /** A single study set can be moved neither up nor down. */
   @Test
   public void onlyStudySetCannotMove() {
-    edit(USER, "id-a", EditStudySetAction.DELETE, null);
-    edit(USER, "id-b", EditStudySetAction.DELETE, null);
+    edit(USER, "id-a", EditSetAction.DELETE, null);
+    edit(USER, "id-b", EditSetAction.DELETE, null);
     moveBy(USER, "id-c", -1);
     assertNull(presenter.success);
     assertEquals("Invalid study set position.", presenter.error);
@@ -220,11 +220,11 @@ public class EditStudySetInteractorTest {
   /** Without a logged-in user nothing is edited. */
   @Test
   public void missingUserFails() {
-    edit(null, "id-a", EditStudySetAction.DELETE, null);
+    edit(null, "id-a", EditSetAction.DELETE, null);
     assertEquals("You must be logged in to edit a study set.", presenter.error);
     assertNull(presenter.success);
 
-    edit("  ", "id-a", EditStudySetAction.DELETE, null);
+    edit("  ", "id-a", EditSetAction.DELETE, null);
     assertEquals("You must be logged in to edit a study set.", presenter.error);
     assertEquals(3, dataAccess.getStudySets(USER).size());
   }
@@ -232,7 +232,7 @@ public class EditStudySetInteractorTest {
   /** An unknown study set id fails. */
   @Test
   public void unknownStudySetFails() {
-    edit(USER, "no-such-id", EditStudySetAction.DELETE, null);
+    edit(USER, "no-such-id", EditSetAction.DELETE, null);
 
     assertNull(presenter.success);
     assertEquals("That study set could not be found.", presenter.error);
@@ -242,7 +242,7 @@ public class EditStudySetInteractorTest {
   /** A user cannot edit another user's study set. */
   @Test
   public void cannotEditAnotherUsersStudySet() {
-    edit("user-2", "id-a", EditStudySetAction.DELETE, null);
+    edit("user-2", "id-a", EditSetAction.DELETE, null);
 
     assertEquals("That study set could not be found.", presenter.error);
     assertEquals(List.of("Alpha", "Beta", "Gamma"), names(USER));
@@ -262,7 +262,7 @@ public class EditStudySetInteractorTest {
   public void editingDoesNotAffectOtherUsers() {
     dataAccess.save("user-2", new StudySet("id-x", "Alpha"));
 
-    edit(USER, "id-a", EditStudySetAction.DELETE, null);
+    edit(USER, "id-a", EditSetAction.DELETE, null);
 
     assertEquals(List.of("Alpha"), names("user-2"));
   }

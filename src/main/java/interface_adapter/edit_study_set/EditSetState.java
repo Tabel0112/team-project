@@ -4,7 +4,7 @@ package interface_adapter.edit_study_set;
  * The state of the edit study set screen: which study set is being edited, and how the
  * last edit went.
  */
-public class EditStudySetState {
+public class EditSetState {
   private String studySetId = "";
   private String name = "";
   private String errorMessage = null;

@@ -10,7 +10,7 @@ import interface_adapter.ViewManagerModel;
 import interface_adapter.add_flashcard.AddFlashcardViewModel;
 import interface_adapter.cloud.CloudController;
 import interface_adapter.cloud.CloudPresenter;
-import interface_adapter.create_study_set.CreateStudySetState;
+import interface_adapter.create_study_set.CreateSetState;
 import interface_adapter.practice_study_set.PracticeStudySetViewModel;
 import interface_adapter.study_set.StudySetViewModel;
 import interface_adapter.view_flashcards.ViewFlashcardsViewModel;
@@ -160,7 +160,7 @@ public class SessionViewsResetTest {
         InMemoryStudySetDataAccessObject dao = field(builder, "studySetDao", InMemoryStudySetDataAccessObject.class);
         entity.StudySet draft = new entity.StudySet("draft", "Local draft"); dao.save("uid", draft);
         CreateStudySetViewModel list = field(builder, "createStudySetViewModel", CreateStudySetViewModel.class);
-        list.getState().setStudySets(List.of(new CreateStudySetState.Item("draft", "Local draft", 3)));
+        list.getState().setStudySets(List.of(new CreateSetState.Item("draft", "Local draft", 3)));
         StudySetViewModel set = field(builder, "studySetViewModel", StudySetViewModel.class);
         set.getState().open("draft", "Local draft", 3);
         EditFlashcardViewModel edit = field(builder, "editFlashcardViewModel", EditFlashcardViewModel.class);

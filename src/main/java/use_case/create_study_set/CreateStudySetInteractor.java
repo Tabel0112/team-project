@@ -40,7 +40,11 @@ public class CreateStudySetInteractor implements CreateStudySetInputBoundary {
   @Override
   public void execute(CreateStudySetInputData inputData) {
     if (inputData.isFromNotes()) {
-      createFromNotes(inputData.getUserId(), inputData.getName(), inputData.getCards());
+      final List<Flashcard> cards = new ArrayList<>();
+      for (int i = 0; i < inputData.getQuestions().size(); i++) {
+        cards.add(new Flashcard(inputData.getQuestions().get(i), inputData.getAnswers().get(i)));
+      }
+      createFromNotes(inputData.getUserId(), inputData.getName(), cards);
       return;
     }
     final String userId = inputData.getUserId();

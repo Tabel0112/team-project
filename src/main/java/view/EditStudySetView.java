@@ -1,7 +1,7 @@
 package view;
 
 import interface_adapter.edit_study_set.EditStudySetController;
-import interface_adapter.edit_study_set.EditStudySetState;
+import interface_adapter.edit_study_set.EditSetState;
 import interface_adapter.edit_study_set.EditStudySetViewModel;
 
 import javax.swing.JButton;
@@ -91,7 +91,7 @@ public final class EditStudySetView extends JPanel implements PropertyChangeList
    */
   @Override
   public void propertyChange(PropertyChangeEvent evt) {
-    final EditStudySetState state = viewModel.getState();
+    final EditSetState state = viewModel.getState();
     titleLabel.setText("Editing: " + state.getName());
     errorLabel.setText(state.getErrorMessage() == null ? " " : state.getErrorMessage());
     if (state.isCompleted()) {

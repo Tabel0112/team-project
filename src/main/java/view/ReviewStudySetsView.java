@@ -1,6 +1,6 @@
  package view;
 
-import interface_adapter.create_study_set.CreateStudySetState;
+import interface_adapter.create_study_set.CreateSetState;
 import interface_adapter.create_study_set.CreateStudySetViewModel;
 import interface_adapter.practice_study_set.PracticeStudySetController;
 import interface_adapter.practice_study_set.PracticeStudySetViewModel;
@@ -109,7 +109,7 @@ public class ReviewStudySetsView extends JPanel implements PropertyChangeListene
     listRows.update(studySetListViewModel.getState().getStudySets(), this::createRow);
   }
 
-  private Component createRow(CreateStudySetState.Item item) {
+  private Component createRow(CreateSetState.Item item) {
     final int count = item.getCardCount();
     // A count below 0 means the set's cards haven't been loaded from the cloud yet.
     final String countText = count < 0 ? ""

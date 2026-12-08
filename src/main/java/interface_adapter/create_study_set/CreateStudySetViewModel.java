@@ -9,7 +9,7 @@ import java.beans.PropertyChangeSupport;
 public class CreateStudySetViewModel {
   public static final String STATE_PROPERTY = "state";
   private final PropertyChangeSupport support = new PropertyChangeSupport(this);
-  private CreateStudySetState state = new CreateStudySetState();
+  private CreateSetState state = new CreateSetState();
 
   /**
    * Creates a view model with an empty state.
@@ -21,14 +21,14 @@ public class CreateStudySetViewModel {
    *
    * @return the current state
    */
-  public CreateStudySetState getState() { return state; }
+  public CreateSetState getState() { return state; }
 
   /**
    * Replaces the current state.
    *
    * @param state the new state
    */
-  public void setState(CreateStudySetState state) { this.state = state; }
+  public void setState(CreateSetState state) { this.state = state; }
 
   /**
    * Notifies all listeners that the state has changed.

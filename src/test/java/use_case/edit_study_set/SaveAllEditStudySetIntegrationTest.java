@@ -41,7 +41,7 @@ public class SaveAllEditStudySetIntegrationTest {
     EditStudySetController edit = new EditStudySetController(
         new EditStudySetInteractor(local, new EditStudySetOutputBoundary() {
           @Override public void prepareSuccessView(EditStudySetOutputData output) {
-            assertEquals(EditStudySetAction.DELETE, output.getAction());
+            assertEquals(EditSetAction.DELETE, output.getAction());
             assertEquals(deletedSet, output.getStudySetId());
             assertEquals(1, output.getStudySets().size());
           }

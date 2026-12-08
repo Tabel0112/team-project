@@ -6,7 +6,7 @@ import java.util.List;
 /**
  * The data shown by the Create Study Set view.
  */
-public class CreateStudySetState {
+public class CreateSetState {
   private String name = "";
   private String errorMessage = null;
   private String createdStudySetId = null;
@@ -15,7 +15,7 @@ public class CreateStudySetState {
   /**
    * Creates a state with an empty name, no error and no study sets.
    */
-  public CreateStudySetState() { }
+  public CreateSetState() { }
 
   /**
    * Returns the name.
