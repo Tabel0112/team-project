@@ -1,6 +1,6 @@
 package interface_adapter.edit_study_set;
 
-import use_case.edit_study_set.EditStudySetAction;
+import use_case.edit_study_set.EditSetAction;
 import use_case.edit_study_set.EditStudySetInputBoundary;
 import use_case.edit_study_set.EditStudySetInputData;
 
@@ -27,7 +27,7 @@ public class EditStudySetController {
    * @param newName    the new name, as typed
    */
   public void rename(String userId, String studySetId, String newName) {
-    execute(userId, studySetId, EditStudySetAction.RENAME, newName);
+    execute(userId, studySetId, EditSetAction.RENAME, newName);
   }
 
   /**
@@ -37,7 +37,7 @@ public class EditStudySetController {
    * @param studySetId the id of the study set
    */
   public void delete(String userId, String studySetId) {
-    execute(userId, studySetId, EditStudySetAction.DELETE, null);
+    execute(userId, studySetId, EditSetAction.DELETE, null);
   }
 
   /**
@@ -52,7 +52,7 @@ public class EditStudySetController {
   }
 
   private void execute(String userId, String studySetId,
-                       EditStudySetAction action, String newName) {
+                       EditSetAction action, String newName) {
     interactor.execute(new EditStudySetInputData(userId, studySetId, action, newName));
   }
 }

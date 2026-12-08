@@ -4,21 +4,21 @@ import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 
 /**
- * Holds the {@link EditStudySetState} and notifies the edit study set view when it changes.
+ * Holds the {@link EditSetState} and notifies the edit study set view when it changes.
  */
 public class EditStudySetViewModel {
   public static final String VIEW_NAME = "edit study set";
   public static final String STATE_PROPERTY = "state";
 
   private final PropertyChangeSupport support = new PropertyChangeSupport(this);
-  private final EditStudySetState state = new EditStudySetState();
+  private final EditSetState state = new EditSetState();
 
   /**
    * Returns the current state.
    *
    * @return the current state
    */
-  public EditStudySetState getState() {
+  public EditSetState getState() {
     return state;
   }
 

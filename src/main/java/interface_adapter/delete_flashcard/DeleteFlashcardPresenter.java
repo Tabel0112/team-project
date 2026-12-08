@@ -1,10 +1,10 @@
 package interface_adapter.delete_flashcard;
 
 import interface_adapter.ViewManagerModel;
-import interface_adapter.create_study_set.CreateStudySetState;
+import interface_adapter.create_study_set.CreateSetState;
 import interface_adapter.create_study_set.CreateStudySetViewModel;
 import interface_adapter.edit_flashcard.EditFlashcardViewModel;
-import interface_adapter.study_set.StudySetState;
+import interface_adapter.study_set.OpenSetState;
 import interface_adapter.study_set.StudySetViewModel;
 import use_case.delete_flashcard.DeleteFlashcardOutputBoundary;
 import use_case.delete_flashcard.DeleteFlashcardOutputData;
@@ -52,7 +52,7 @@ public class DeleteFlashcardPresenter implements DeleteFlashcardOutputBoundary {
     editFlashcardViewModel.getState().clear();
     editFlashcardViewModel.firePropertyChanged();
 
-    final StudySetState studySetState = studySetViewModel.getState();
+    final OpenSetState studySetState = studySetViewModel.getState();
     studySetState.setCardCount(outputData.getCardCount());
     studySetState.setMessage("Flashcard deleted: " + outputData.getDeletedQuestion());
     studySetViewModel.firePropertyChanged();
@@ -77,11 +77,11 @@ public class DeleteFlashcardPresenter implements DeleteFlashcardOutputBoundary {
    * so reopening it from the list shows the right number.
    */
   private void updateCountInStudySetList(String studySetId, int cardCount) {
-    final CreateStudySetState listState = createStudySetViewModel.getState();
-    final List<CreateStudySetState.Item> items = new ArrayList<>();
-    for (CreateStudySetState.Item item : listState.getStudySets()) {
+    final CreateSetState listState = createStudySetViewModel.getState();
+    final List<CreateSetState.Item> items = new ArrayList<>();
+    for (CreateSetState.Item item : listState.getStudySets()) {
       if (item.getId().equals(studySetId)) {
-        items.add(new CreateStudySetState.Item(item.getId(), item.getName(), cardCount));
+        items.add(new CreateSetState.Item(item.getId(), item.getName(), cardCount));
       }
       else {
         items.add(item);

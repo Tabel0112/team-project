@@ -1,6 +1,6 @@
 package view;
 
-import interface_adapter.create_study_set.CreateStudySetState.Item;
+import interface_adapter.create_study_set.CreateSetState.Item;
 import java.awt.Component;
 import java.util.HashMap;
 import java.util.List;

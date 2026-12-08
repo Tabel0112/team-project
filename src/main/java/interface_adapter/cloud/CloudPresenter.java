@@ -1,7 +1,7 @@
 package interface_adapter.cloud;
 
 import interface_adapter.ViewManagerModel;
-import interface_adapter.create_study_set.CreateStudySetState;
+import interface_adapter.create_study_set.CreateSetState;
 import interface_adapter.create_study_set.CreateStudySetViewModel;
 import interface_adapter.login.LoginViewModel;
 import interface_adapter.study_set.StudySetViewModel;
@@ -64,9 +64,9 @@ public final class CloudPresenter implements LoadStudySetsOutputBoundary,
   private static String studySets(int count) { return count + (count == 1 ? " study set" : " study sets"); }
   @Override public void listed(List<SetSummary> summaries) {
     ui.execute(() -> {
-      List<CreateStudySetState.Item> items = new ArrayList<>();
+      List<CreateSetState.Item> items = new ArrayList<>();
       for (SetSummary summary : summaries) {
-        items.add(new CreateStudySetState.Item(summary.id, summary.name, summary.cardCount));
+        items.add(new CreateSetState.Item(summary.id, summary.name, summary.cardCount));
       }
       list.getState().setStudySets(items); list.firePropertyChanged();
       cloud.message("Study sets and flashcards are ready. Unsaved local changes were kept.");
@@ -75,9 +75,9 @@ public final class CloudPresenter implements LoadStudySetsOutputBoundary,
   @Override public void refreshed(List<SetSummary> summaries) {
     ui.execute(() -> {
       resetViews.run();
-      List<CreateStudySetState.Item> items = new ArrayList<>();
+      List<CreateSetState.Item> items = new ArrayList<>();
       for (SetSummary summary : summaries) {
-        items.add(new CreateStudySetState.Item(summary.id, summary.name, summary.cardCount));
+        items.add(new CreateSetState.Item(summary.id, summary.name, summary.cardCount));
       }
       list.getState().setStudySets(items); list.firePropertyChanged();
       cloud.message("Study sets and flashcards reloaded from your account.");

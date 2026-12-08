@@ -7,7 +7,7 @@ import java.util.List;
  * and the user's updated list of study sets.
  */
 public class EditStudySetOutputData {
-  private final EditStudySetAction action;
+  private final EditSetAction action;
   private final String studySetId;
   private final String name;
   private final List<Item> studySets;
@@ -20,7 +20,7 @@ public class EditStudySetOutputData {
    * @param name       the study set's name after the edit (its last name, if it was deleted)
    * @param studySets  an entry for each of the user's study sets, in their new order
    */
-  public EditStudySetOutputData(EditStudySetAction action, String studySetId,
+  public EditStudySetOutputData(EditSetAction action, String studySetId,
                                 String name, List<Item> studySets) {
     this.action = action;
     this.studySetId = studySetId;
@@ -33,7 +33,7 @@ public class EditStudySetOutputData {
    *
    * @return the action
    */
-  public EditStudySetAction getAction() {
+  public EditSetAction getAction() {
     return action;
   }
 

@@ -41,7 +41,7 @@ public class LoadStudySetsTest {
         assertEquals(2, data.getStudySets().get(0).getCardCount());
       }
       public void prepareFailView(String message) { fail(message); }
-    }).execute(new EditStudySetInputData(user, saved.id, EditStudySetAction.RENAME, "Renamed"));
+    }).execute(new EditStudySetInputData(user, saved.id, EditSetAction.RENAME, "Renamed"));
     assertTrue(local.isDirty(user, saved.id)); assertEquals("Original", saved.name);
     assertEquals("Renamed", local.getStudySets(user).get(0).getName());
     assertNull(output.opened); // Save All must also work before the first Open.

@@ -1,10 +1,10 @@
 package interface_adapter.edit_study_set;
 
-import interface_adapter.create_study_set.CreateStudySetState;
+import interface_adapter.create_study_set.CreateSetState;
 import interface_adapter.create_study_set.CreateStudySetViewModel;
-import interface_adapter.study_set.StudySetState;
+import interface_adapter.study_set.OpenSetState;
 import interface_adapter.study_set.StudySetViewModel;
-import use_case.edit_study_set.EditStudySetAction;
+import use_case.edit_study_set.EditSetAction;
 import use_case.edit_study_set.EditStudySetOutputBoundary;
 import use_case.edit_study_set.EditStudySetOutputData;
 
@@ -43,26 +43,26 @@ public class EditStudySetPresenter implements EditStudySetOutputBoundary {
    */
   @Override
   public void prepareSuccessView(EditStudySetOutputData outputData) {
-    final List<CreateStudySetState.Item> items = new ArrayList<>();
+    final List<CreateSetState.Item> items = new ArrayList<>();
     for (EditStudySetOutputData.Item item : outputData.getStudySets()) {
-      items.add(new CreateStudySetState.Item(
+      items.add(new CreateSetState.Item(
           item.getId(), item.getName(), item.getCardCount()));
     }
     createStudySetViewModel.getState().setStudySets(items);
     createStudySetViewModel.firePropertyChanged();
 
-    final StudySetState open = studySetViewModel.getState();
+    final OpenSetState open = studySetViewModel.getState();
     if (open.getStudySetId().equals(outputData.getStudySetId())) {
-      if (outputData.getAction() == EditStudySetAction.DELETE) {
+      if (outputData.getAction() == EditSetAction.DELETE) {
         open.open("", "", 0);
         studySetViewModel.firePropertyChanged();
-      } else if (outputData.getAction() == EditStudySetAction.RENAME) {
+      } else if (outputData.getAction() == EditSetAction.RENAME) {
         open.open(outputData.getStudySetId(), outputData.getName(), cardCountOf(outputData));
         studySetViewModel.firePropertyChanged();
       }
     }
 
-    final EditStudySetState state = viewModel.getState();
+    final EditSetState state = viewModel.getState();
     state.setName(outputData.getName());
     state.setErrorMessage(null);
     state.setCompleted(true);
@@ -85,7 +85,7 @@ public class EditStudySetPresenter implements EditStudySetOutputBoundary {
    */
   @Override
   public void prepareFailView(String errorMessage) {
-    final EditStudySetState state = viewModel.getState();
+    final EditSetState state = viewModel.getState();
     state.setErrorMessage(errorMessage);
     state.setCompleted(false);
     viewModel.firePropertyChanged();

@@ -6,7 +6,7 @@ package interface_adapter.study_set;
  * <p>Other use cases that work on the open study set (for example adding a
  * flashcard) should read {@link #getStudySetId()} to know which one it is.
  */
-public class StudySetState {
+public class OpenSetState {
   private String studySetId = "";
   private String name = "";
   private int cardCount = 0;
@@ -15,7 +15,7 @@ public class StudySetState {
   /**
    * Creates a state with no study set open.
    */
-  public StudySetState() { }
+  public OpenSetState() { }
 
   /**
    * Marks a study set as the one that is open.

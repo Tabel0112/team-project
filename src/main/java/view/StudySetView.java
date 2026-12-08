@@ -1,6 +1,6 @@
 package view;
 
-import interface_adapter.study_set.StudySetState;
+import interface_adapter.study_set.OpenSetState;
 import interface_adapter.study_set.StudySetViewModel;
 import interface_adapter.view_flashcards.ViewFlashcardsController;
 
@@ -124,7 +124,7 @@ public class StudySetView extends JPanel implements PropertyChangeListener {
    */
   @Override
   public void propertyChange(PropertyChangeEvent evt) {
-    final StudySetState state = viewModel.getState();
+    final OpenSetState state = viewModel.getState();
     nameLabel.setText(state.getName());
     countLabel.setText(state.getCardCount() == 1
             ? "1 flashcard" : state.getCardCount() + " flashcards");

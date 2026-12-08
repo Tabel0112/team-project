@@ -6,7 +6,7 @@ package use_case.edit_study_set;
 public class EditStudySetInputData {
   private final String userId;
   private final String studySetId;
-  private final EditStudySetAction action;
+  private final EditSetAction action;
   private final String newName;
   private final int delta;
 
@@ -16,20 +16,20 @@ public class EditStudySetInputData {
    * @param userId     the id of the logged-in user
    * @param studySetId the id of the study set to edit
    * @param action     the editing option the user chose
-   * @param newName    the new name, as typed; only used by {@link EditStudySetAction#RENAME}
+   * @param newName    the new name, as typed; only used by {@link EditSetAction#RENAME}
    */
   public EditStudySetInputData(String userId, String studySetId,
-                               EditStudySetAction action, String newName) {
+                               EditSetAction action, String newName) {
     this(userId, studySetId, action, newName, 0);
   }
 
   public EditStudySetInputData(String userId, String studySetId, int delta) {
-    this(userId, studySetId, EditStudySetAction.MOVE_BY, null, delta);
+    this(userId, studySetId, EditSetAction.MOVE_BY, null, delta);
   }
 
   public int getDelta() { return delta; }
 
-  private EditStudySetInputData(String userId, String studySetId, EditStudySetAction action,
+  private EditStudySetInputData(String userId, String studySetId, EditSetAction action,
                                String newName, int delta) {
     this.delta = delta;
     this.userId = userId;
@@ -61,7 +61,7 @@ public class EditStudySetInputData {
    *
    * @return the action to perform
    */
-  public EditStudySetAction getAction() {
+  public EditSetAction getAction() {
     return action;
   }
 

@@ -1,7 +1,7 @@
 package interface_adapter.create_study_set;
 
 import interface_adapter.ViewManagerModel;
-import interface_adapter.study_set.StudySetState;
+import interface_adapter.study_set.OpenSetState;
 import interface_adapter.study_set.StudySetViewModel;
 import use_case.create_study_set.CreateStudySetOutputBoundary;
 import use_case.create_study_set.CreateStudySetOutputData;
@@ -41,24 +41,24 @@ public class CreateStudySetPresenter implements CreateStudySetOutputBoundary {
    */
   @Override
   public void prepareSuccessView(CreateStudySetOutputData outputData) {
-    final List<CreateStudySetState.Item> items = new ArrayList<>();
+    final List<CreateSetState.Item> items = new ArrayList<>();
     int newSetCardCount = 0;
     for (CreateStudySetOutputData.Item item : outputData.getStudySets()) {
-      items.add(new CreateStudySetState.Item(
+      items.add(new CreateSetState.Item(
           item.getId(), item.getName(), item.getCardCount()));
       if (item.getId().equals(outputData.getStudySetId())) {
         newSetCardCount = item.getCardCount();
       }
     }
 
-    final CreateStudySetState state = viewModel.getState();
+    final CreateSetState state = viewModel.getState();
     state.setCreatedStudySetId(outputData.getStudySetId());
     state.setName(outputData.getName());
     state.setStudySets(items);
     state.setErrorMessage(null);
     viewModel.firePropertyChanged();
 
-    final StudySetState studySetState = studySetViewModel.getState();
+    final OpenSetState studySetState = studySetViewModel.getState();
     studySetState.open(outputData.getStudySetId(), outputData.getName(), newSetCardCount);
     studySetViewModel.firePropertyChanged();
     viewManagerModel.setActiveView(StudySetViewModel.VIEW_NAME);
@@ -72,7 +72,7 @@ public class CreateStudySetPresenter implements CreateStudySetOutputBoundary {
    */
   @Override
   public void prepareFailView(String errorMessage) {
-    final CreateStudySetState state = viewModel.getState();
+    final CreateSetState state = viewModel.getState();
     state.setCreatedStudySetId(null);
     state.setErrorMessage(errorMessage);
     viewModel.firePropertyChanged();
