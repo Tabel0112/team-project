@@ -3,7 +3,7 @@ package interface_adapter.add_flashcard;
 /**
  * The data shown by the Add Flashcard view.
  */
-public class AddFlashcardState {
+public class AddCardState {
   private String question = "";
   private String answer = "";
   private String errorMessage = null;
@@ -11,7 +11,7 @@ public class AddFlashcardState {
   /**
    * Creates a state with empty fields and no error.
    */
-  public AddFlashcardState() { }
+  public AddCardState() { }
 
   /**
    * Returns the question.

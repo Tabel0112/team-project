@@ -1,15 +1,10 @@
 package interface_adapter.add_flashcard;
 
 import interface_adapter.ViewManagerModel;
-import interface_adapter.create_study_set.CreateStudySetState;
 import interface_adapter.create_study_set.CreateStudySetViewModel;
-import interface_adapter.study_set.StudySetState;
 import interface_adapter.study_set.StudySetViewModel;
 import use_case.add_flashcard.AddFlashcardOutputBoundary;
 import use_case.add_flashcard.AddFlashcardOutputData;
-
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Turns the Add Flashcard use case's results into updates to the view models.
@@ -50,12 +45,15 @@ public class AddFlashcardPresenter implements AddFlashcardOutputBoundary {
     viewModel.getState().clear();
     viewModel.firePropertyChanged();
 
-    final StudySetState studySetState = studySetViewModel.getState();
-    studySetState.setCardCount(outputData.getCardCount());
-    studySetState.setMessage("Flashcard added.");
+    studySetViewModel.getState().setCardCount(outputData.getCardCount());
+    studySetViewModel.getState().setMessage("Flashcard added.");
     studySetViewModel.firePropertyChanged();
 
-    updateCountInStudySetList(outputData.getStudySetId(), outputData.getCardCount());
+    // Keep the count in the list of study sets current, so reopening it shows the right number.
+    createStudySetViewModel.getState()
+        .updateCardCount(outputData.getStudySetId(), outputData.getCardCount());
+    createStudySetViewModel.firePropertyChanged();
+
     viewManagerModel.setActiveView(StudySetViewModel.VIEW_NAME);
   }
 
@@ -68,24 +66,5 @@ public class AddFlashcardPresenter implements AddFlashcardOutputBoundary {
   public void prepareFailView(String errorMessage) {
     viewModel.getState().setErrorMessage(errorMessage);
     viewModel.firePropertyChanged();
-  }
-
-  /**
-   * Updates the card count shown for one study set in the list of study sets,
-   * so reopening it from the list shows the right number.
-   */
-  private void updateCountInStudySetList(String studySetId, int cardCount) {
-    final CreateStudySetState listState = createStudySetViewModel.getState();
-    final List<CreateStudySetState.Item> items = new ArrayList<>();
-    for (CreateStudySetState.Item item : listState.getStudySets()) {
-      if (item.getId().equals(studySetId)) {
-        items.add(new CreateStudySetState.Item(item.getId(), item.getName(), cardCount));
-      }
-      else {
-        items.add(item);
-      }
-    }
-    listState.setStudySets(items);
-    createStudySetViewModel.firePropertyChanged();
   }
 }

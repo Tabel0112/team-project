@@ -1,7 +1,7 @@
 package view;
 
 import interface_adapter.practice_study_set.PracticeStudySetController;
-import interface_adapter.practice_study_set.PracticeStudySetState;
+import interface_adapter.practice_study_set.PracticeState;
 import interface_adapter.practice_study_set.PracticeStudySetViewModel;
 
 import javax.swing.BorderFactory;
@@ -130,7 +130,7 @@ public class PracticeStudySetView extends JPanel implements PropertyChangeListen
    */
   @Override
   public void propertyChange(PropertyChangeEvent evt) {
-    final PracticeStudySetState state = viewModel.getState();
+    final PracticeState state = viewModel.getState();
     errorLabel.setText(state.getErrorMessage() == null ? " " : state.getErrorMessage());
     if (state.getCardNumber() == 0) {                 // no session, e.g. after logging out
       titleLabel.setText(" ");
