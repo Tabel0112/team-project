@@ -515,12 +515,13 @@ classDiagram
     LoginOutputBoundary <|.. LoginPresenter
     LoginInteractor --> LoginDataAccessInterface
     LoginDataAccessInterface <|.. SupabaseGateway
-    CloudPanel --> CloudController
-    CloudController --> SaveStudySetInputBoundary
+    CloudPanel --> SaveStudySetController
+    CloudPanel --> LoadStudySetsController
+    SaveStudySetController --> SaveStudySetInputBoundary
     SaveStudySetInputBoundary <|.. SaveStudySetInteractor
-    CloudController --> SaveAllStudySetsInputBoundary
+    SaveStudySetController --> SaveAllStudySetsInputBoundary
     SaveAllStudySetsInputBoundary <|.. SaveAllStudySetsInteractor
-    CloudController --> LoadStudySetsInputBoundary
+    LoadStudySetsController --> LoadStudySetsInputBoundary
     LoadStudySetsInputBoundary <|.. LoadStudySetsInteractor
     SaveStudySetInteractor --> SaveStudySetDataAccessInterface
     LoadStudySetsInteractor --> LoadStudySetsDataAccessInterface
@@ -531,10 +532,10 @@ classDiagram
     LoadStudySetsDataAccessInterface <|.. SupabaseGateway
     SaveStudySetInteractor --> SaveStudySetOutputBoundary
     LoadStudySetsInteractor --> LoadStudySetsOutputBoundary
-    SaveStudySetOutputBoundary <|.. CloudPresenter
+    SaveStudySetOutputBoundary <|.. SaveStudySetPresenter
     SaveAllStudySetsInteractor --> SaveAllStudySetsOutputBoundary
-    SaveAllStudySetsOutputBoundary <|.. CloudPresenter
-    LoadStudySetsOutputBoundary <|.. CloudPresenter
+    SaveAllStudySetsOutputBoundary <|.. SaveStudySetPresenter
+    LoadStudySetsOutputBoundary <|.. LoadStudySetsPresenter
 ```
 
 ### Sequence Diagrams
@@ -543,11 +544,11 @@ classDiagram
 sequenceDiagram
     actor Student
     participant UI as Swing UI
-    participant Controller as CloudController
+    participant Controller as SaveStudySetController
     participant Save as SaveAllStudySetsInteractor
     participant Store as WorkingStudySets
     participant Cloud as SupabaseGateway
-    participant Presenter as CloudPresenter
+    participant Presenter as SaveStudySetPresenter
     Student->>UI: Click Save All
     UI->>Controller: saveAll()
     Controller->>Save: execute(userId)
