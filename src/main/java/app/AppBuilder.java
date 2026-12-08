@@ -473,7 +473,7 @@ public class AppBuilder {
         new LoadStudySetsInteractor(studySetDao, gateway, cloudPresenter), loginModel,
         loginWorker, SwingUtilities::invokeLater);
     loginController = new LoginController(new LoginInteractor(gateway, presenter),
-        loginModel, loginWorker, SwingUtilities::invokeLater, studySetDao::clear, () -> {
+        presenter, loginWorker, SwingUtilities::invokeLater, studySetDao::clear, () -> {
           cloudController.list();
           focusHomeAfterLogin = true;
           focusHomeWhenReady();

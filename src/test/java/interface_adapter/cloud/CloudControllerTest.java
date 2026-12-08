@@ -36,7 +36,8 @@ public class CloudControllerTest {
     local.save("user", new StudySet("set", "Course"));
     final int[] calls = {0}; Auth auth = new Auth();
     CloudController controller = new CloudController(input -> { calls[0]++; }, new LoadStub(), model, worker, ui);
-    LoginController login = new LoginController(logoutOnly(auth), model, worker, ui, local::clear);
+    LoginController login = new LoginController(logoutOnly(auth), new LoginPresenter(model, ui),
+        worker, ui, local::clear);
     controller.save("set");
     assertTrue(model.isBusy()); assertEquals(0, calls[0]);
     controller.save("different"); login.logout();
@@ -58,8 +59,9 @@ public class CloudControllerTest {
     };
     CloudController cloud = new CloudController(input -> { },
         new LoadStub() { @Override public void list(String user) { lists[0]++; } }, model, worker, ui);
-    LoginController controller = new LoginController(new LoginInteractor(auth, new LoginPresenter(model, ui)),
-        model, worker, ui, () -> { }, cloud::list);
+    LoginPresenter loginPresenter = new LoginPresenter(model, ui);
+    LoginController controller = new LoginController(new LoginInteractor(auth, loginPresenter),
+        loginPresenter, worker, ui, () -> { }, cloud::list);
     controller.login("student@example.test", "example".toCharArray(), false);
     cloud.list(); assertEquals(1, worker.tasks.size());
     worker.drain(); assertNull(model.getUser()); ui.drain();
@@ -89,8 +91,9 @@ public class CloudControllerTest {
           return new WorkspaceSnapshot(0, List.of(new use_case.cloud.SetSnapshot("set", "Saved", 3,
               List.of(new use_case.cloud.SetSnapshot.Card("card", "Q", "A", 0)))));
         }, presenter), model, worker, ui);
-    LoginController login = new LoginController(new LoginInteractor(auth, new LoginPresenter(model, ui)),
-        model, worker, ui, () -> fail("No clearing on reauthentication"), cloud::list);
+    LoginPresenter loginPresenter = new LoginPresenter(model, ui);
+    LoginController login = new LoginController(new LoginInteractor(auth, loginPresenter),
+        loginPresenter, worker, ui, () -> fail("No clearing on reauthentication"), cloud::list);
     login.login("student@example.test", "fixture".toCharArray(), false);
     worker.drain(); ui.drain();
     assertTrue(model.isBusy()); assertTrue(list.getState().getStudySets().isEmpty());
@@ -121,7 +124,8 @@ public class CloudControllerTest {
       CloudController controller = new CloudController(input -> fail("No single-set save"), user -> {
         assertEquals("user", user); batches[0]++;
       }, new LoadStub(), model, worker, ui);
-      LoginController login = new LoginController(logoutOnly(new Auth()), model, worker, ui, local::clear);
+      LoginController login = new LoginController(logoutOnly(new Auth()), new LoginPresenter(model, ui),
+          worker, ui, local::clear);
       CloudPanel panel = new CloudPanel(model, controller, () -> true);
       JButton saveAll = null;
       for (java.awt.Component child : panel.getComponents()) {

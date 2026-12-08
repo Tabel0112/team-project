@@ -16,8 +16,9 @@ public class LoginControllerTest {
     Tasks worker = new Tasks(), ui = new Tasks();
     LoginViewModel model = new LoginViewModel();
     Auth auth = new Auth();
-    LoginController controller = new LoginController(new LoginInteractor(auth, new LoginPresenter(model, ui)),
-        model, worker, ui, () -> { });
+    LoginPresenter presenter = new LoginPresenter(model, ui);
+    LoginController controller = new LoginController(new LoginInteractor(auth, presenter),
+        presenter, worker, ui, () -> { });
     char[] password = "fixture".toCharArray();
     controller.login("a@example.test", password, false);
     assertTrue(model.isBusy()); assertEquals(0, auth.attempts); assertNull(model.getUser());
@@ -35,7 +36,7 @@ public class LoginControllerTest {
   @Test public void logoutForgetsSessionAndClearsLocalWorkBeforePublishingAnonymousState() {
     LoginViewModel model = new LoginViewModel(); model.setUser(new LoginViewModel.Account("uid", "a@example.test"));
     String oldScope = model.scope(); Auth auth = new Auth(); boolean[] cleared = {false};
-    LoginController controller = new LoginController(logoutOnly(auth), model,
+    LoginController controller = new LoginController(logoutOnly(auth), new LoginPresenter(model, Runnable::run),
         Runnable::run, Runnable::run, () -> { assertNotNull(model.getUser()); cleared[0] = true; });
     controller.logout();
     assertTrue(auth.forgot); assertTrue(cleared[0]); assertNull(model.getUser()); assertNull(model.scope());
