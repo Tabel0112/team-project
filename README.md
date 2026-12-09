@@ -356,10 +356,6 @@ Stable UUID `id` and immutable `question` and `answer`. The getters expose these
 
 Stable UUID `id`, a `name`, and a `CardsList`. The getters expose the local working copy. `StudySetFactory.create` creates a new empty set.
 
-### CardsList
-
-Ordered flashcards with `addCard`, `removeCard`, `replaceCard`, `getCards`, and `size`. Replacing card text preserves its identity. Local changes are compared with the last acknowledged snapshot when Save is clicked.
-
 ### User
 
 Authenticated UUID `id` and `email`. The `getId` and `getEmail` methods expose the account identity.
@@ -383,6 +379,10 @@ Interface for anything that supports `undo` and `redo`. `EditTimeline.combine` m
 ### PracticeSession
 
 One practice session on a study set, with the flashcards in order, the current position, and each card's "Got it" or "Still learning" mark. `next`, `previous`, and `markCurrent` move through and mark flashcards, and `countGotIt`, `countStillLearning`, and `getStillLearningCards` give the summary and missed cards.
+
+### ZoomLevel
+
+The supported text sizes, from 50% to 200%, ordered from smallest to largest. `percent` gives the size, and `smaller` and `larger` step to the next size down or up, stopping at the ends.
 
 ---
 
